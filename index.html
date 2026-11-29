@@ -597,6 +597,7 @@ img.pcd{image-rendering:pixelated}
 .kui .kuisc .kuist,.kui .kuisc .kuirw,.kui .kuisc .kuint,.kuiex .kuist{border-radius:var(--ui-r-s);padding:6px 10px;margin:0 0 var(--ui-sp)}
 .kui .kuist{background:#FFF4DF;border:2px dashed var(--ui-ink)}   /* 状態（いまの様子：おなか・選んだ材料・使っている量） */
 .kui .kuirw{background:#F5DDA0;border:2px solid var(--ui-ink);font-weight:900}   /* 報酬（増えたもの：元気・なかよし・コイン） */
+.kui .kfg{white-space:nowrap}   /* #65：「お腹＋○」は途中で折り返さない */
 .kui .kuint{background:#F3C4CE;border:2px solid var(--ui-ink)}   /* 注意（気をつけること：警告・上書き・教えないで） */
 /* ===== #56 ごはん・料理は画面の上下の中央に（一覧が長いときは今までどおり画面いっぱい）。共通の形でない画面も、閉じるのは右上の×（docs/ui_common.md 5章） ===== */
 #kmbody:has(>.kuictr){margin:auto}
@@ -2712,7 +2713,7 @@ const K=(()=>{
         if(done||sel.length<2||sel.some(k=>cnt(S.inv,k)<sel.filter(s=>s===k).length))return; done=true;
         const key=[...sel].sort().join('+'), d=(R[key]&&!isRetired('dish',R[key].k)?R[key]:null)||FUSHIGI, isNew=!S.recipes.includes(d.k);
         sel.forEach(k=>add(S.inv,k,-1)); ANA.track('cook',{recipe:d.k,is_new:isNew}); if(S.tut===1)setTut(2); SND.sfx.ding(); if(S.stage!=='seed'&&!S.explore) speak(lineOf('cook')); add(S.dishes,d.k); if(isNew)S.recipes.push(d.k); const cg=isNew?coinDish(d.k):0; if(cg)try{SND.sfx.coin()}catch(e){} prFood('c',d.k); prRec('cook',d===FUSHIGI?['n_odd']:[]); save();
-        kuiModal({center:true,title:isNew?'🎉 新しいレシピ！':'できた！',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b></p><p class="kuirw">元気 +${d.g}　なかよし +${foodAff(d)}</p>${cg?`<p class="kcoinl kuirw">${PCD('coin')} 新しい料理の発見 コイン +${cg}</p>`:''}`,
+        kuiModal({center:true,title:isNew?'🎉 新しいレシピ！':'できた！',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b></p><p class="kuirw">元気 +${d.g}　なかよし +${foodAff(d)}　<span class="kfg">お腹＋${fullAmt(d)}</span></p>${cg?`<p class="kcoinl kuirw">${PCD('coin')} 新しい料理の発見 コイン +${cg}</p>`:''}`,
           foot:'<button class="pbtn" id="kcok">OK</button>'});
         $('kcok').onclick=()=>cookUI();   // #31：OK で料理の画面に戻る（材料の数は作り直した最新）
         if(isNew)kfx($('kmbody'),'✨',3,20);
@@ -2733,14 +2734,14 @@ const K=(()=>{
       const d={...raw,a:foodAff(raw)};
       if(S.full>=FULL_STOP){close();if(!busy){busy='normal';setTimeout(()=>{if(busy==='normal')busy=null},1400)}say('おなかいっぱい！ ぽこはもう食べられないみたい。');return}   // #56：承認済みの文（「ぽこ」は文のまま。子の名前には替えない）。v2.4：おなかがいっぱいなら食べない（元気の満タンの代わり）。緊急修正：ほかの動きの最中は上書きせず、「normal」は1.4秒で自分だけ戻す（固まり防止）
       done=true;
-      const amt=fullAmt(d), pon=(S.full+amt)>=FULL_PON; S.full=clamp(S.full+amt,0,FULL_MAX);
+      const amt=fullAmt(d), pon=(S.full+amt)>=FULL_PON, f0=S.full; S.full=clamp(S.full+amt,0,FULL_MAX); const fg=Math.round(S.full-f0);   // #65：fg＝実際に増えたお腹（表示だけ四捨五入。S.full は小数のまま）
       add(S.dishes,d.k,-1);S.genki=clamp(S.genki+d.g,0,5);if(d.tag)S.tags[d.tag]=(S.tags[d.tag]||0)+1;prFood('e',d.k);prRec('feed');
       d.a=earnAff(d.a,'feed');careAction('feed');
       ANA.track('feed',{dish:d.k});busy='eat';kfx($('kov'),'dish:'+d.k);SND.sfx.eat();setTimeout(()=>SND.cry(ckey()),500);say(`${d.n}を食べた！ 元気 +${d.g}　なかよし +${d.a}`);setTimeout(()=>speak(lineOf('feed'),'happy'),1300);
       setTimeout(()=>{busy='happy';setTimeout(()=>busy=null,900)},1200);if(S.tut===2)setTut(3);save();ui();
       if(pon)setTimeout(()=>{busy='happy';kfx($('kov'),'💦');say('{n}「おなか、ぽんぽこ……！ もう食べられない〜」');setTimeout(()=>busy=null,1500)},2600);   // v2.4：食べすぎのかわいい反応
       // #31：食べた結果（報酬の枠）と OK。OK でごはんの一覧に戻る（数・おなかは最新）。料理が無くなったら閉じて今までの案内
-      kuiModal({center:true,title:'🍽️ ごはん',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b>を食べた！</p><p class="kuirw">元気 +${d.g}　なかよし +${d.a}</p>`,foot:'<button class="pbtn" id="kfok">OK</button>'});
+      kuiModal({center:true,title:'🍽️ ごはん',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b>を食べた！</p><p class="kuirw">元気 +${d.g}　なかよし +${d.a}　<span class="kfg">お腹＋${fg}</span></p>`,foot:'<button class="pbtn" id="kfok">OK</button>'});
       $('kfok').onclick=()=>{if(!Object.keys(S.dishes).filter(hasDISH).length)close();feedUI()};
     });
   }
