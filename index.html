@@ -1251,8 +1251,7 @@ const K=(()=>{
   const FUSHIGI={k:'fushigi',e:'🫕',n:'ふしぎな料理',g:1,a:1,tag:null};
   // v2.4 おなか（0〜10）：料理の量は元気の増え方から（元気+1＝軽い2・+2＝ふつう3・+3＝重い4）。8以上は食べない・食べて9以上はぽんぽこ・2以下はぺこぺこ
   const FULL_MAX=10, FULL_STOP=8, FULL_PON=9, FULL_HUNGRY=2, fullAmt=d=>clamp((d&&d.g||1)+1,2,4);
-  const fullN=()=>Math.round(clamp(S.full||0,0,FULL_MAX)/2);   // #55：おなか（満腹度0〜10）を5つに。ごはんの画面の●とホームの四角で同じ数
-  const fullDots=()=>{const n=fullN();return '●'.repeat(n)+'○'.repeat(5-n)};
+  const fullN=()=>Math.round(clamp(S.full||0,0,FULL_MAX)/2);   // #55：おなか（満腹度0〜10）を5つに（ホームの四角の数）
   const DISH_RAW={}; Object.values(R).concat([FUSHIGI]).forEach(d=>DISH_RAW[d.k]=d);
   const hasDISH=k=>Object.prototype.hasOwnProperty.call(DISH_RAW,k);
   const DISH=new Proxy(DISH_RAW,{get:(t,k)=>hasDISH(k)?t[k]:(typeof k==='string'&&/^[a-z0-9_]{1,30}$/.test(k)?{k,e:'❓',n:'？？？',g:0,a:0,tag:null,unknown:true}:undefined)});
@@ -2725,7 +2724,8 @@ const K=(()=>{
     const ds=Object.keys(S.dishes).filter(hasDISH);   // 知らない料理はあげられない（データは残す）
     if(!ds.length){say('料理がありません。まずは「料理」で作ってみよう');return}
     const full=S.full>=FULL_STOP; let done=false;   // #31：満腹のときはマスを灰色に（押しても食べない）。done＝続けて押しても1回だけ
-    kuiModal({center:true,title:'🍽️ どれをあげる？',ex:`<p class="kfull kuist">おなか ${fullDots()}${full?'　いっぱい！':S.full<=FULL_HUNGRY?'　ぺこぺこ':''}</p>`,
+    const fst=full?'おなか　いっぱい！':S.full<=FULL_HUNGRY?'おなか　ぺこぺこ':'';   // #70：丸（●○）は出さない。ぺこぺこ・いっぱいのときだけ枠を出し、ふつうは枠ごと出さない
+    kuiModal({center:true,title:'🍽️ どれをあげる？',ex:fst?`<p class="kfull kuist">${fst}</p>`:'',
       body:`<div class="items">${ds.map(k=>`<button class="item${full?' dis':''}"${full?' aria-disabled="true"':''} data-d="${k}"><em><img class="pix" src="${dishPix(k)}"></em>${inm(DISH[k].n)}<span class="icn">×${S.dishes[k]}</span></button>`).join('')}</div>`});
     $('kmbody').querySelectorAll('.item').forEach(b=>b.onclick=()=>{
       if(done||!b.isConnected)return;
