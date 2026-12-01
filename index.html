@@ -569,7 +569,9 @@ img.pcd{image-rendering:pixelated}
 #kset em{font-style:normal;display:flex}
 #kset img.bi{width:24px;height:24px;image-rendering:pixelated}
 #kset:active{transform:translateY(2px);box-shadow:none}
-#kff{position:absolute;top:4px;left:4px;font-size:12px;border:2px solid #79634F;border-radius:99px;background:#FFF4DF;padding:4px 8px}
+#kdbg{position:absolute;top:40px;right:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}   /* テスト版の道具（?debug）：設定の下 */
+#ksugo:not([hidden]):not(.sg24)~#kdbg{top:96px}   /* 設定の下にすごろくのボタンがあるときは、その下 */
+#kff,#kcareb{font-size:12px;border:2px solid #79634F;border-radius:99px;background:#FFF4DF;padding:4px 8px}#kcareb[aria-pressed="true"]{background:#FBD9E4}
 /* ===== #74 すごろくの専用ボタン：部屋の右上（設定の下）。すごろくができるときだけ出す。z-index なし＝吹き出しはこの上に出る ===== */
 #ksugo{position:absolute;top:46px;right:4px;display:flex;align-items:center;gap:4px;min-height:44px;padding:2px 9px 2px 6px;border:2px solid #79634F;border-radius:14px;
   background:#FFF4DF;color:#79634F;font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #79634F}   /* 上の端は、設定の押せる範囲と、光る目印の動き（上に4px）を合わせても重ならない */
@@ -741,7 +743,7 @@ img.pcd{image-rendering:pixelated}
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
       <button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div>
   </div>
-  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><button id="kff" style="display:none">⏩ テスト</button><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
+  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
   <div class="kbtns" id="kbtns">
     <button data-k="feed"><em data-ic="feed"></em>ごはん</button>
@@ -1831,6 +1833,7 @@ const K=(()=>{
   // #74：いまのすごろくで振れる残り回数。0＝専用ボタンを出さない（家・お散歩・知らない場所・ゴールした・サイコロを使い切った）。
   // 読むだけで変えない（地図の無い古いセーブは、開いたときに mapUI がサイコロ6回の地図を作る）
   const sugoLeft=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return 0;if(E.board)return E.board.done?0:Math.max(0,E.board.rolls);const M=E.map;if(!M||!M.sq)return 6;return M.done?0:Math.max(0,M.rolls)};
+  let CARE_SHOW=false;   // 育成の細かい数値（今日のなかよし・お世話セットなど）を出すか。テスト版の「なかよし表示」だけで切り替える（#98）
   function ui(){
     if(!S)return;
     $('kname2').textContent=S.name;
@@ -1843,7 +1846,7 @@ const K=(()=>{
     if(S.explore){const E=S.explore,m=Math.max(0,Math.ceil((E.end-now())/MIN)),got=(E.ev||[]).filter(v=>v.got).map(v=>IT[v.k].e).concat((E.bonus||[]).map(k=>IT[k].e)).join('');
       const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
     else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:nx?`なかよし${nx[0]}で${nx[1]}`:'すべて解放しました！'; if(profNext!==h){profNext=h; $('knextl').textContent='つぎ'; $('knextt').textContent=h}}
-    let careEl=$('kcare');if(careNew(S)){if(!careEl){careEl=document.createElement('p');careEl.id='kcare';careEl.className='fm';careEl.style.cssText='font-size:12px;line-height:1.6;margin:6px 14px;color:#5a4868';$('kbtns').after(careEl)}const hint=careHint();if(careEl.textContent!==hint)careEl.textContent=hint;careEl.hidden=false}else if(careEl)careEl.hidden=true;
+    let careEl=$('kcare');if(careNew(S)){if(!careEl){careEl=document.createElement('p');careEl.id='kcare';careEl.className='fm';careEl.style.cssText='font-size:12px;line-height:1.6;margin:6px 14px;color:#5a4868';$('kbtns').after(careEl)}const hint=careHint();if(careEl.textContent!==hint)careEl.textContent=hint;careEl.hidden=!CARE_SHOW}else if(careEl)careEl.hidden=true;   // 育成の細かい数値はふだん出さない。テスト版の「なかよし表示」で出す（#98）
     const ds=Object.keys(S.decor), pos=[[24,70],[50,62],[6,90],[72,90],[40,92],[66,72]];
     $('kdecor').innerHTML='';
     document.querySelectorAll('#kbtns button').forEach(b=>b.classList.toggle('hint',!!b.dataset.k&&b.dataset.k===({1:'cook',2:'feed',3:'out'})[S.tut]));   // #21：チュートリアル3（探検）は「おでかけ」を光らせる
@@ -4362,6 +4365,7 @@ const K=(()=>{
     ensureIntegrity(S);
     careInit(S);
     $('ksetup').classList.remove('on');if(save())try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP)}catch(e){}coinWait=Date.now()+2500;ui();draw();say('種をタップして、芽を出させよう')};
+  $('kcareb').onclick=()=>{CARE_SHOW=!CARE_SHOW;$('kcareb').setAttribute('aria-pressed',String(CARE_SHOW));ui()};   // テスト版だけ（メモリだけ・保存しない）
   $('kff').onclick=()=>{if(LOCK)return;if(!S||S.stage==='seed'){ktoast('先に種を育ててね');return}const st=S.explore?3:30;S.skew+=st*MIN;tick();save();ui();draw();ktoast(st+'分たった！')};
   $('kcolbtn').onclick=()=>{SND.sfx.btn();if(!LOCK&&S)pcOpen('album')};   // v2.1：アルバム・進化図鑑・ことば図鑑は「ぽこコレクション」1つから
   $('pcx').onclick=()=>pcClose(); $('pcback').onclick=()=>pcBack(); 
@@ -4424,7 +4428,7 @@ const K=(()=>{
 document.querySelectorAll('.kcard h2,#kmovein,#kset').forEach(h=>h.innerHTML=pixify(h.innerHTML));
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=`<img class="pix bi" src="${ICON(e.dataset.ic)}">`);
 ['bush'].forEach(k=>document.documentElement.style.setProperty('--ic-'+k,`url(${ICON(k)})`));   // #37：CSS で使うドット絵（下部ナビの上の端）。テーマは --th-nav-edge でこれを指す
-if(TEST_BUILD&&location.search.includes('debug'))$('kff').style.display='';
+if(TEST_BUILD&&location.search.includes('debug')){$('kff').style.display='';$('kcareb').style.display=''}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 K.open();
 // v2.2b：セーフエリアがあるか（body の余白が0より大きいか）を見て印を付ける。回転したときも見直す
