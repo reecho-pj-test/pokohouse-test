@@ -537,6 +537,16 @@ img.pcd{image-rendering:pixelated}
 #kset img.bi{width:24px;height:24px;image-rendering:pixelated}
 #kset:active{transform:translateY(2px);box-shadow:none}
 #kff{position:absolute;top:4px;left:4px;font-size:12px;border:2px solid #79634F;border-radius:99px;background:#FFF4DF;padding:4px 8px}
+/* ===== #74 すごろくの専用ボタン：部屋の右上（設定の下）。すごろくができるときだけ出す。z-index なし＝吹き出しはこの上に出る ===== */
+#ksugo{position:absolute;top:46px;right:4px;display:flex;align-items:center;gap:4px;min-height:44px;padding:2px 9px 2px 6px;border:2px solid #79634F;border-radius:14px;
+  background:#FFF4DF;color:#79634F;font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #79634F}   /* 上の端は、設定の押せる範囲と、光る目印の動き（上に4px）を合わせても重ならない */
+#ksugo[hidden]{display:none}
+#ksugo em{font-style:normal;display:flex}
+#ksugo img.bi{width:24px;height:24px;image-rendering:pixelated}
+#ksugo span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+#ksugo b{font-size:14px}
+#ksugo small{font-size:11px}
+#ksugo i{font-style:normal}
 #kmbody [data-go] em img.ii{width:36px;height:36px}
 #kmodal.on:has(.knavok),#kcol.on{bottom:var(--knavb,0px)}   /* 持ち物・ぽこコレクションは下部ナビを覆わない（ロック・確認・ログインボーナスなどは全体を覆うまま） */
 @media (max-width:370px){#kid .kbtns{gap:4px}#kid .kbtns button{font-size:12px}#kid .knav{gap:4px;padding:5px 8px}#kid .knav button{font-size:12px}}
@@ -690,7 +700,7 @@ img.pcd{image-rendering:pixelated}
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
       <button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div>
   </div>
-  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="kff" style="display:none">⏩ テスト</button><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
+  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><button id="kff" style="display:none">⏩ テスト</button><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
   <div class="kbtns" id="kbtns">
     <button data-k="feed"><em data-ic="feed"></em>ごはん</button>
@@ -1731,6 +1741,9 @@ const K=(()=>{
   const add=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
   const present=()=>S.stage!=='seed'&&!S.explore;
   let profGk=null, profFace=null, profNext=null, profFl=null;
+  // #74：いまのすごろくで振れる残り回数。0＝専用ボタンを出さない（家・お散歩・知らない場所・ゴールした・サイコロを使い切った）。
+  // 読むだけで変えない（地図の無い古いセーブは、開いたときに mapUI がサイコロ6回の地図を作る）
+  const sugoLeft=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return 0;const M=E.map;if(!M||!M.sq)return 6;return M.done?0:Math.max(0,M.rolls)};
   function ui(){
     if(!S)return;
     $('kname2').textContent=S.name;
@@ -1747,8 +1760,7 @@ const K=(()=>{
     const ds=Object.keys(S.decor), pos=[[24,70],[50,62],[6,90],[72,90],[40,92],[66,72]];
     $('kdecor').innerHTML='';
     document.querySelectorAll('#kbtns button').forEach(b=>b.classList.toggle('hint',!!b.dataset.k&&b.dataset.k===({1:'cook',2:'feed',3:'out'})[S.tut]));   // #21：チュートリアル3（探検）は「おでかけ」を光らせる
-    {const eb=document.querySelector('#kbtns [data-k=out]'), onMap=S.explore&&!PL(S.explore.p).walk&&!PL(S.explore.p).unknown&&!(S.explore.map&&S.explore.map.done);   // #21：今までの「探検」ボタンの役目は「おでかけ」ボタンが引き継ぐ
-     const want=onMap?'sugoroku':'explore'; if(eb.dataset.cur!==want){eb.dataset.cur=want;eb.innerHTML=`<em><img class="pix bi" src="${ICON(want)}"></em>${onMap?'すごろく':'おでかけ'}`;} if(onMap)eb.classList.add('hint');}
+    {const n=sugoLeft(),el=$('ksugo'); el.hidden=!n; el.classList.toggle('hint',!!n); if(n&&$('ksugon').textContent!==String(n))$('ksugon').textContent=n}   // #74：すごろくは専用ボタン（「おでかけ」は名前も役目も変えない）
     zzUI();
     coinUI();
   }
@@ -2657,9 +2669,10 @@ const K=(()=>{
     if(S.stage==='seed'){say('まずは種をタップしてみよう');return}
     const sleepNG=()=>{say('{n}は寝ています。「寝る」でもう一度押すと起きます');};
     const away=()=>{const m=Math.ceil((S.explore.end-now())/MIN),pl=PL(S.explore.p);say(pl.walk?`{n}はお散歩中… あと${m}分`:`{n}は${pl.n}を探検中… あと${m}分`)};
-    if(k==='out'){ if(S.explore)k='explore'; else return S.sleep?sleepNG():outUI(); }   // #21：「おでかけ」。出かけている間は今までの「探検」ボタンと同じ（すごろく・あと○分）
+    if(k==='out')return !S.explore&&S.sleep?sleepNG():outUI();   // #74：「おでかけ」はいつも行き先を選ぶ画面（出かけている間に選んでも、下の「あと○分」の案内だけ）
+    if(k==='sugoroku'){ if(sugoLeft())return mapUI(); ui(); return }   // #74：専用ボタン。帰る時刻が過ぎていたら tick の「ただいま」のまま
     if(k==='cook')return cookUI();
-    if(S.explore){ if(k==='explore'&&!PL(S.explore.p).walk&&!PL(S.explore.p).unknown) return mapUI(); return away(); }
+    if(S.explore)return away();   // #74：外出中は別の外出を始めない（すごろくは専用ボタンから）
     if(k==='walk'){ if(S.sleep)return sleepNG();
       ANA.track('walk_start');S.full=clamp((S.full||0)-1,0,FULL_MAX);const st=now(),pl=PLACES.sanpo; S.explore={p:'sanpo',start:st,end:st+pl.min*MIN,bonus:[],ev:[{t:st+60000,k:wpick(pl.t)}].filter(v=>v.k)};S.justBack=false;delete S.backFrom;EX=null;x=4;save();ui();
       say('{n}はお散歩に出かけた！ 2分で帰ってきます');setTimeout(()=>speak(lineOf('walk')),600);return }
@@ -3922,6 +3935,7 @@ const K=(()=>{
 
   // ---- イベント ----
   document.querySelectorAll('#kbtns button[data-k]').forEach(b=>b.onclick=()=>{SND.sfx.btn();act(b.dataset.k)});
+  $('ksugo').onclick=()=>{SND.sfx.btn();act('sugoroku')};   // #74
   document.querySelector('#knav [data-nav=home]').onclick=()=>{SND.sfx.btn();if(!LOCK)close()};   // #21：下部ナビの「ホーム」（#29 で「おうち」から変更）：開いている画面を閉じてホームに戻る
   $('kset').onclick=()=>{if(LOCK)return;if(!S){ktoast('先にぽこを育て始めてね');return}SND.sfx.btn();settingsUI()};
   $('kmovein').onclick=()=>{if(!LOCK)moveUI()};
