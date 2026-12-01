@@ -103,8 +103,41 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges}
 .sq .no{position:absolute;left:3px;top:1px;font-size:11px;color:#6a5a78}
 .sq img.me{width:80%;height:80%}
 .mapg.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board.b24{grid-template-columns:14fr 4fr 14fr 4fr 14fr 4fr 14fr;grid-template-rows:repeat(5,14fr 4fr) 14fr;aspect-ratio:2/3;max-width:min(100%,46vh);margin:6px auto;padding:5%;background-color:#cfe8b8;background-size:100% 100%;border:3px solid #3a2f45;border-radius:0}
+.sgbtns{display:flex;gap:8px;justify-content:center}.sgbtns .pbtn{flex:1;min-width:0}.pbtn.sgback{display:block;margin:6px auto 0;font-size:13px;padding:4px 14px}
+/* 24マス：1画面に収める（盤の大きさは fit() が画面の高さから決める） */
+#kmodal:has(.board.b24){padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#kmbody:has(.board.b24){padding:8px 10px 10px;max-width:420px}
+#kmbody:has(.board.b24) h2.sgh{font-size:17px;margin:0 36px 2px;line-height:1.5}
+#kmbody:has(.board.b24) .kmx{top:4px;right:4px}
+.sgst{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;font-size:14px;color:#4a3d58}
+#kmbody:has(.board.b24) .talk{margin:2px 0}#kmbody:has(.board.b24) .talk img.face{width:34px;height:34px}
+#kmbody:has(.board.b24) .talk .tb{font-size:13px;padding:3px 8px;min-height:0;height:2.6em;overflow:hidden;line-height:1.25}
+#kmbody:has(.board.b24) .board.b24{max-width:none;margin:0;width:100%}
+.sgwrap{position:relative;margin:4px auto;max-width:100%}
+.sgover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;background:rgba(255,251,236,.95);border:3px solid #3a2f45;font-size:13px;font-weight:900;color:#4a3d58;overflow:hidden;line-height:1.35}
+.sgover small{font-size:11px;font-weight:400;margin-top:4px}.sgtm{font-size:16px}.sgover b{font-size:16px}
+.sgrw{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.sgit{display:inline-flex;align-items:center;gap:1px;padding:0 4px;border:2px solid #79634F;border-radius:6px;background:#fff}.sgit img{width:1.3em;height:1.3em;image-rendering:pixelated}
+.sgjump{width:56px;height:56px;animation:sgjp .5s steps(2,end) 3}@keyframes sgjp{50%{transform:translateY(-12px)}}
+.sggoal .cf{position:absolute;top:-8px;width:6px;height:6px;animation:sgcf 1.5s steps(8,end) forwards}.cf.c0{background:#ff8fb0}.cf.c1{background:#ffd84d}.cf.c2{background:#8fd3a5}.cf.c3{background:#9ad8ff}.cf.c4{background:#b48ad8}
+@keyframes sgcf{to{transform:translateY(260px) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.sgjump,.sggoal .cf{animation:none}}
+.sgfoot{position:sticky;bottom:-10px;background:#fff;padding-bottom:2px}
+.sgfoot .mmsg{height:3.9em;overflow-y:auto;margin:2px 0 4px;font-size:13px;line-height:1.3}
+.sgfoot .sgbtns{height:48px;gap:6px}.sgfoot .sgbtns .pbtn{margin:0;padding:6px 4px;font-size:15px;min-height:44px}.sgfoot .sgbtns .pbtn.sgw{flex:1.6;font-size:14px}
+.sgfx{height:34px;width:34px;flex:none;display:flex;align-items:center;justify-content:center}.sgfx img{width:30px;height:30px}.sgdie.roll{animation:sgroll .3s steps(3,end) infinite}@keyframes sgroll{0%{transform:translate(-3px,0) rotate(-12deg)}50%{transform:translate(3px,-4px) rotate(14deg)}100%{transform:translate(-1px,0) rotate(-4deg)}}.sgchest{animation:sgop 1.2s steps(6,end)}.sgchest.r1{filter:drop-shadow(0 0 3px #fff2c8)}.sgchest.r2{filter:drop-shadow(0 0 5px #6ec8ff)}.sgchest.r3{filter:drop-shadow(0 0 7px #ffd84d) drop-shadow(0 0 3px #fff)}
+.board.b24>.sq.here{box-shadow:0 0 0 2px #ff5f97,0 0 6px 2px #ffd0e0;z-index:1}.board.b24>.sq .vis{position:absolute;right:2px;bottom:2px;width:4px;height:4px;background:#8fd3a5;box-shadow:0 0 0 1px #3a2f45}
+@media (prefers-reduced-motion:reduce){.sgdie.roll{animation:none}}
+@keyframes sgop{0%{transform:scale(.6)}50%{transform:scale(1.15)}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.sgchest{animation:none}}
 .mmsg{font-size:14px;color:#2e2438;min-height:2.4em}
 .got{font-size:30px;letter-spacing:4px;margin:8px 0}
+/* 帰宅の報酬画面：拾ってきたもの（4列・多いときは欄の中だけスクロール）とコインの欄 */
+.rwbox{background:#f6f2ea;border:2px solid #e2d8c6;border-radius:10px;padding:6px 6px 4px;margin:6px 0}.rwt{font-size:13px;font-weight:900;color:#79634F;margin-bottom:2px}
+.rwgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px;max-height:min(34vh,216px);overflow-y:auto;overscroll-behavior:contain}
+.rwit{display:flex;flex-direction:column;align-items:center;min-width:0;line-height:1.15}.rwit img{width:36px;height:36px;image-rendering:pixelated}.rwit span{font-size:10px;letter-spacing:-.04em;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}.rwit b{font-size:14px}
+.rwcoin{background:#fdf6dc;border:2px solid #eadba8;border-radius:10px;padding:4px 10px;margin:6px 0;text-align:left}
+.rwrow{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#4a3d58;min-height:34px}.rwrow img{width:24px;height:24px;flex:none}.rwrow span{flex:1;min-width:0;white-space:nowrap}.rwrow b{font-size:21px;flex:none}
+.rwrf{border-top:2px solid #eadba8}.rwsm{font-size:12px;color:#79634F;margin:0 0 4px;line-height:1.35}.rwpet{margin:6px 0 8px}
 .foot{display:flex;justify-content:space-between;gap:6px;width:92%;max-width:360px;margin:12px auto 10px}
 .foot button{font-size:13px;border:2px solid #3a2f45;background:#fff;border-radius:99px;padding:6px 12px;color:#2e2438}
 .kcard,.acard{background:#fff;border:4px solid #3a2f45;box-shadow:6px 6px 0 #3a2f45;padding:20px;width:100%;max-width:360px;text-align:center}
@@ -547,6 +580,14 @@ img.pcd{image-rendering:pixelated}
 #ksugo b{font-size:14px}
 #ksugo small{font-size:11px}
 #ksugo i{font-style:normal}
+/* 24マスの探検中：左上に探検の欄＋小さなすごろくボタン（横に並べる）、左下に拾った物 */
+#ksgbar{position:absolute;top:4px;left:4px;right:92px;display:flex;align-items:center;gap:4px;min-width:0}#ksgbar[hidden],#ksgbag[hidden]{display:none}
+#ksgbar .sginfo{display:flex;align-items:center;gap:4px;min-width:0;height:36px;padding:0 3px 0 6px;border:2px solid #79634F;border-radius:12px;background:#FFF4DF;color:#79634F;font-size:12px;font-weight:900;white-space:nowrap}
+#ksgpl{display:flex;align-items:center;gap:3px;overflow:hidden}#ksgpl img.ii{width:20px;height:20px;flex:none}#ksgpl span{display:flex;flex-direction:column;line-height:1.1;min-width:0}#ksgpl small{font-size:9px}#ksgpl b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#ksugo.sg24{position:relative;top:auto;right:auto;flex:none;min-height:40px;padding:2px 8px 2px 4px}#ksugo.sg24 b{display:none}#ksugo.sg24 small{font-size:0}#ksugo.sg24 i{font-size:16px;font-weight:900}
+#ksgbag{position:absolute;left:4px;top:46px;max-width:calc(100% - 96px);display:flex;flex-wrap:wrap;gap:2px;pointer-events:none;max-height:38px;overflow:hidden;opacity:.95}   /* 探検の欄のすぐ下に固定（2段まで） */
+#ksgbag span{display:flex;align-items:center;gap:1px;padding:0 2px;border-radius:5px;background:rgba(255,244,223,.9);border:1px solid #79634F;font-size:10px;font-weight:900;color:#79634F;line-height:16px}#ksgbag img{width:14px;height:14px;image-rendering:pixelated}#ksgbag .sgcoin{order:-1;border-width:2px}
+.sgcoin{display:inline-flex;align-items:center;gap:1px;padding:0 4px;border:2px dashed #c9a040;border-radius:6px;background:#fffbe6;color:#8a6a2a;font-weight:900}.sgcoin img{width:1.1em;height:1.1em}
 #kmbody [data-go] em img.ii{width:36px;height:36px}
 #kmodal.on:has(.knavok),#kcol.on{bottom:var(--knavb,0px)}   /* 持ち物・ぽこコレクションは下部ナビを覆わない（ロック・確認・ログインボーナスなどは全体を覆うまま） */
 @media (max-width:370px){#kid .kbtns{gap:4px}#kid .kbtns button{font-size:12px}#kid .knav{gap:4px;padding:5px 8px}#kid .knav button{font-size:12px}}
@@ -700,7 +741,7 @@ img.pcd{image-rendering:pixelated}
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
       <button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div>
   </div>
-  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><button id="kff" style="display:none">⏩ テスト</button><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
+  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><button id="kff" style="display:none">⏩ テスト</button><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
   <div class="kbtns" id="kbtns">
     <button data-k="feed"><em data-ic="feed"></em>ごはん</button>
@@ -1134,6 +1175,51 @@ let _emo=null;
 function pixify(h){ if(!_emo)_emo=EMO_SRC(); for(const [e,src] of _emo){ if(h.includes(e)) h=h.split(e).join(`<img class="pix ii" src="${src}">`) } return h.replace(/️/g,''); }
 const DICE_PIX={"⚀":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAARklEQVR42mNgIBEwwhhW+q7/8Sk8dnE3XC2Dlb7rf0IAZiATqU6ijoaHnp4MDz09qWMDCzZB+e3bCWt4+fg9bTxNXsSRAgAmrjJ9JP4eyAAAAABJRU5ErkJggg==","⚁":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAWUlEQVR42mNgIBEwwhhW+q7/8Sk8dnE3XC2Dlb7rf0IAZiATsinWBm4M1gZueJ3ERKofWJA5Ry/sIqiBZBvwasDmJ7iTXj5+j1MjshwLPhvWbV5JpYgjBQAAOWw35GWu/jkAAAAASUVORK5CYII=","⚂":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAWElEQVR42mNgIBEwwhhW+q7/8Sk8dnE3XC2Dlb7rf0IAZiATsinWBm4M1gZueJ3ERKofWJA5Ry/sgtuEzKeeDcTYBNfw8vF7nKYiy7Hgs37d5pVUijhSAAA7Nz7TgctCpAAAAABJRU5ErkJggg=="};   // v2.4：すごろくのサイコロの目（⚀⚁⚂）もドット絵に（docs/board_ui.md）
 {const p0=pixify; pixify=h=>p0(h).replace(/[⚀⚁⚂]/g,c=>`<img class="pix ii" src="${DICE_PIX[c]}">`)}
+// すごろく（24マス）のドット絵：文字の並び → 画像。乱数は使わない（遊びの結果を変えない）
+const SGPAL={K:'#3a2f45',W:'#ffffff',D:'#e8e2ee',R:'#e04848',B:'#c08850',b:'#7a4a2a',Y:'#ffd84d',y:'#f0b030',C:'#fff2c8',L:'#9ad8ff',P:'#b48ad8',p:'#7a52b0',T:'#c9a26b',S:'#f3f0f8',G:'#6cbf6a',g:'#3f8f4a',O:'#f58bb0',N:'#8a6a4a',M:'#d0d0d8',m:'#9a98a8',A:'#7fd0e8',E:'#ff9f7a'};
+function sgPix(rows,pal){const h=rows.length,w=rows[0].length,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const col=(pal&&pal[ch])||SGPAL[ch];if(ch!=='.'&&col){g.fillStyle=col;g.fillRect(x,y,1,1)}}));return c}
+const sgSrc=(()=>{const m={};return (k,rows,pal)=>m[k]||(m[k]=sgPix(rows,pal).toDataURL())})();
+// サイコロ：1〜3の目（DICE_PIX）と同じ形・同じ色で、4〜6の目を作る
+function sgDiceSrc(n){if(n>=1&&n<=3)return DICE_PIX['⚀⚁⚂'[n-1]];
+  const P={4:[[3,3],[7,3],[3,7],[7,7]],5:[[3,3],[7,3],[5,5],[3,7],[7,7]],6:[[3,2],[7,2],[3,5],[7,5],[3,8],[7,8]]}[n]||[];
+  const R=['............','..KKKKKKKK..'].concat(Array(6).fill('.KWWWWWWWWK.'),['.KDDDDDDDDK.','.KDDDDDDDDK.','..KKKKKKKK..','............']).map(r=>[...r]);
+  P.forEach(([x,y])=>{for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]])R[y+dy][x+dx]='K'});
+  return sgSrc('dice'+n,R.map(r=>r.join('')))}
+{const p1=pixify; pixify=h=>p1(h).replace(/[⚃⚄⚅]/g,c=>`<img class="pix ii" src="${sgDiceSrc('⚃⚄⚅'.indexOf(c)+4)}">`)}   // すごろくリニューアル：4〜6の目も絵に
+const SG_ART={
+  chest:['............','............','..KKKKKKKK..','.KBBBBBBBBK.','.KBbBBBBbBK.','.KKKKYYKKKK.','.KBBBYYBBBK.','.KBbBBBBbBK.','.KBbBBBBbBK.','.KBBBBBBBBK.','..KKKKKKKK..','............'],
+  open:['..KKKKKKKK..','.KbBBBBBBbK.','.KBBBBBBBBK.','..KKKKKKKK..','.KQQQQQQQQK.','.KKKKYYKKKK.','.KBBBYYBBBK.','.KBbBBBBbBK.','.KBbBBBBbBK.','.KBBBBBBBBK.','..KKKKKKKK..','............'],
+  trouble:['............','...pppppp...','..p......p..','.p..pppp..p.','.p.p....p.p.','.p.p.pp.p.p.','.p.p..p.p.p.','.p..pp..p.p.','..p.....p.p.','...ppppp..p.','.........p..','............'],
+  rest:['............','....D..D....','...D..D.....','....D..D....','............','.KKKKKKKKK..','.KTTTTTTTKK.','.KCCCCCCCK.K','.KCCCCCCCKK.','..KCCCCCK...','.KKKKKKKKK..','............'],
+  tree:['..gGGg..','.gGGGGg.','gGGGGGGg','gGgGGGGg','.gGGGgg.','..gNNg..','...NN...','..NNNN..'],
+  mush:['.RRRR.','RWRRWR','RRRRRR','..CC..','..CC..'],
+  flw:['.O.','OYO','.O.','.g.'],flw2:['.Y.','YWY','.Y.','.g.'],
+  shell:['..O..','.OEO.','OEOEO','OEOEO','.OOO.'],coral:['O.O.O','O.O.O','.OOO.','..O..','..O..'],star:['..y..','.yyy.','yyyyy','.y.y.'],
+  rock:['..mm..','.mMMm.','mMMMMm','mMmMMm','.mmmm.'],ore:['..A..','.AWA.','AAAAA','.AAA.','..A..'],ruin:['KKKK','KMMK','.MM.','.MM.','.MM.','KMMK'],plant:['.G.G.','G.G.G','.GGG.','..g..','..g..']};
+// 盤の背景（場所ごとの風景）。80×120 のドット絵を1回だけ作る
+const sgBg=(()=>{const m={};return pk=>{if(m[pk])return m[pk];
+  const W=80,H=120,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const TH={mori:{base:'#c6e8ae',dot:'#a8d890',path:'#f3e2b8',edge:'#d9c08c',band:'#9ad8ff',band2:'#d8f2ff'},
+    umi:{base:'#f6e7c1',dot:'#ecd7a6',path:'#fff6dc',edge:'#e0c890',band:'#7fc8ee',band2:'#e6f8ff'},
+    yama:{base:'#e3d6bf',dot:'#cfc0a2',path:'#f4ead6',edge:'#b8a688',band:'#b8b2c4',band2:'#ddd8e8'}}[pk]||null;
+  const t=TH||{base:'#c6e8ae',dot:'#a8d890',path:'#f3e2b8',edge:'#d9c08c',band:'#9ad8ff',band2:'#d8f2ff'};
+  g.fillStyle=t.base;g.fillRect(0,0,W,H);g.fillStyle=t.dot;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((((x*73856093)^(y*19349663))>>>3&31)===0)g.fillRect(x,y,1,1);
+  const cx=c0=>Math.round(4+(c0*18+7)/68*72), cy=r=>Math.round(4+(r*18+7)/104*112), pos=i=>{const r=Math.floor(i/4),cc=r%2?3-(i%4):i%4;return [cx(cc),cy(r)]};
+  // 帯（森：小川・海：波打ちぎわ・山：岩の割れ目）を段のすき間に
+  const gapY=r=>Math.round(4+(r*18+14)/104*112);
+  for(const r of [1,3]){const y0=gapY(r)-1;g.fillStyle=t.band;g.fillRect(0,y0,W,6);g.fillStyle=t.band2;for(let x=(r*3)%7;x<W;x+=7)g.fillRect(x,y0+1+(x%2),3,1)}
+  // 道（スタートからゴールまで）
+  for(const [w,col] of [[7,t.edge],[5,t.path]]){g.strokeStyle=col;g.lineWidth=w;g.lineCap='square';g.beginPath();for(let i=0;i<24;i++){const [x,y]=pos(i);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  // 帯を道がわたる所：森は橋・海は砂の道・山は石の道
+  for(const r of [1,3]){const x=r%2?cx(0):cx(3), y0=gapY(r)-1; g.fillStyle=pk==='mori'?'#b07a48':t.path; g.fillRect(x-4,y0,9,6); if(pk==='mori'){g.fillStyle='#7a4a2a';for(let k=0;k<6;k+=2)g.fillRect(x-4,y0+k,9,1)}}
+  const put=(a,x,y)=>g.drawImage(sgPix(SG_ART[a]),x,y);
+  const D={mori:[['tree',0,0],['tree',72,22],['mush',1,46],['flw',74,52],['tree',0,70],['mush',74,88],['flw2',2,98],['tree',70,108],['flw',38,1],['mush',40,113],['flw2',18,57],['flw',58,90]],
+    umi:[['shell',1,2],['star',74,24],['coral',0,44],['shell',74,66],['star',1,92],['coral',74,106],['shell',40,0],['star',38,114],['shell',18,58],['coral',58,92]],
+    yama:[['rock',0,0],['ore',74,24],['ruin',1,42],['plant',74,64],['rock',0,92],['ore',74,108],['plant',38,0],['rock',38,113],['ore',18,58],['ruin',60,88]]}[pk]||[];
+  D.forEach(([a,x,y])=>put(a,x,y));
+  return m[pk]=c.toDataURL()}})();
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function kfx(box,e,n=1,top=40){ for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fx';
   if(e.startsWith('dish:')) d.innerHTML=`<img class="pix" src="${dishPix(e.slice(5))}">`; else d.innerHTML=pixify(e);
@@ -1619,6 +1705,7 @@ const K=(()=>{
     E.ev.forEach(v=>{ if(!v.got&&v.t<=t-8000&&!EX.marks.some(m=>m.v===v)) v.got=true; });
     // もうすぐ見つかるものを地面に置く
     E.ev.forEach(v=>{ if(!v.got&&v.t-t<8000&&!EX.marks.some(m=>m.v===v)) EX.marks.push({v,x:8+Math.floor(Math.random()*48)}); });
+    if(E.board&&t>=E.end){EX.nextSpark=Infinity;if(!EX.run)EX.spark=null}   // 24マス：探検の時間が終わったら（すごろくだけ続けている間）、新しい光る拾い物は出さない
     // 光るおまけ
     if(!EX.spark&&!PL(E.p).walk&&!PL(E.p).unknown&&(E.sparkN||0)<3&&t>EX.nextSpark){const L=Math.round(camX)+6,Rr=Math.round(camX)+LW()-6;const lo=x-16-L, hi=Rr-(x+16); let sx; if(lo<0&&hi<0) sx=x-L>Rr-x?L:Rr; else if(lo>=hi) sx=L+Math.floor(Math.random()*(lo+1)); else sx=x+16+Math.floor(Math.random()*(hi+1));EX.spark={x:sx,until:t+20000};say('何か光ってる！ 光っている所をタップしてみよう');speak(lineOf('spark'))}
     if(EX.spark&&t>EX.spark.until&&!EX.run){EX.spark=null;EX.nextSpark=t+15000+Math.random()*15000;if(($('kmsg').textContent||'').includes('光っている所をタップ'))say('光が消えちゃった。また光るかも？')}
@@ -1743,7 +1830,7 @@ const K=(()=>{
   let profGk=null, profFace=null, profNext=null, profFl=null;
   // #74：いまのすごろくで振れる残り回数。0＝専用ボタンを出さない（家・お散歩・知らない場所・ゴールした・サイコロを使い切った）。
   // 読むだけで変えない（地図の無い古いセーブは、開いたときに mapUI がサイコロ6回の地図を作る）
-  const sugoLeft=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return 0;const M=E.map;if(!M||!M.sq)return 6;return M.done?0:Math.max(0,M.rolls)};
+  const sugoLeft=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return 0;if(E.board)return E.board.done?0:Math.max(0,E.board.rolls);const M=E.map;if(!M||!M.sq)return 6;return M.done?0:Math.max(0,M.rolls)};
   function ui(){
     if(!S)return;
     $('kname2').textContent=S.name;
@@ -1754,13 +1841,13 @@ const K=(()=>{
     const GL=goalsOf(S), nx=GL.find(g=>S.aff<g[0]), pct=nx?Math.min(100,S.aff/nx[0]*100):100;
     $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); $('kaffn').textContent=S.aff;
     if(S.explore){const E=S.explore,m=Math.max(0,Math.ceil((E.end-now())/MIN)),got=(E.ev||[]).filter(v=>v.got).map(v=>IT[v.k].e).concat((E.bonus||[]).map(k=>IT[k].e)).join('');
-      const h=pixify(`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
+      const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
     else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:nx?`なかよし${nx[0]}で${nx[1]}`:'すべて解放しました！'; if(profNext!==h){profNext=h; $('knextl').textContent='つぎ'; $('knextt').textContent=h}}
     let careEl=$('kcare');if(careNew(S)){if(!careEl){careEl=document.createElement('p');careEl.id='kcare';careEl.className='fm';careEl.style.cssText='font-size:12px;line-height:1.6;margin:6px 14px;color:#5a4868';$('kbtns').after(careEl)}const hint=careHint();if(careEl.textContent!==hint)careEl.textContent=hint;careEl.hidden=false}else if(careEl)careEl.hidden=true;
     const ds=Object.keys(S.decor), pos=[[24,70],[50,62],[6,90],[72,90],[40,92],[66,72]];
     $('kdecor').innerHTML='';
     document.querySelectorAll('#kbtns button').forEach(b=>b.classList.toggle('hint',!!b.dataset.k&&b.dataset.k===({1:'cook',2:'feed',3:'out'})[S.tut]));   // #21：チュートリアル3（探検）は「おでかけ」を光らせる
-    {const n=sugoLeft(),el=$('ksugo'); el.hidden=!n; el.classList.toggle('hint',!!n); if(n&&$('ksugon').textContent!==String(n))$('ksugon').textContent=n}   // #74：すごろくは専用ボタン（「おでかけ」は名前も役目も変えない）
+    {const n=sugoLeft(),on=sugoOn(),el=$('ksugo'); el.hidden=!on; el.classList.toggle('hint',!!n); if(on&&$('ksugon').textContent!==String(n))$('ksugon').textContent=n; sgHome()}   // #74：すごろくは専用ボタン（「おでかけ」は名前も役目も変えない）
     zzUI();
     coinUI();
   }
@@ -1930,38 +2017,47 @@ const K=(()=>{
     else if(S.stage==='child'&&S.aff>=GROW.normal.adult&&(!careNew(S)||(careDays(S)>=CARE_GROW.normal.days&&typeof S.born==='number'&&Date.now()-S.born>=CARE_GROW.normal.minMs))){
       S.form=baseForm(S.tags);S.adultAt=now();prOnAdult();ensureIntegrity(S);grow('adult')}
     if(S.stage==='adult')try{bondLive();kakeraBond()}catch(e){}   // v2.4：解放のあとの新しい子のなかよし100でかけら。v2.3：初期4種類の大人がなかよし100になったら、きずなのしるしを記録
+    if(sgHoldOn())return;   // 図鑑・お祝いも帰ってから（進化の演出のあと）
     if(S.stage==='adult'&&!(S.album||[]).some(r=>r&&r.id===S.id)){ensureIntegrity(S);const nw=!(DEXS&&DEXS.sp[S.form]);dexAddPet(S,false);if(nw){const fm=S.form;setTimeout(()=>newFormUI(fm),2400)}}   // AL3：大人になった直後に、アルバムの目印・たね（1匹1回：seedGiven）・図鑑の記録を付ける
   }
   function grow(st){
+    if(sgHoldOn()&&!SG_REPLAY){const B=S.explore.board;(B.gh=B.gh||[]).push({st,from:ckey()});S.stage=st;sgKeepAdd(st);ANA.track('grow',{stage:st,form:st==='adult'?S.form:'none'});save();return}   // すごろく（24マス）の探検中：進化の中身はここで確定して保存し、演出は帰ってから
     S.stage=st; SND.sfx.fanfare(); ANA.track('grow',{stage:st,form:st==='adult'?S.form:'none'});
     flashThen(()=>{{draw();   // v2.4：速い点滅をやめ、1回だけ明るくなって戻る
       say((st==='child'?'{n}が少し大きくなった！':`{n}が「${FORMS[S.form].nm}」になった！ 食べた料理で姿が変わったみたい`)); if(S.kind!=='secret')setTimeout(()=>speak(lineOf('grow'),'happy'),500);   /* v2.4：ひみつっこは葉っぱのセリフを言わない */kfx($('kov'),'✨',4,30)}});
   }
   function tick(){
     if(LOCK||!S)return;
+    if(!S.explore&&!modalOpen()&&!busy&&sgKeepNext())0;   // 保留していた進化の演出（ただいまの画面を閉じたあと・再読み込みや旧版のあとも1回だけ）
     if(careNew(S))checkGrowth();
     const t=now(), dt=(t-S.last)/MIN; if(dt<=0)return; S.last=t;
     if(S.stage==='seed')return;
     if(S.sleep)S.genki=clamp(S.genki+dt/20,0,5); else if(!S.explore)S.genki=clamp(S.genki-dt/60,0,5);
     S.full=clamp((S.full||0)-dt/(S.sleep?40:20),0,FULL_MAX);   // v2.4：おなかは起きていると20分で1、寝ていると40分で1へる
-    if(S.explore&&t>=S.explore.end)backHome();
+    if(S.explore&&S.explore.board&&t>=S.explore.end&&!sgKeep())SG_AUTO=sgAutoWhy();   // 返金するかどうか（下の帰宅の中で使う）
+    if(S.explore&&t>=S.explore.end&&!sgKeep())backHome();   // 24マス：時間が終わっても、遊んでいるすごろくの画面を開いている間は帰らない（docs/sugoroku24.md 5章）
   }
   function wpick(t){t=t.filter(x=>canGet(x[0]));if(!t.length)return null;const sum=t.reduce((a,b)=>a+b[1],0);let r=Math.random()*sum;for(const [k,w] of t){if((r-=w)<0)return k}return t[0][0]}
   function backHome(){
     const E=S.explore, pl=PL(E.p);
+    const sgR=E.board?sgSettle(E):null;   // 24マス：持ち帰るコイン・上限を超えた分の素材（下の保存で一緒に確定）
     const got=(E.ev&&E.ev.length?E.ev.map(v=>v.k):(pl.t.length?Array.from({length:3},()=>wpick(pl.t)):[])).concat(E.bonus||[]).filter(canGet);
     let held=0;
     got.forEach(k=>{ if(hasIT(k)) IT[k].d?add(S.decor,k):add(S.inv,k); else { if(!Array.isArray(S.hold))S.hold=[]; S.hold.push(k); held++; } });
     ANA.track('explore_end',{place:E.p,items:got.length});
     S.explore=null; S.lucky=false; S.justBack=true; if(pl.walk)S.backFrom='walk'; else if(!pl.unknown)S.backFrom='explore'; else delete S.backFrom; EX=null; x=34;
     const kk=!pl.walk&&!pl.unknown?kakeraExplore(E.p):false;   // v2.4：山・海でまれに、ひみつのかけら（週に1つまで）
-    const cr=pl.walk?coinAct('walk'):!pl.unknown?coinAct('go'):null;   // v2.2：帰ってきた（行動が終わった）ときだけ。今日の回数の上限まで
+    const cr=pl.walk?coinAct('walk'):sgR?null:!pl.unknown?coinAct('go'):null;   // 24マスは今までの探検コインを渡さない（ゴール・宝箱のコインで、二重にしない）   // v2.2：帰ってきた（行動が終わった）ときだけ。今日の回数の上限まで
     if(pl.walk)prRec('walk'); else if(!pl.unknown)prRec('go',['n_go_'+E.p].concat(Object.keys(PLACES).filter(k=>!PLACES[k].walk&&(PLACES[k].need<=0||(S.unlocked||[]).includes(k))).length>=2?['q_'+E.p]:[]));   // v2.1 性格の記録
     if(!pl.unknown)careAction('back');
     save();
     say('おかえり！');   // 探検中の案内（光・おまけ・ダッシュ・あと○分など）は、帰ったら残さない SND.sfx.ding(); setTimeout(()=>speak(lineOf('back'),'happy'),400);
-    modal(`<h2>${pl.e} ただいま！</h2><p>${esc(S.name)}が${pl.n}から帰ってきた！</p><div class="got">${got.map(k=>IT[k].e).join('')}</div>
-      <p>${[...new Set(got)].map(k=>IT[k].n).join('、')}を拾ってきた${(E.bonus||[]).length?`<br>（すごろくや光るおまけで拾った ${E.bonus.length}個 込み）`:''}${held?`<br>（このバージョンで使えない物 ${held}個は、なくさないように保管しました）`:''}<br>「なでる」とおまけをくれるかも？</p>${coinLine(cr)}${kk?`<p class="kcoinl">${PCD('kakera')} ひみつのかけらを見つけた！（${secFix(S).kakera}/${KAKERA_NEED}${secFix(S).kakera===0?'・ひみつの種ができた！':''}）</p>`:''}<button class="pbtn" onclick="K.close()">やったね！</button>`);
+    // 帰宅の報酬画面（2026-11-30 承認）：拾ってきたもの（素材ごとにまとめて、絵・名前・個数）と、コインの欄（獲得コイン・サイコロ代金の返金）を分ける
+    const gc={}; got.forEach(k=>{if(hasIT(k))gc[k]=(gc[k]||0)+1});
+    const gotH=Object.keys(gc).length?`<div class="rwbox"><div class="rwt">拾ってきたもの</div><div class="rwgrid">${Object.entries(gc).map(([k,n])=>`<div class="rwit"><img class="pix" src="${itemPix(k)}" alt=""><span>${esc(IT[k].n)}</span><b>×${n}</b></div>`).join('')}</div></div>`:'';
+    const cGot=sgR?sgR.got:(cr&&cr.got)||0, cTest=TEST_BUILD?(sgR?(sgR.got?`今日${sgR.day}/${SG_DAY}枚`:''):cr?(cr.got?`${cr.nm}のコイン 今日 ${cr.used}/${cr.max}回`:`${cr.nm}のコインは、今日はおしまい（${cr.max}回まで）`):''):'';   // 上限の細かい数はテスト版だけ
+    const coinH=cGot||(sgR&&sgR.refund)||cTest?`<div class="rwcoin">${cGot?`<div class="rwrow">${PCD('coin')}<span>獲得コイン</span><b>＋${cGot}</b></div>`:''}${cTest?`<div class="rwsm">${esc(cTest)}</div>`:''}${sgR&&sgR.refund?`<div class="rwrow rwrf"><img class="pix" src="${sgDiceSrc(5)}" alt=""><span>サイコロ代金の返金</span><b>＋${sgR.refund}</b></div><div class="rwsm">使わなかったサイコロの代金が戻ってきた！</div>`:''}</div>`:'';
+    modal(`<h2>${pl.e} ただいま！</h2><p>${esc(S.name)}が${pl.n}から帰ってきた！</p>${gotH}${held?`<p class="rwsm">（このバージョンで使えない物 ${held}個は、なくさないように保管しました）</p>`:''}${coinH}${kk?`<p class="kcoinl">${PCD('kakera')} ひみつのかけらを見つけた！（${secFix(S).kakera}/${KAKERA_NEED}${secFix(S).kakera===0?'・ひみつの種ができた！':''}）</p>`:''}<p class="rwpet">「なでる」とおまけをくれるかも？</p><button class="pbtn" onclick="K.close()">やったね！</button>`);
   }
 
   // ---- モーダル ----
@@ -1969,7 +2065,8 @@ const K=(()=>{
   function modal(html){$('kmbody').innerHTML=pixify(html);$('kmodal').classList.add('on')}
   const kmX=id=>`<button class="kuix kmx"${id?` id="${id}"`:' onclick="K.close()"'} aria-label="とじる">×</button>`;   // #56：共通の形でない画面の右上の×（id を渡したときは、押したときの処理をその画面で付ける）
   function navFree(){$('kid').style.setProperty('--knavb',Math.max(0,$('kid').clientHeight-$('knav').offsetTop)+'px')}   // #21：持ち物・ぽこコレクションは下部ナビの上で止めて、ナビを押せるようにする
-  function close(){const wasFish=$('kmodal').classList.contains('on')&&!!$('fbtn'); $('kmodal').classList.remove('on');$('kcol').classList.remove('on');$('klb').classList.remove('on');clearInterval(fishTimer);fishTimer=null;ui();draw();
+  function close(){SG_TOK++;   // 閉じたら、すごろくの残りのタイマーを止める（別の画面を開いても古い続きが動かない）
+    const wasFish=$('kmodal').classList.contains('on')&&!!$('fbtn'); $('kmodal').classList.remove('on');$('kcol').classList.remove('on');$('klb').classList.remove('on');clearInterval(fishTimer);fishTimer=null;ui();draw();
     try{if(wasFish&&!$('kfind').classList.contains('on'))findNext(500)}catch(e){}}   // v2.4：釣りの画面を閉じたら、待たせた発見カード（ほかは findTick が空いたときに出す）
 
   // ---- こうどう ----
@@ -2489,6 +2586,7 @@ const K=(()=>{
     const c=d.coin, int=(v,lo,hi,def)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:def, day=v=>Number.isInteger(v)&&Math.abs(v)<1e7?v:null;
     c.v=int(c.v,1,99,1); c.n=int(c.n,0,COIN_MAX,0); c.past=c.past===1?1:0; c.day=day(c.day);
     if(!isO(c.c))c.c={}; for(const k of Object.keys(COIN_DAY))c.c[k]=int(c.c[k],0,99,0);
+    if(c.sg!==undefined){const o=isO(c.sg)?c.sg:{}; c.sg={d:day(o.d),n:int(o.n,0,99,0),b:int(o.b,0,2,0)}}   // すごろく（24マス）の今日のコイン
     if(!isO(c.lb))c.lb={}; c.lb.s=int(c.lb.s,0,7,0); c.lb.last=day(c.lb.last); c.lb.shown=day(c.lb.shown);
     for(const f of ['d','w']){const o=isO(c[f])?c[f]:{}; c[f]={}; for(const k of Object.keys(o).slice(0,5000))if(KEY_RE.test(k)&&o[k])c[f][k]=1}
     COIN_OK.add(c); return c;
@@ -2670,8 +2768,9 @@ const K=(()=>{
     const sleepNG=()=>{say('{n}は寝ています。「寝る」でもう一度押すと起きます');};
     const away=()=>{const m=Math.ceil((S.explore.end-now())/MIN),pl=PL(S.explore.p);say(pl.walk?`{n}はお散歩中… あと${m}分`:`{n}は${pl.n}を探検中… あと${m}分`)};
     if(k==='out')return !S.explore&&S.sleep?sleepNG():outUI();   // #74：「おでかけ」はいつも行き先を選ぶ画面（出かけている間に選んでも、下の「あと○分」の案内だけ）
-    if(k==='sugoroku'){ if(sugoLeft())return mapUI(); ui(); return }   // #74：専用ボタン。帰る時刻が過ぎていたら tick の「ただいま」のまま
+    if(k==='sugoroku'){ if(sugoOn())return mapUI(); ui(); return }   // #74：専用ボタン。帰る時刻が過ぎていたら tick の「ただいま」のまま
     if(k==='cook')return cookUI();
+    if(S.explore&&S.explore.board){say(`{n}は${PL(S.explore.p).n}を探検中…`);return}   // 24マス：時間制限なし（「あと○分」は出さない）
     if(S.explore)return away();   // #74：外出中は別の外出を始めない（すごろくは専用ボタンから）
     if(k==='walk'){ if(S.sleep)return sleepNG();
       ANA.track('walk_start');S.full=clamp((S.full||0)-1,0,FULL_MAX);const st=now(),pl=PLACES.sanpo; S.explore={p:'sanpo',start:st,end:st+pl.min*MIN,bonus:[],ev:[{t:st+60000,k:wpick(pl.t)}].filter(v=>v.k)};S.justBack=false;delete S.backFrom;EX=null;x=4;save();ui();
@@ -2702,7 +2801,7 @@ const K=(()=>{
       return `<button class="place" ${lock?'disabled':''} data-p="${k}"><em>${lock?'🔒':p.e}</em><span>${p.n}（${p.min}分）<small>${lock?`なかよし${p.need}で解放`:p.t.slice(0,3).map(([i])=>IT[i].e).join(' ')+' など'}</small></span></button>`}).join('');
     modal(`<h2>🗺️ どこへ行く？</h2><p>元気を♥1つ使います${S.lucky?'<br>🍀 ラッキー！ いつもよりたくさん拾える':''}</p>${html}<button class="pbtn gray" onclick="K.close()">やめる</button>`);
     $('kmbody').querySelectorAll('.place').forEach(b=>b.onclick=()=>{const p=PLACES[b.dataset.p];
-      ANA.track('explore_start',{place:b.dataset.p});S.genki-=1;S.full=clamp((S.full||0)-2,0,FULL_MAX);{const st=now(),dur=p.min*MIN,n=2+Math.floor(Math.random()*3)+(S.lucky?1:0);S.explore={p:b.dataset.p,start:st,end:st+dur,bonus:[],map:makeMap(p),ev:Array.from({length:n},(_,i)=>({t:st+dur*(i+0.5+(Math.random()-.5)*.6)/n,k:wpick(p.t)})).filter(v=>v.k)}};EX=null;x=4;S.justBack=false;delete S.backFrom;if(S.tut===3){S.tut=0;setTimeout(()=>say(TUT[4]),2600)}save();close();say(`{n}は${p.n}へ出かけた！「すごろく」で遊ぶと、おまけや近道が見つかるよ`);setTimeout(()=>speak(lineOf('go')),600)});
+      ANA.track('explore_start',{place:b.dataset.p});S.genki-=1;S.full=clamp((S.full||0)-2,0,FULL_MAX);{const st=now(),dur=p.min*MIN,n=2+Math.floor(Math.random()*3)+(S.lucky?1:0);S.explore={p:b.dataset.p,start:st,end:st+dur,bonus:[],map:(makeMap(p),sgSentinel()),ev:Array.from({length:n},(_,i)=>({t:st+dur*(i+0.5+(Math.random()-.5)*.6)/n,k:wpick(p.t)})).filter(v=>v.k)};S.explore.board=makeBoard()};EX=null;x=4;S.justBack=false;delete S.backFrom;if(S.tut===3){S.tut=0;setTimeout(()=>say(TUT[4]),2600)}save();close();say(`{n}は${p.n}へ出かけた！「すごろく」で遊ぶと、おまけや近道が見つかるよ`);setTimeout(()=>speak(lineOf('go')),600)});
   }
   // #31：共通の画面の形（docs/ui_common.md 4章）。見出し・右上の×は固定、中（body）だけ動く。ex＝見出しの下に固定する状態、foot＝下の操作（固定）、back＝左上の←（もどる）
   // free:false のときだけ下部ナビを覆う（「最初から」の前の画面など、ナビの上に別の画面があるとき）。center:true は画面の上下の中央に出す（#56：ごはん・料理）
@@ -2804,10 +2903,12 @@ const K=(()=>{
   }
   const sqIcon=q=>q.t==='item'?IT[q.k].e:(SQ[q.t]||{e:'❓'}).e;
   let charImg=null;
+  function charPicK(k,e='happy'){const sp=SPR[k]||SPR.baby,c=document.createElement('canvas');c.width=sp.w+2;c.height=sp.h+2;drawSprite(c.getContext('2d'),sp,1,1,e);return c.toDataURL()}
   function charPic(e='happy'){const sp=SPR[ckey()]||SPR.baby,c=document.createElement('canvas');c.width=sp.w+2;c.height=sp.h+2;drawSprite(c.getContext('2d'),sp,1,1,e);return c.toDataURL()}
   const talkRow=(text,e)=>{const lid=LID_TEXT.get(String(text)); if(lid&&S)heard(lid,S.id); return talkRow0(text,e)};   // v2.1：会話の枠に出たセリフも記録
   const talkRow0=(text,e)=>`<div class="talk"><img class="pix face" src="${charPic(e)}"><div class="tb">${esc(text)}</div></div>`;
   function mapUI(){
+    if(S.explore&&S.explore.board&&!PL(S.explore.p).unknown)return boardUI();   // 24マス（新しい探検）。16マスは前の決まりのまま最後まで
     const E=S.explore; if(PL(E.p).unknown){close();say('この場所のすごろくは、このバージョンでは遊べません');return} if(!E.map||!E.map.sq) E.map=makeMap(PLACES[E.p]);
     const M=E.map, order=[0,1,2,3,7,6,5,4,8,9,10,11,15,14,13,12];
     $('kmodal').dataset.place=PLACES[E.p]?E.p:'mori';   // v2.4：盤・カードの絵を場所に合わせる（見た目だけ）
@@ -2873,6 +2974,282 @@ const K=(()=>{
       }
       pr();
     }
+    render();
+  }
+  // ---- 24マスのすごろく（すごろくリニューアル。docs/board_ui.md）----
+  // 盤は出発のときに決めて S.explore.board に保存する。結果は出たときにすぐ保存し、閉じても振り直しにならない
+  const SG_N=24, SG_ROLLS=7, SG_GOAL=SG_N-1, SG_BUY=3;   // 基本7回＋買い足し最大3回＝10回
+  const SG_TYPES=['start','item','event','chest','puzzle','short','trouble','rest','mystery','goal'];
+  const SG_RARE={mori:['hane','hoshi','takara'],umi:['oosakana','hoshi','takara'],yama:['ishi','hoshi','takara']};   // 珍しい素材（いまある物だけ。新しいIDは作らない）
+  const SG_CHOICE={mori:{q:'きのこの道と、花の道。どちらに進もう？',a:[['きのこの道','kinoko'],['花の道','hana']]},
+    umi:{q:'砂浜と岩場、どちらを調べよう？',a:[['砂浜','kai'],['岩場','sakana']]},
+    yama:{q:'光る石と、珍しい植物を見つけた。',a:[['石を調べる','ishi'],['植物を調べる','komugi']]}};
+  let SG_TOK=0;   // 開いている盤の番号。閉じた・開き直した・帰ったあとは、古いタイマーを動かさない
+  const sqPix=(t,pk)=>({start:ICON('house'),goal:ICON('goal'),event:ICON('question'),puzzle:ICON('card'),short:ICON('fast'),mystery:ICON('sparkle'),
+    item:itemPix(({mori:'kinomi',umi:'kai',yama:'komugi'})[pk]||'kinomi'),chest:sgSrc('chest',SG_ART.chest),trouble:sgSrc('trouble',SG_ART.trouble),rest:sgSrc('rest',SG_ART.rest)})[t]||ICON('question');
+  const sgRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+  const sgW=(a,b)=>Math.floor(a+Math.random()*(b-a+1));   // a〜b の整数（同じ確率）
+  const sgP=tab=>{let r=Math.random(),acc=0;for(const [k,w] of tab){if(r<(acc+=w))return k}return tab[tab.length-1][0]};   // 確率表から1つ
+  // 旧版（16マス）が遊べないように、ゴール済みの16マスを map に置く（旧版はサイコロ0として扱う）
+  const sgSentinel=()=>({sq:[{t:'start'}].concat(Array.from({length:14},()=>({t:'event'})),[{t:'goal'}]),pos:0,rolls:0,done:true,seen:[0]});
+  function sgOk(sq){   // 並びの決まり：はじめの5マスにトラブルなし・トラブルが隣り合わない・宝箱が隣り合わない
+    for(let i=1;i<sq.length;i++){const a=sq[i-1].t,b=sq[i].t;if(b==='trouble'&&(i<=5||a==='trouble'))return false;if(a==='chest'&&b==='chest')return false}
+    return true}
+  function makeBoard(){
+    const mid=[].concat(...[['item',7],['event',4],['chest',2],['puzzle',2],['short',2],['trouble',2],['rest',2],['mystery',1]].map(([t,n])=>Array.from({length:n},()=>({t}))));
+    let sq; for(let k=0;k<500;k++){sq=[{t:'start'}].concat(shuffle(mid.map(q=>({...q}))),[{t:'goal'}]);if(sgOk(sq))break}
+    return {v:1,sq,pos:0,rolls:SG_ROLLS,buy:0,done:false,seen:[0],used:[0],step:null,coins:[],gh:[]};
+  }
+  // コイン（帰宅時にまとめて受け取る）：1探検20枚・1日40枚（新旧の探検コインの合計）。ゴールの10枚は先に確保
+  const SG_EXP=20, SG_DAY=40, SG_PRICE=[5,10,15];
+  const SG_GOALR={mori:{cut:.25,c:10,m:2},umi:{cut:.4,c:15,m:3},yama:{cut:.6,c:15,m:4}};   // ゴール：残り時間の短縮率・コイン・追加の素材（場所ごと）
+  const sgGR=p=>SG_GOALR[p]||SG_GOALR.mori;
+  const sgPlayed=B=>!!(B&&(B.pos>0||B.rolls<SG_ROLLS||(B.buy||0)>0||B.step));   // 1回でも振った
+  const SG_IDLE=10*MIN;   // 時間が終わったあと、操作がないまま10分（実際の時間）で帰る
+  let SG_ACT=0, SG_OVER_SEEN=false, SG_AUTO=false, SG_GOALFX=0;   // SG_GOALFX：ゴールの演出が終わる時刻（それまでだけ帰宅を待つ。メモリだけ）   // 最後の操作の時刻（メモリだけ）・時間が終わったあとに盤を見た・ゲームが自分で帰す（返金あり）
+  const sgOpen=()=>$('kmodal').classList.contains('on')&&!!$('kmbody').querySelector('.board.b24,.mapg.p3');
+  const sgKeep=()=>{const E=S&&S.explore,B=E&&E.board;if(B&&B.done&&B.goal&&sgOpen()&&$('kmbody').querySelector('.sggoal')&&Date.now()<SG_GOALFX)return true;   // ゴールの演出中（約1.5秒）だけ帰宅を待つ。演出のあとは、ゴールの画面を開いたままでも時間が終われば帰る
+    if(!(B&&!B.done&&sgPlayed(B)&&sgOpen()))return false;   // 時間が終わっても続けてよいとき：遊んでいる盤を開いていて、時間が終わってから（または最後の操作から）10分たっていない
+    if(now()>=E.end)SG_OVER_SEEN=true; return Date.now()-Math.max(SG_ACT,Date.now()-(now()-E.end))<SG_IDLE};
+  function sgAutoWhy(){   // 時間で帰るとき：自分で閉じた（時間が終わったあとに盤を見て、×で閉じた）なら返金なし。アプリを閉じていた・家の画面にいた・10分操作なしは返金あり
+    const B=S.explore&&S.explore.board; if(!B||B.done)return false; return sgOpen()||!SG_OVER_SEEN}
+  const sgTime=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  const sgTimeJ=ms=>{const t=Math.max(0,Math.round(ms/1000));return `${Math.floor(t/60)}分${t%60}秒`};
+  function sgDay(){   // 今日の数え：coinAct と同じ日付の決まり（日が変わる・時計を大きく戻す → 数え直し）
+    const c=coinFix(S), t=dayNo(); if(dayAfter(t,c.day)){c.day=t; for(const k of Object.keys(COIN_DAY))c.c[k]=0}
+    if(!isO(c.sg)||c.sg.d!==c.day)c.sg={d:c.day,n:0,b:0};
+    return {c, used:c.sg.n+10*Math.max(0,c.c.go-c.sg.b)}}   // 新版のすごろくのコイン＋旧版の探検コイン（10枚×回数。上限合わせで進めた分は除く）
+  function sgLock(c){   // 旧版の探検コイン（10枚×2回）を足しても1日40枚を超えないように、旧版の回数を進めておく
+    const need=Math.max(0,Math.min(2,Math.ceil((c.sg.n-(SG_DAY-20))/10))), add=Math.max(0,need-c.sg.b);
+    if(add>0){const room=2-c.c.go, k=Math.min(add,room); c.c.go+=k; c.sg.b+=k}}
+  const sgPend=B=>(B.coins||[]).reduce((a,x)=>a+x.c,0);
+  function sgRoom(B,goalToo){   // いまコインを持ち帰る分として受け取れる枚数（探検20枚・今日40枚。ゴール前はゴールのコインを先に確保）
+    const E=S.explore, d=sgDay(), p=sgPend(B), res=goalToo||B.goal?0:sgGR(E.p).c;
+    return Math.max(0,Math.min(SG_EXP-p-res,SG_DAY-d.used-p-res))}
+  const sgHoldOn=()=>!!(S&&S.explore&&S.explore.board);   // 24マスの探検中（ゴールのあとも帰るまで）は、進化の演出を帰宅まで待つ
+  let SG_REPLAY=false;
+  // sgKeep：まだ出していない進化の演出（2026-11-30 承認：D案。コインは入れない）。保存の一番上の項目（旧版も消さずに残す）
+  // {v:1,g:[{id:ぽこのID,st:'child'|'adult',f:大人の姿,at:時刻}]}。中身（姿・性格）はその場で確定ずみ。ここは演出を出すかどうかだけ
+  function sgKeepAdd(st){if(!isO(S.sgKeep)||S.sgKeep.v!==1||!Array.isArray(S.sgKeep.g))S.sgKeep={v:1,g:[]};
+    S.sgKeep.g.push({id:S.id,st,f:st==='adult'?S.form:null,at:Date.now()}); S.sgKeep.g=S.sgKeep.g.slice(-3)}
+  function sgKeepNext(){   // 1つ取り出し、消したことを保存できたときだけ演出する（演出は1回だけ。保存できなければ出さずに次の機会）
+    const K=S.sgKeep; if(isO(K)&&Array.isArray(K.g))K.g=K.g.filter(x=>isO(x)&&typeof x.id==='string'&&['child','adult'].includes(x.st));   // 形がおかしい物は捨てる
+    if(!isO(K)||!Array.isArray(K.g)||!K.g.length){if(K!==undefined){delete S.sgKeep;save()}return false}
+    const g=K.g[0], ok=isO(g)&&g.id===S.id&&g.st===S.stage&&(g.st!=='adult'||g.f===S.form);   // 別のぽこ・もう先に進化した（旧版で次の段階になった）・姿が違う → 出さずに捨てる
+    const before=JSON.stringify(K); K.g.shift(); if(!K.g.length)delete S.sgKeep;
+    if(!save()){S.sgKeep=JSON.parse(before);return false}
+    if(ok){SG_REPLAY=true;try{grow(g.st)}finally{SG_REPLAY=false}}
+    return true}
+  function sgSettle(E){   // 帰宅（backHome）の中で、同じ保存で確定する：コインを渡し、上限を超えた分は同じくらいの素材に
+    const B=E.board, pk=PLACES[E.p]?E.p:'mori', d=sgDay(), out=[]; let got=0;
+    if(B.step&&B.step.k==='puzzle'){const P=B.step;for(let i=0;i<P.got.length;i+=2){const k=P.cards[P.got[i]];if(k&&canGet(k))E.bonus.push(k)}}   // 帰るときにパズルの途中：そろえた組の分は渡す（決まった結果だけ。選んでいない選択・止まっていないマスの効果は足さない）
+    let refund=0; if(SG_AUTO&&!B.done&&(B.buy||0)>0&&(B.rolls>0||(B.step&&B.step.k==='walk'&&B.step.face>0)))refund=SG_PRICE[B.buy-1];   // ゲームが自分で帰したときだけ：使わなかった買い足しのサイコロ（最後に買った1回）の代金を返す
+    SG_AUTO=false; if(refund)coinAdd(refund);   // 返金は報酬ではない（1日の上限に数えない・買い足しの回数も戻さない）。帰宅と同じ保存
+    for(const x of (B.coins||[])){   // 枚数は手に入れたときに上限の中で決めてある。帰るまでに上限が減っていたら（時計の変更など）、入る分だけ渡し、残りは素材1個
+      const g=Math.max(0,Math.min(x.c,SG_EXP-got,SG_DAY-d.used-got)); got+=g; if(g>=x.c)continue;
+      const t=x.r>=2?(SG_RARE[pk]||[]).filter(canGet):[], k=t.length?pick(t):wpick(PL(E.p).t); if(k&&canGet(k)){E.bonus.push(k);out.push(k)}}
+    if(got){coinAdd(got);d.c.sg.n+=got;sgLock(d.c);try{SND.sfx.coin()}catch(e){}}
+    return {got,out,refund,day:d.c.sg.n+10*Math.max(0,d.c.c.go-d.c.sg.b)}}   // 画面は backHome（獲得コイン・サイコロ代金の返金）
+  const sgOnB=()=>{const E=S&&S.explore;return !!(E&&E.board&&!PL(E.p).unknown&&!PL(E.p).walk)};
+  let sgHomeK=null;
+  function sgHome(){   // 24マスの探検中のホーム：左上に探検の欄と小さなすごろくボタン、そのすぐ下に拾った物と持ち帰るコイン
+    const on=sgOnB(), bar=$('ksgbar'), bag=$('ksgbag'), b=$('ksugo'); if(!bar)return;
+    bar.hidden=!on; bag.hidden=!on;
+    if(on&&b.parentNode!==bar){bar.appendChild(b);b.classList.add('sg24')} else if(!on&&b.parentNode===bar){bar.parentNode.insertBefore(b,bar);b.classList.remove('sg24')}
+    if(!on){sgHomeK=null;return}
+    sgTick();
+    const E=S.explore, B=E.board, c={}; (E.ev||[]).filter(v=>v.got).map(v=>v.k).concat(E.bonus||[]).forEach(k=>{if(hasIT(k))c[k]=(c[k]||0)+1});
+    const p=sgPend(B), key=JSON.stringify([E.p,c,p]); b.setAttribute('aria-label','すごろく サイコロ残り'+B.rolls+'回'); if(key===sgHomeK)return; sgHomeK=key;
+    $('ksgpl').innerHTML=pixify(`${PL(E.p).e}<span><small>探検中：${esc(PL(E.p).n)}</small><b id="ksgtm"></b></span>`); sgTick();
+    bag.innerHTML=Object.entries(c).map(([k,n])=>`<span><img class="pix" src="${itemPix(k)}">${n}</span>`).join('')+(p?`<span class="sgcoin">${PCD('coin')}+${p}</span>`:'');
+  }
+  let sgIv=null;
+  function sgTick(){   // ホームの探検の残り時間（1秒ごと）
+    const E=S&&S.explore, el=$('ksgtm'); if(!sgOnB()||!el){clearInterval(sgIv);sgIv=null;return}
+    if(!sgIv)sgIv=setInterval(sgTick,1000);
+    const t=sgTime(E.end-now()); if(el.textContent!==t)el.textContent=t;
+  }
+  const sugoOn=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return false;if(E.board)return !E.board.done;return sugoLeft()>0};   // すごろくボタンを出すか（24マスはサイコロ0でも帰る・続きのために出す）
+  function boardUI(ask0){
+    const E=S.explore, B=E.board, pk=PLACES[E.p]?E.p:'mori', rm=sgRM();
+    $('kmodal').dataset.place=pk;
+    const T=rm?{dice:120,walk:40,chest:150,rew:80,goal:300}:{dice:900,walk:200,chest:1200,rew:500,goal:1500};   // 演出の時間（動きを減らす設定では短く）
+    SG_ACT=Date.now(); SG_OVER_SEEN=false;   // 開いたとき（時間が終わったあとに×で閉じたかは、開いてから見たかで決める）
+    const tok=++SG_TOK, live=()=>tok===SG_TOK&&$('kmodal').classList.contains('on')&&S&&S.explore&&S.explore.board===B;
+    const later=(f,ms)=>setTimeout(()=>{if(live())f()},ms);   // 閉じたあとは何もしない（続きは保存した所から）
+    let vis=B.pos, busyB=false, face=0, last=0, rolling=false, fitW=0, goalFx=false, endSaid=false, lines=[B.done?'':(B.rolls>0?'サイコロを振って、ゴールを目指そう！':'サイコロがなくなった。')], talk=B.done||B.rolls<=0?'楽しかった！':'サイコロ、振ってみて！', fe='normal', ask=ask0||null, chestFx=0;
+    charImg=(B.gh||[]).length?charPicK(B.gh[0].from):charPic();   // 進化を保留している間は、帰るまで今までの姿
+    const snapshot=()=>JSON.stringify(S);
+    const restore=s=>{const o=JSON.parse(s);for(const k of Object.keys(S))delete S[k];Object.assign(S,o)};
+    const commit=s=>{if(save())return true;restore(s);busyB=true;SG_TOK++;close();return false};   // 保存できなかったときは、その結果をなかったことにして閉じる（開き直すと保存された所から）
+    const ord=[];for(let r=0;r<SG_N/4;r++){const row=[0,1,2,3].map(c=>r*4+c);ord.push(...(r%2?row.reverse():row))}   // 4列×6段のジグザグ
+    const cell=i=>{const r=Math.floor(i/4),c=r%2?3-(i%4):i%4;return `grid-column:${c*2+1};grid-row:${r*2+1}`};
+    const gotLine=(k,n)=>`${IT[k].e}${IT[k].n}を${n}個見つけた！`;   // 絵（ドット絵になる）・名前・個数
+    function give(list){const c={};list.filter(k=>k&&canGet(k)).forEach(k=>{E.bonus.push(k);c[k]=(c[k]||0)+1});return Object.entries(c).map(([k,n])=>gotLine(k,n))}
+    const common=n=>Array.from({length:n},()=>wpick(PL(E.p).t));
+    const rare=n=>{const t=(SG_RARE[pk]||[]).filter(canGet);return Array.from({length:n},()=>t.length?pick(t):wpick(PL(E.p).t))};
+    const coinTag=n=>`<span class="sgcoin">${PCD('coin')}+${n}</span>`;   // 帰るまで受け取っていないコイン（点線の枠）
+    const itTag=(k,n)=>`<span class="sgit"><img class="pix" src="${itemPix(k)}">×${n}</span>`;
+    function sgCoin(n,r,goal){   // コイン：上限まで持ち帰る分に。入りきらなければ、残りを素材1個（宝箱はレア度、ゴールは場所の素材）
+      const g=Math.min(n,sgRoom(B,goal)), L=[]; if(g>0)(B.coins=B.coins||[]).push(goal?{c:g,r:0,g:1}:{c:g,r});
+      let k=null; if(g<n){const t=!goal&&r>=2?(SG_RARE[pk]||[]).filter(canGet):[]; k=t.length?pick(t):wpick(PL(E.p).t); if(k&&canGet(k))E.bonus.push(k); else k=null}
+      if(goal)return {g,k};
+      L.push(g>=n?`コインを${n}枚見つけた！`:g>0?'コインと素材を見つけた！':'コインの代わりに素材を見つけた！', {h:(g?coinTag(g):'')+(k?itTag(k,1):'')});
+      return L}
+    const showL=L=>L.filter(Boolean).map(x=>typeof x==='object'?x.h:esc(x)).join('<br>');
+    function render(){
+      const pend=sgPend(B);
+      const sqs=B.sq.map((q,i)=>`<div class="sq ${B.seen.includes(i)?'seen':''} ${i===vis?'here':''} ${q.t}" data-i="${i}" style="${cell(i)}"><span class="no">${i===0?'':i}</span>${i===vis?`<img class="pix me" src="${charImg}">`:`<span class="ic"><img class="pix ii" src="${sqPix(q.t,pk)}"></span>`}${B.seen.includes(i)&&i!==vis&&i?'<i class="vis"></i>':''}</div>`).join('');
+      let msg='', btn='', over='';   // 下の操作：文（3行ぶんの高さで固定）＋ボタンの段（高さ固定）。買い足し・ゴールの中身は盤の上に重ねる（盤の大きさが動かない）
+      const rem=E.end-now(), G=sgGR(E.p);
+      if(goalFx&&B.gr){const c={};B.gr.m.forEach(k=>c[k]=(c[k]||0)+1); const cf=Array.from({length:10},(_,i)=>`<i class="cf c${i%5}" style="left:${8+i*9}%;animation-delay:${(i%4)*.12}s"></i>`).join('');
+        over=`<div class="sgover sggoal">${rm?'':cf}<img class="pix sgjump" src="${charImg}"><b>ゴールのごほうび！</b><div class="sgrw">${B.gr.c?coinTag(B.gr.c):''}${Object.entries(c).map(([k,n])=>itTag(k,n)).join('')}</div>
+          ${B.cut&&B.cut[0]>0?`<small>探検の残り時間</small><div class="sgtm">${sgTime(B.cut[0])} → <b>${sgTime(B.cut[1])}</b></div><div>${esc(`帰宅までの時間が${sgTimeJ(B.cut[0]-B.cut[1])}短くなった！`)}</div>`:`<div>探検はすでに終了しています。</div>`}</div>`}
+      else if(!B.done&&B.rolls<=0&&!B.step&&ask!=='end'){const cn=coinFix(S).n, gr=sgRoom(B,true);
+        over=`<div class="sgover sgbuyp"><div>ゴールまであと${SG_GOAL-B.pos}マス</div><div>${PCD('coin')} ${cn}　持ち帰るコイン ${sgPend(B)}枚</div>
+          <div>ゴールのごほうび！ ${gr?coinTag(Math.min(G.c,gr)):''}${itTag(({mori:'kinomi',umi:'kai',yama:'komugi'})[pk]||'kinomi',G.m)}</div>
+          <small>探検の残り時間</small><div class="sgtm">${rem>0?`${sgTime(rem)} → ${sgTime(rem-Math.round(rem*G.cut))}`:'探検はすでに終了しています。'}</div></div>`}
+      if(ask==='end'){msg='すごろくを終了する？';btn=`<button class="pbtn" id="sgend" ${busyB?'disabled':''}>すごろく終了</button><button class="pbtn gray" id="sgcont">続ける</button>`}
+      else if(ask==='choice'){const C=SG_CHOICE[pk]||SG_CHOICE.mori;msg=esc(C.q);btn=C.a.map((a,i)=>`<button class="pbtn" data-ch="${i}">${esc(a[0])}</button>`).join('')}
+      else if(B.done){msg=showL(lines);btn=rem>0&&!busyB?`<button class="pbtn" id="sgcont">続ける</button>`:''}
+      else if(B.rolls<=0&&!B.step){const pr=SG_PRICE[B.buy||0];msg=showL(lines);btn=`${pr?`<button class="pbtn sgw" id="sgbuy" ${busyB?'disabled':''}>サイコロ＋1（${pr}コイン）</button>`:''}<button class="pbtn gray" id="sgendq" ${busyB?'disabled':''}>すごろく終了</button>`}
+      else {msg=showL(lines);btn=`${B.rolls>0?`<button class="pbtn sgw" id="roll" ${busyB?'disabled':''}>🎲 サイコロを振る</button>`:''}<button class="pbtn gray" id="sgendq" ${busyB?'disabled':''}>すごろく終了</button>`}
+      modal(`${kmX()}<h2 class="sgh">🎲 ${PL(E.p).n}すごろく</h2><div class="sgst"><span>サイコロ残り <b>${B.rolls}</b>回${pend?`　<span class="sgcoin">${PCD('coin')}+${pend}</span>`:''}</span><div class="sgfx">${chestFx?`<img class="pix sgchest r${chestFx}" src="${sgSrc('open'+chestFx,SG_ART.open,{Q:['#fff2c8','#9ad8ff','#ffd84d'][chestFx-1]})}">`:`<img class="pix sgdie ${rolling?'roll':''}" src="${sgDiceSrc(face||last||1)}"${face||last?'':' style="opacity:.35"'}>`}</div></div>
+        ${talkRow(talk,fe)}<div class="sgwrap"${fitW?` style="width:${fitW}px"`:''}><div class="board b24" style="background-image:url(${sgBg(pk)})">${sqs}</div>${over}</div><div class="sgfoot"><p class="mmsg">${msg||'&nbsp;'}</p><div class="sgbtns">${btn}</div></div>`);
+      if(!fitW)fit();
+      const r=$('roll'); if(r) r.onclick=roll;
+      const c=$('sgcont'); if(c) c.onclick=()=>{SG_ACT=Date.now();if(ask){ask=null;render()}else close()};
+      const eq=$('sgendq'); if(eq) eq.onclick=()=>{if(busyB)return;SG_ACT=Date.now();ask='end';render()};
+      const en=$('sgend'); if(en) en.onclick=endBoard;
+      const by=$('sgbuy'); if(by) by.onclick=buy;
+      $('kmbody').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>choose(+b.dataset.ch));
+    }
+    function goHome(){if(!S||!S.explore||S.explore.board!==B)return;busyB=true;SG_TOK++;close();backHome()}
+    function endBoard(){   // すごろく終了：手に入れた物は持ったまま、この盤は終わり（同じ探検でもう一度は遊べない）。時間が終わっていれば帰る
+      if(busyB||B.done||B.step)return; busyB=true; const s=snapshot(); B.done=true; B.ended=1;
+      if(!commit(s))return; if(E.end<=now())return goHome(); SG_TOK++; close(); ui()}
+    function fit(){   // 画面の高さに合わせて盤の大きさを決める（開いたとき・画面の大きさが変わったときだけ。演出で動かさない）
+      const card=$('kmbody'), bd=card.querySelector('.sgwrap'), ov=$('kmodal'); if(!bd)return;
+      bd.style.width=''; const cs=getComputedStyle(ov), cc=getComputedStyle(card);
+      const avail=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), other=card.offsetHeight-bd.offsetHeight;
+      const inner=card.clientWidth-parseFloat(cc.paddingLeft)-parseFloat(cc.paddingRight);
+      fitW=Math.floor(Math.max(150,Math.min(inner,(avail-other-2)*2/3))); bd.style.width=fitW+'px'}
+    const onRs=()=>{if(!live()){removeEventListener('resize',onRs);return}fitW=0;render()}; addEventListener('resize',onRs);
+    function buy(){   // サイコロの買い足し：0回のときだけ。いま持っているコインから。コインを減らすのとサイコロを足すのは1回の保存で
+      if(busyB||B.done||B.rolls>0||(B.buy||0)>=SG_BUY)return; SG_ACT=Date.now(); const pr=SG_PRICE[B.buy||0], c=coinFix(S);
+      if(c.n<pr){lines=['コインが足りないようだ。'];return render()}
+      busyB=true; const s=snapshot(); c.n-=pr; coinSeen=-1; B.buy=(B.buy||0)+1; B.rolls++;
+      if(!commit(s))return; busyB=false; ask=null; lines=['サイコロを1回追加した！']; talk='サイコロ、振ってみて！'; fe='happy'; try{SND.sfx.coin()}catch(e){} render(); ui()}
+    function after(){   // 1回の移動が終わったあと
+      busyB=false;
+      if(!B.done&&B.rolls<=0&&!B.step){lines.push('サイコロがなくなった。');ask=null;talk='楽しかった！';fe='normal'}
+      ui();   // ホームの残り回数も、すぐ同じ数に
+      render();
+    }
+    function roll(){
+      if(busyB||B.done||B.rolls<=0||B.step)return; SG_ACT=Date.now(); busyB=true; const s=snapshot();   // 連打しても1回だけ
+      const f=sgW(1,6); B.rolls--; B.step={k:'walk',to:Math.min(SG_GOAL,B.pos+f),face:f,x:0};
+      if(!commit(s))return; ui();
+      lines=['']; talk=pick(['それっ！','行くよー！','どこに止まるかな。']); fe='happy'; rolling=!rm;
+      const n=rm?1:9; let i=0, sp=1;   // 見た目だけの目（出目は上で決めて保存ずみ。乱数は使わない）
+      const tk=()=>{i++;face=i>=n?f:((f+i*sp+2)%6)+1;if(!rm)SND.sfx.btn();render();if(i<n)later(tk,T.dice/n);else{rolling=false;last=f;lines=[`${f}が出た！`];render();later(walk,T.rew)}};
+      tk();
+    }
+    function walk(){   // 1マスずつ自動で歩く
+      const to=B.step.to; face=0;
+      const st=()=>{if(vis===to)return land();vis+=vis<to?1:-1;SND.sfx.pop();render();later(st,T.walk)};
+      st();
+    }
+    function land(){
+      const s=snapshot(), st=B.step, i=st.to, q=B.sq[i], extra=!!st.x; vis=i;
+      const L=[]; let next=null, chest=0;
+      if(q.t==='goal'){   // ゴール：報酬と時間の短縮を1回の保存で確定（再読み込みしても二重にならない）。探検の時間が残っていれば帰らない
+        const G=sgGR(E.p); B.pos=i; B.step=null; if(!B.seen.includes(i))B.seen.push(i); if(!B.used.includes(i))B.used.push(i); B.done=true; B.goal=1;
+        const mats=common(G.m).filter(k=>k&&canGet(k)); E.bonus.push(...mats); const gc=sgCoin(G.c,0,true);
+        const rem=E.end-now(); if(rem>0&&!B.cut){const c=Math.round(rem*G.cut); E.end-=c; B.cut=[rem,rem-c]} else if(!B.cut)B.cut=[0,0];   // 短縮は1回だけ。時間が終わっていたら短縮なし
+        B.gr={c:gc.g,m:mats.concat(gc.k?[gc.k]:[])};   // ゴールの画面に出す中身（決まった物）
+        if(!commit(s))return; lines=['ゴールのごほうび！']; talk='ゴール！'; fe='happy'; goalFx=true; busyB=true; SG_GOALFX=Date.now()+T.goal+1000; render(); SND.sfx.fanfare();
+        later(()=>{busyB=false; SG_GOALFX=0; if(E.end<=now())return goHome(); render()},T.goal); return}
+      B.pos=i; B.step=null; if(!B.seen.includes(i))B.seen.push(i);
+      if(B.used.includes(i)){if(q.t!=='start')L.push('このマスはもう調べたようだ。');talk='…あれ？';fe='normal'}
+      else {
+        let mark=true;
+        if(q.t==='item'){L.push(...give(common(sgW(1,3))));talk=lineOf('find');fe='happy';SND.sfx.pick()}
+        else if(q.t==='mystery'){L.push('不思議なものを見つけた。',...give(rare(1)));talk='…なんだろう？';fe='happy';SND.sfx.ding()}
+        else if(q.t==='rest'){S.genki=clamp((S.genki||0)+0.5,0,5);L.push('ひと休み。少し元気になった！');talk=lineOf('find');fe='happy'}
+        else if(q.t==='short'){const n=sgW(2,3);L.push(`近道を発見！ ${n}マス進む。`);next=Math.min(SG_GOAL,i+n);talk=pick(['こっちが近道！','近道、発見！']);fe='happy';SND.sfx.ding()}
+        else if(q.t==='trouble'){
+          const r=sgP([['b1',.35],['b2',.25],['g05',.25],['g1',.15]]);   // 承認済みの確率（連続の移動先でも同じ）
+          L.push('少し道に迷ってしまった。');fe='sad';talk='…あれ？';
+          if(r==='b1'||r==='b2'){const n=r==='b1'?1:2;next=Math.max(0,i-n);L.push(`${n}マス戻った。`)}
+          else {S.genki=clamp((S.genki||0)-(r==='g1'?1:0.5),0,5);L.push('元気が少し減った。')}
+        }
+        else if(q.t==='event'){
+          const r=sgP([['mat',.3],['friend',.25],['jump',.2],['choice',.15],['oops',.1]]);   // 承認済みの確率（連続の移動先でも同じ）
+          if(r==='mat'){L.push(...give(common(sgW(1,2))));talk=lineOf('find');fe='happy';SND.sfx.pick()}
+          else if(r==='friend'){const gained=earnAff(2,'other'),an=pick(['うさぎ','りす','たぬき','ことり']);careAction('other');L.push(`${an}に会った！ なかよし+${gained}`);talk=`${an}さん、こんにちは！`;fe='happy';SND.cry(ckey())}
+          else if(r==='jump'){L.push('追い風！ 2マス進む');next=Math.min(SG_GOAL,i+2);talk='追い風だー！ 飛ばされる〜！';fe='happy'}
+          else if(r==='choice'){B.step={k:'choice',at:i}}
+          else {L.push('ここには何もなかった…');talk=pick(['…あれ？ 何もない。','いたっ。どんぐりだった。']);fe='sad'}
+        }
+        else if(q.t==='chest'){
+          chest=sgP([[1,.7],[2,.25],[3,.05]]);
+          L.push(chest===1?'宝箱を見つけた！':chest===2?'珍しい宝箱だ！':'特別な宝箱を見つけた！');
+          const C=chest===1?{n:[1,3],c:5,t:[['com',.7],['rare',.1],['coin',.2]]}:chest===2?{n:[2,4],c:10,t:[['rare',.6],['coin',.3],['sp',.1]]}:{n:[3,5],c:15,t:[['rare',.2],['coin',.2],['sp',.4],['frag',.2]]};
+          const kind=sgP(C.t), n=sgW(C.n[0],C.n[1]);
+          if(kind==='coin')L.push(...sgCoin(C.c,chest));   // 持ち帰るコイン（帰宅時に受け取る）。上限を超える分は素材1個
+          else if(kind==='sp'||kind==='frag')L.push(...give(rare(1)));   // 特別な収集品・思い出のかけら：いまは珍しい素材1個で代わりにする
+          else L.push(...give(kind==='com'?common(n):rare(n)));
+          talk='わあ、宝箱！';fe='happy';
+        }
+        else if(q.t==='puzzle'){const ks=[...new Set(PL(E.p).t.map(x=>x[0]))].filter(canGet).slice(0,3);
+          if(ks.length)B.step={k:'puzzle',at:i,cards:shuffle(ks.concat(ks)),open:[],got:[],tries:4};else L.push('🃏 パズルのカードがなかった…')}
+        else if(q.t!=='start'){L.push('❓ ？？？のマス（このバージョンでは何も起きません）');mark=false}
+        if(mark&&!B.used.includes(i))B.used.push(i);
+      }
+      if(next!==null&&next!==i)B.step={k:'walk',to:next,face:0,x:1};   // 連続の移動（サイコロは使わない）。効果のあったマスは使用済みなので、同じマスで止まらずに回り続けることはない
+      if(!commit(s))return;
+      lines=L;
+      if(chest){chestFx=chest;busyB=true;SND.sfx.fanfare();render();later(()=>{chestFx=0;after()},T.chest);return}
+      if(B.step&&B.step.k==='walk'){busyB=true;render();later(walk,T.rew);return}
+      if(B.step&&B.step.k==='choice'){ask='choice';busyB=false;render();return}
+      if(B.step&&B.step.k==='puzzle'){busyB=false;return puzzle()}
+      after();
+    }
+    function choose(ix){
+      if(!B.step||B.step.k!=='choice')return; SG_ACT=Date.now(); const s=snapshot(), C=SG_CHOICE[pk]||SG_CHOICE.mori, k=C.a[ix]&&C.a[ix][1];
+      const L=give(canGet(k)?[k,k]:common(2)); B.step=null;
+      if(!commit(s))return; ask=null; lines=L; talk=lineOf('find'); fe='happy'; SND.sfx.pick(); after();
+    }
+    // パズルマス：いまの神経衰弱（6枚・3ペア・4回まで）。めくるたびに保存し、閉じてもやり直しにならない
+    function puzzle(){
+      const P=B.step, cards=P.cards; let lock=false, pt='パズルだ！ そろえるぞ。', pf='normal';
+      function pr(m){
+        modal(`${kmX()}<h2>🃏 パズルマス</h2><p>同じ物をそろえよう　のこり <b>${P.tries}</b>回</p>${talkRow(pt,pf)}
+          <div class="mapg p3">${cards.map((k,i)=>`<button class="mt ${P.open.includes(i)||P.got.includes(i)?'open':''} ${P.got.includes(i)?'got':''}" data-i="${i}">${P.open.includes(i)||P.got.includes(i)?IT[k].e:''}</button>`).join('')}</div>
+          <p class="mmsg">${m||'カードをめくってね'}</p>`);
+        $('kmbody').querySelectorAll('.mt').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+      }
+      function finish(){const s=snapshot(), n=P.got.length/2, ks=[];for(let i=0;i<P.got.length;i+=2)ks.push(cards[P.got[i]]);
+        const L=n?give(ks):['🃏 パズル失敗… ざんねん']; B.step=null;
+        if(!commit(s))return; talk=n?'パズル、楽しかった！':'パズル、難しかった…';fe=n?'happy':'sad';lines=L; later(after,900)}
+      function flip(i){
+        if(lock||P.open.includes(i)||P.got.includes(i)||P.tries<=0||B.step!==P)return; SG_ACT=Date.now(); SND.sfx.btn(); P.open.push(i);
+        if(P.open.length<2){save();return pr()}
+        const s=snapshot(); P.tries--; const [a,b2]=P.open;
+        if(cards[a]===cards[b2]){P.got.push(a,b2);P.open=[];if(!commit(s))return;SND.sfx.pick();pt=pick(['やった、そろった！','その調子！']);pf='happy';pr('そろった！');if(P.got.length===cards.length||P.tries<=0)finish()}
+        else{if(!commit(s))return;pr();lock=true;later(()=>{P.open=[];save();lock=false;pt=pick(['うーん、おしい！','次は当たる気がする。']);pf='normal';pr('ちがった…');if(P.tries<=0)finish()},700)}
+      }
+      if(P.tries<=0||P.got.length>=cards.length)return finish();   // 最後のペア・残り0回の直後に閉じた：開き直したら、そのまま終える
+      if(P.open.length>1)P.open=[];
+      pr();
+    }
+    // 開いたとき：途中の動きがあれば続きから（結果は保存済みなので変わらない）
+    if(B.step&&B.step.k==='walk'){busyB=true;render();walk();return}
+    if(B.step&&B.step.k==='choice'){ask='choice';render();return}
+    if(B.step&&B.step.k==='puzzle')return puzzle();
+    if(!B.done&&B.rolls<=0&&!ask)lines=['サイコロがなくなった。'];
+    const watch=()=>{if(!endSaid&&E.end<=now()&&!B.done){endSaid=true;lines=['探検が終わった！'].concat(lines.filter(x=>x!=='探検が終わった！'));if(!busyB)render()}later(watch,1000)}; later(watch,1000);   // 遊んでいる間に探検の時間が終わった
     render();
   }
   // ---- ぽこのおひっこし（引き継ぎコード・バックアップ） ----
@@ -2946,6 +3323,25 @@ const K=(()=>{
           e.map=extra(M,{sq,pos:int(M.pos,0,sq.length-1,'すごろく'),rolls:int(M.rolls,0,lax?99:6,'すごろく'),done:!!M.done,seen:M.seen.filter(i=>Number.isInteger(i)&&i>=0&&i<sq.length)});
         } else if(lax&&isObj(M)) e.map=JSON.parse(JSON.stringify(M));   // 形式2：知らない形のマップも残す（遊ぶときは作り直す）
         // 古い形式（めくりマップ）は作り直すので持ってこない（形式1）
+      }
+      const B=E.board;   // 24マスのすごろく（docs/board_ui.md）
+      if(B!==undefined&&B!==null){const no='すごろくのデータがおかしい';
+        if(!isObj(B)||!Array.isArray(B.sq)||(lax?(B.sq.length<1||B.sq.length>64):B.sq.length!==SG_N))bad(no);
+        const sq=B.sq.map(q=>{if(!isObj(q)||!(SG_TYPES.includes(q.t)||(lax&&okId(q.t))))bad(no);return extra(q,{t:q.t})});
+        const ix=a=>{if(!Array.isArray(a)||a.length>200)bad(no);return [...new Set(a.filter(i=>Number.isInteger(i)&&i>=0&&i<sq.length))]};
+        let st=null;
+        if(B.step!=null){const P=B.step;if(!isObj(P)||!(['walk','choice','puzzle'].includes(P.k)||(lax&&okId(P.k))))bad(no);
+          if(P.k==='walk')st=extra(P,{k:'walk',to:int(P.to,0,sq.length-1,'すごろく'),face:int(P.face??0,0,6,'すごろく'),x:int(P.x??0,0,1,'すごろく')});
+          else if(P.k==='choice')st=extra(P,{k:'choice',at:int(P.at??0,0,sq.length-1,'すごろく')});
+          else if(P.k==='puzzle'){if(!Array.isArray(P.cards)||P.cards.length>12)bad(no);
+            const cards=P.cards.map(k=>{if(!(hasIT(k)||(lax&&okId(k))))bad(no);return k}), ci=a=>{if(!Array.isArray(a)||a.length>12)bad(no);return [...new Set(a.filter(i=>Number.isInteger(i)&&i>=0&&i<cards.length))]};
+            st=extra(P,{k:'puzzle',at:int(P.at??0,0,sq.length-1,'すごろく'),cards,open:ci(P.open??[]).slice(0,1),got:ci(P.got??[]),tries:int(P.tries,0,4,'すごろく')})}
+          else st=JSON.parse(JSON.stringify(P))}
+        e.board=extra(B,{v:int(B.v??1,1,99,'すごろく'),sq,pos:int(B.pos,0,sq.length-1,'すごろく'),rolls:int(B.rolls,0,lax?99:SG_ROLLS+3,'すごろく'),buy:int(B.buy??0,0,lax?99:3,'すごろく'),
+          done:!!B.done,seen:ix(B.seen??[0]),used:ix(B.used??[0]),step:st,
+          coins:(()=>{const a=B.coins??[];if(!Array.isArray(a)||a.length>10)bad(no);return a.map(x=>{if(!isObj(x))bad(no);return extra(x,{c:int(x.c,0,15,'すごろく'),r:int(x.r??1,0,3,'すごろく')})})})(),   // 持ち帰るコイン（帰宅時に受け取る。r:0 はゴールの報酬）
+          gh:(()=>{const a=B.gh??[];if(!Array.isArray(a)||a.length>3)bad(no);return a.map(x=>{if(!isObj(x)||!(['child','adult'].includes(x.st)||(lax&&okId(x.st)))||typeof x.from!=='string'||!KEY_RE.test(x.from))bad(no);return extra(x,{st:x.st,from:x.from})})})(),   // 帰ってから見せる進化の演出
+          ...(B.goal?{goal:1}:{})});
       }
       c.explore=extra(E,e);}
     return c;
@@ -3194,6 +3590,8 @@ const K=(()=>{
         return keepExtra(h,{at:h.at,ver:h.ver,data:JSON.parse(JSON.stringify(h.data))})})}
     if(d.fav===undefined||d.fav===null)c.fav=null;
     else{if(typeof d.fav!=='string'||!c.album.some(r=>r.id===d.fav))bad('お気に入りがおかしい');c.fav=d.fav}
+    if(d.sgKeep!==undefined){const K=d.sgKeep, g=isO(K)&&K.v===1&&Array.isArray(K.g)?K.g.filter(x=>isO(x)&&typeof x.id==='string'&&ID_RE.test(x.id)&&['child','adult'].includes(x.st)&&(x.f===null||x.f===undefined||(typeof x.f==='string'&&KEY_RE.test(x.f)))).slice(0,3).map(x=>({id:x.id,st:x.st,f:x.f??null,at:typeof x.at==='number'&&isFinite(x.at)?x.at:0})):[];
+      c.sgKeep=g.length?{v:1,g}:undefined}   // すごろく：まだ出していない進化の演出。形がおかしい物は捨てる（読み込みは止めない）
     return keepExtra(d,c);
   }
   // 重要な操作：新しい状態を保存できたときだけ切り替える。backupKey があれば先に今のデータを退避（退避できなければ中止）
