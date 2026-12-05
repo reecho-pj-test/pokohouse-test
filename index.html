@@ -3137,7 +3137,8 @@ const K=(()=>{
       const avail=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom), other=card.offsetHeight-bd.offsetHeight;
       const inner=card.clientWidth-parseFloat(cc.paddingLeft)-parseFloat(cc.paddingRight);
       fitW=Math.floor(Math.max(150,Math.min(inner,(avail-other-2)*2/3))); bd.style.width=fitW+'px'}
-    const onRs=()=>{if(!live()){removeEventListener('resize',onRs);return}fitW=0;if(B.step&&B.step.k==='puzzle')return;render()};   // #137：パズルの途中は盤を描き直さない（パズルの画面のまま。盤は次に描くときに大きさを合わせる） addEventListener('resize',onRs);
+    // #137：パズルの途中は盤を描き直さない（パズルの画面のまま。盤は次に描くときに大きさを合わせる）
+    const onRs=()=>{if(!live()){removeEventListener('resize',onRs);return}fitW=0;if(B.step&&B.step.k==='puzzle')return;render()}; addEventListener('resize',onRs);
     function buy(){   // サイコロの買い足し：0回のときだけ。いま持っているコインから。コインを減らすのとサイコロを足すのは1回の保存で
       if(busyB||B.done||B.rolls>0||(B.buy||0)>=SG_BUY)return; SG_ACT=Date.now(); const pr=SG_PRICE[B.buy||0], c=coinFix(S);
       if(c.n<pr){lines=['コインが足りないようだ。'];return render()}
