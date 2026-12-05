@@ -1823,7 +1823,7 @@ const K=(()=>{
 
   // ---- 状態 ----
   const save=()=>{if(LOCK||!S)return false;careSync(S);let txt;try{txt=JSON.stringify(S)}catch(e){setSaveFail(true);return false}
-    const r=writeMain(txt); if(r.why==='conflict'||r.why==='lock')return false; setSaveFail(!r.ok); if(r.ok&&dexDirty)dexFlush(); return r.ok};
+    const r=writeMain(txt); if(r.why==='conflict'||r.why==='lock')return false; setSaveFail(!r.ok); if(r.ok&&dexDirty)dexFlush(); if(r.ok&&wordsDirty)wordsFlush(); return r.ok};   // #139：ことば帳も本体の保存のついでに再挑戦
   const showMsg=t=>{$('kmsg').innerHTML=pixify(esc(t.replaceAll('{n}',S?S.name:'ぽこ'))).replace(/\n/g,'<br>')};
   const say=t=>{msgLock=Date.now()+20000; showMsg(t)};
   const cnt=(o,k)=>o[k]||0;
@@ -2335,6 +2335,7 @@ const K=(()=>{
   // 記録するのは、実際に吹き出し（または会話の枠）に表示されたときだけ。v1.9・修正4 はこのキーを読まない・書かない・消さない
   const WORDSK=KEY+'_words';
   let WORDS=null, wordsDirty=false, wordNoteAt=0;
+  const REC_FAIL={d:false,w:false};   // #139：図鑑（d）・ことば帳（w）の保存に失敗しているか（setSaveFail の帯に使う）
   const wordsNew=()=>({v:1,wl:{},w:{}});
   function wordsClean(o){
     const d=wordsNew(); if(!isO(o))return d;
@@ -2359,10 +2360,10 @@ const K=(()=>{
   }
   function wordsFlush(){
     if(LOCK||!WORDS||!wordsDirty)return !wordsDirty;
-    const cur=wordsRead(); if(cur===null)return false;
+    const cur=wordsRead(); if(cur===null){recFail('w',true);return false}
     const m=wordsMerge(cur,WORDS), txt=JSON.stringify(m);
-    try{localStorage.setItem(WORDSK,txt); if(localStorage.getItem(WORDSK)!==txt)throw 0}catch(e){return false}   // 書けなければメモリに残して次に再挑戦
-    WORDS=m; wordsDirty=false; return true;
+    try{localStorage.setItem(WORDSK,txt); if(localStorage.getItem(WORDSK)!==txt)throw 0}catch(e){recFail('w',true);return false}   // 書けなければメモリに残して次に再挑戦（#139：保存できない帯を出す）
+    WORDS=m; wordsDirty=false; recFail('w',false); return true;
   }
   const wordsNow=()=>{if(!WORDS)WORDS=wordsRead()||wordsNew(); return WORDS};
   const wordsSaved=()=>{const w=wordsRead(); return w?wordsMerge(w,WORDS||wordsNew()):(WORDS||wordsNew())};   // 画面用
@@ -2371,9 +2372,9 @@ const K=(()=>{
     const W=wordsNow(), t=Date.now(); let ch=false, nw=false;
     if(!W.wl[lid]){W.wl[lid]=[t,typeof pid==='string'&&ID_RE.test(pid)?pid:null];ch=nw=true}
     if(typeof pid==='string'&&ID_RE.test(pid)){const m=W.w[pid]||(W.w[pid]={}); if(m[lid]===undefined){m[lid]=t;ch=true}}
-    if(ch){wordsDirty=true; wordsFlush()}
+    let ok=true; if(ch){wordsDirty=true; ok=wordsFlush()}   // #139（M1）：保存できたのを確かめてから「新しいことばを発見！」。できなければ保存できない帯（下の recFail）
     if(nw&&S&&!LOCK){try{if(coinWord(lid)){COIN_WNEW.add(lid);try{SND.sfx.coin()}catch(e){}save()}}catch(e){}}   // v2.2：初めて見つけたことば +10（1つにつき1回）
-    if(nw)setTimeout(()=>{try{findPop(lid)}catch(e){}},1200);   // v2.1：新しいことばの発見演出（記録・判定は上のまま）
+    if(nw&&ok)setTimeout(()=>{try{findPop(lid)}catch(e){}},1200);   // v2.1：新しいことばの発見演出（記録・判定は上のまま）
   }
   window.addEventListener('pagehide',()=>{try{wordsFlush()}catch(e){}});
   // 新しいことばの発見演出：画面の真ん中に小さなカード。右上の × を押すまで出しておく（自動では消えない）。同じことばは二度出さない。
@@ -3688,10 +3689,10 @@ const K=(()=>{
   function dexFromSave(d,pre){ if(!isO(d))return; dexAddPet(d,pre); (Array.isArray(d.album)?d.album:[]).forEach(r=>dexAddPet(r,pre)); }
   function dexFlush(){
     if(LOCK||!DEXS||!dexDirty)return !dexDirty;
-    const cur=dexRead(); if(cur===null){dexFail=true;return false}
+    const cur=dexRead(); if(cur===null){dexFail=true;recFail('d',true);return false}
     const m=dexMerge(cur,DEXS), txt=JSON.stringify(m);
-    try{localStorage.setItem(DEXK,txt); if(localStorage.getItem(DEXK)!==txt)throw 0}catch(e){dexFail=true;return false}   // 保存できなければ、メモリに残して次の保存で再挑戦
-    DEXS=m; dexDirty=false; dexFail=false; return true;
+    try{localStorage.setItem(DEXK,txt); if(localStorage.getItem(DEXK)!==txt)throw 0}catch(e){dexFail=true;recFail('d',true);return false}   // 保存できなければ、メモリに残して次の保存で再挑戦（#139：保存できない帯を出す）
+    DEXS=m; dexDirty=false; dexFail=false; recFail('d',false); return true;
   }
   // 開いたとき：保存場所の記録＋今のデータ＋（初回だけ）退避の中の子 を合わせる
   function dexOpen(){
@@ -3721,8 +3722,10 @@ const K=(()=>{
   function placeSF(){const el=$('ksavefail');if(!el||!el.classList.contains('on'))return;try{const p=el.offsetParent||el.parentElement,pr=p.getBoundingClientRect(),cr=cv.getBoundingClientRect();el.style.top=Math.max(8,Math.round(cr.top-pr.top+6))+'px'}catch(e){}}
   window.addEventListener('resize',()=>placeSF());
   window.addEventListener('resize',()=>{try{navFree()}catch(e){}});   // #21
+  // #139（C1）：図鑑（d）・ことば帳（w）を保存できないときも、本体と同じ「保存できませんでした」の帯を出す。保存できたら消す（再試行は本体の保存のたび）
+  function recFail(k,on){ if(REC_FAIL[k]===on)return; REC_FAIL[k]=on; try{setSaveFail(saveFailed)}catch(e){} }
   function setSaveFail(on){
-    saveFailed=on; const want=on||latestFailed||careKeepFailed, el=$('ksavefail');
+    saveFailed=on; on=on||REC_FAIL.d||REC_FAIL.w; const want=on||latestFailed||careKeepFailed, el=$('ksavefail');
     if(!want){el.classList.remove('on');el.dataset.k='';return}
     const k=on?'main':'latest'; if(el.classList.contains('on')&&el.dataset.k===k)return; el.dataset.k=k;
     el.innerHTML=(on?'⚠ 保存できませんでした。ブラウザの保存がいっぱいか、使えない状態かもしれません。':'⚠ 予備の保存ができませんでした（本体は保存できています）。')+'今のうちにバックアップファイルを保存してください。<br><button id="sfbk">バックアップを保存</button>';
