@@ -4380,8 +4380,11 @@ const K=(()=>{
     try{if(S)dexMark('removed',albumSaved(S).map(r=>r.id))}catch(e){}   // AL7：全部消した子は「アルバムの子を戻す」に出さない（図鑑の思い出には残る）
     try{const r=localStorage.getItem(KEY);if(r&&r!=='null'){const bk=KEY+'_before_reset_'+Date.now();localStorage.setItem(bk,r);if(localStorage.getItem(bk)!==r)throw 0}}
     catch(e){$('kconfirm').classList.remove('on');ktoast('今のデータを退避できなかったので、やめました');setSaveFail(true);return}
-    try{if(S){const k=Object.assign(clone(coinFix(S)),{n:0});localStorage.setItem(COINKEEP,JSON.stringify(k))}}catch(e){}
-    try{if(S){const c=clone(secFix(S));c.ka={};c.kb={};localStorage.setItem(SECKEEP,JSON.stringify(c))}}catch(e){}   // v2.4：未使用のひみつの種・かけら・受け取り記録・探検の週の記録は引き継ぐ（育てている途中のひみつっこは消える）   // v2.2：残高は0。シール帳の進み・受け取った日・発見報酬の記録は引き継ぐ（同じ日・同じ発見で二重にもらわない）
+    // #138：引き継ぎの一時キー（コインの記録・ひみつの種）を書けない・読み戻せないときは、全部消すのをやめる（元のデータを残し、ボーナスを二重にもらえないように）
+    // 引き継ぐもの：v2.2 コインは残高0で、シール帳の進み・受け取った日・発見報酬の記録（同じ日・同じ発見で二重にもらわない）。v2.4 ひみつの種は未使用の種・かけら・受け取り記録・探検の週の記録（育てている途中のひみつっこは消える）
+    const keep=(k,v)=>{const t=JSON.stringify(v);localStorage.setItem(k,t);if(localStorage.getItem(k)!==t)throw 0};
+    try{if(S){keep(COINKEEP,Object.assign(clone(coinFix(S)),{n:0}));const c=clone(secFix(S));c.ka={};c.kb={};keep(SECKEEP,c)}}
+    catch(e){try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP)}catch(e2){}$('kconfirm').classList.remove('on');ktoast('保存できなかったので、やめました');setSaveFail(true);return}
     const wr=writeMain('null'); if(!wr.ok){$('kconfirm').classList.remove('on');if(wr.why!=='conflict'){ktoast('保存できなかったので、やめました');setSaveFail(true)}return}
     S=null;setSaveFail(false);$('kconfirm').classList.remove('on');$('ksetup').classList.add('on');draw()};
   function open(){show('kid');
