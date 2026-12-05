@@ -353,6 +353,20 @@ img.pcd{image-rendering:pixelated}
   font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;font-size:16px;line-height:20px;color:#3a2f45;white-space:nowrap}
 .kcoin img.pcd{width:18px;height:18px}
 .kpr2{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:900}
+.kpr3r{flex:none;display:flex;align-items:center;gap:6px}.kpr3r .kcoin{position:relative;margin-left:0;cursor:pointer;width:52px;height:52px;flex-direction:column;justify-content:center;gap:1px;padding:2px;border-radius:10px;border-width:2px}.kpr3r .kcoin img.pcd{width:20px;height:20px}.kpr3r #kcoinn{display:flex;align-items:center;gap:1px;line-height:0;white-space:nowrap}.kpr3r #kcoinn .kcu{font-size:12px;font-weight:900;line-height:1;color:#a8650f}   /* コインもログインボーナスと同じ四角 */   /* コインと四角いログインボーナスを「つぎ」の横に並べる */
+#kid .kpr3r #klbbtn{min-height:0;width:52px;height:52px;flex-direction:column;justify-content:center;gap:1px;padding:2px;border-width:2px;border-radius:10px}#kid .kpr3r #klbbtn.new{padding-right:2px}#kid .kpr3r #klbbtn img.pcd{width:20px;height:16px}#kid .kpr3r #klbbtn .lbw{align-items:center;text-align:center;line-height:1.05}#kid .kpr3r #klbbtn .lbw small,#kid .kpr3r #klbbtn .lbw b{font-size:10px;letter-spacing:-.5px}#kid .kpr3r #klbbtn.new:after{right:-7px!important;top:-8px!important;width:16px!important;height:16px!important;font-size:10px!important;line-height:16px!important}
+.kpfc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px}
+#kid .kpfc #kstage{flex:none;min-width:0;max-width:68px;font-size:10px;line-height:13px;padding:0 5px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center}   /* 段階（子どもなど）はアイコンの下 */
+.kprof{grid-template-columns:auto minmax(0,1fr)!important}
+.kpra{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:900}.kpra .kbar{flex:1 1 auto;margin-right:0}
+#kid .kpra .kpaffl{display:inline;flex:none;white-space:nowrap}
+#kaffg{flex:none;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;line-height:1.15;color:#79634F;white-space:nowrap}#kaffg .kgn{display:flex;align-items:center;gap:1px;color:#d84f86;line-height:0;font-size:11px}#kaffg .kgn{line-height:16px}#kcointip{position:absolute;top:calc(100% + 8px);right:-4px;z-index:5;white-space:nowrap;background:#fff;color:#3a2f45;border:2px solid #79634F;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:900;box-shadow:0 2px 0 #79634F;opacity:0;pointer-events:none}#kcointip:before{content:'';position:absolute;top:-7px;right:20px;border:6px solid transparent;border-top:0;border-bottom:6px solid #79634F}#kcointip.on{animation:kctip 2.2s}@keyframes kctip{0%{opacity:0;transform:translateY(-4px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.pxn{image-rendering:pixelated;vertical-align:middle;display:inline-block}#kaffn{min-width:0!important;line-height:0!important}#knextt .kdn{line-height:0!important}
+.kpra .kbar{height:18px;border-radius:10px}.kpra .kbar em{width:20px;height:18px;margin:-9px 0 0 -10px}.kpra .kbar em img.pcd{width:20px;height:18px}
+#kbelly{position:relative;flex:1 1 60px;min-width:44px;height:12px;background:#fff;border:2px solid #3a2f45;border-radius:7px;overflow:hidden;line-height:0}
+#kfull{position:absolute;left:0;top:0;bottom:0;background:#f5b83a;transition:width .5s}#kbelly.full #kfull{background:#ef8a2a}
+#kfadd{position:absolute;top:0;bottom:0;width:0;background:#fff3b0;opacity:0}#kfadd.on{animation:kfadd 1.2s}@keyframes kfadd{0%,60%{opacity:1}100%{opacity:0}}
+#kid .kpr2{position:relative}#kfplus{position:absolute;right:6px;top:50%;margin-top:-7px;line-height:14px;z-index:1;text-shadow:0 0 2px #fff,0 0 2px #fff;font-size:11px;font-weight:900;color:#b0661a;opacity:0}#kfplus.on{animation:kfplus 1.6s}@keyframes kfplus{0%{opacity:0;transform:translateY(4px)}20%,70%{opacity:1;transform:none}100%{opacity:0}}
 #kgenki{flex:none;display:flex;gap:2px;color:inherit;font-size:0;line-height:0}
 #kgenki img.pcd{width:18px;height:16px}
 .kpaffl{flex:none;white-space:nowrap}
@@ -363,6 +377,7 @@ img.pcd{image-rendering:pixelated}
 #kaffn{flex:none;font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:400;font-size:16px;line-height:18px;min-width:26px;text-align:right}
 .kpr3{grid-column:1/-1;display:flex;gap:8px;align-items:stretch;margin-top:6px}
 .knext{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#fffbe6;border:2px dashed #c9b8d6;border-radius:8px;padding:3px 8px;font-size:13px;line-height:1.45;color:#2f5a35;overflow-wrap:anywhere;height:calc(2.9em + 10px)}
+#knextt.kday{word-break:keep-all;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:3px;-webkit-line-clamp:unset}#knextt.kday img.pcd{width:14px;height:12px;align-self:center}#knextt .kdl{font-size:12px;color:#79634F}#knextt .kdn{font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:400;font-size:24px;line-height:1;color:#e0608a;margin-left:2px}#knextt .kdg{white-space:nowrap}#knextt .kdu{font-size:13px;color:#e0608a}.knext .kml[hidden]{display:none}
 #knextt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}   /* いつも2行ぶんの高さ（文が変わってもカードの高さが動かない）。3行になる長い文は2行で切る */
 .knext .kml{flex:none;font-size:11px;font-weight:900;color:#fff;background:#6cc08a;border:2px solid #3a2f45;border-radius:6px;padding:0 4px;line-height:15px}
 .knext img.ii{width:1.2em;height:1.2em}
@@ -711,8 +726,6 @@ img.pcd{image-rendering:pixelated}
 #kid .kpr2{gap:4px}
 #kid .kpgkl,#kid .kpbelly{flex:none;white-space:nowrap;line-height:16px}
 #kid .kpbelly{margin-left:6px}
-#kbelly{flex:none;display:flex;gap:2px;line-height:0}
-#kbelly img.pcd{width:14px;height:14px}
 @media (min-width:440px){#kid .kpaffl{display:inline}}
 @media (max-width:439px){#kid .kprof{margin-left:7px;margin-right:7px}#kid .kpr1{gap:4px}}   /* スマホ：左右の余白を部屋の枠にそろえて、1行に使える幅を広げる */
 @media (max-width:359px){   /* 320px：顔の枠を高さが低い画面と同じ 40px にし、すき間を少し詰めて1行に収める（文字・ドット絵の大きさはそのまま） */
@@ -728,6 +741,8 @@ img.pcd{image-rendering:pixelated}
 .ios-br #kid .kprof{margin-top:15px}
 @media (max-height:700px){#kid .kprof{margin-top:4px}}
 @media (max-height:520px){.ios-br #kid .kprof{margin-top:9px}}
+/* #109：部屋を広くするため上部を少し詰める（段の間も詰めて、部屋の高さを変更前より小さくしない。名前・ゲージを少し細く、コインとログインボーナスの四角を46px） */
+#kname2{line-height:18px!important;font-size:17px}#kid .kpmain{gap:1px!important}#kid .kpr3{margin-top:2px!important}.kpr3r .kcoin,#kid .kpr3r #klbbtn{width:46px!important;height:46px!important}.knext{height:46px!important}.kpra .kbar{height:14px}.kpra .kbar em{width:18px;height:16px;margin:-8px 0 0 -9px}.kpra .kbar em img.pcd{width:18px;height:16px}#kaffn img.pxn{width:auto!important;height:21px!important}#kid .kpr3{margin-top:4px}#kid .kpfc{gap:1px}#kid .kpfc #kstage{line-height:12px}@media (max-height:700px){.kpr3r .kcoin,#kid .kpr3r #klbbtn{width:44px!important;height:44px!important}.knext{height:44px!important}#kaffg{flex-direction:row!important;align-items:baseline;gap:2px;line-height:1!important}#kname2{line-height:16px!important;font-size:16px}#kaffn img.pxn{height:16px!important}#kid .kpface{width:34px;height:34px}#kid .kpface img{width:24px;height:24px}#kid .kpr3{margin-top:1px!important}}
 </style>
 </head>
 <body>
@@ -735,13 +750,14 @@ img.pcd{image-rendering:pixelated}
 <div id="kid" class="screen on">
   <div class="ktitle" id="ktitle">ぽこのおうち<em data-ic="star" aria-hidden="true"></em></div>
   <div class="kprof" id="kprof">
-    <div class="kpface"><img class="pix" id="kpfimg" alt=""></div>
+    <div class="kpfc"><div class="kpface"><img class="pix" id="kpfimg" alt=""></div><span id="kstage"></span></div>
     <div class="kpmain">
-      <div class="kpr1"><b id="kname2"></b><span id="kstage"></span><span class="kpaffl">なかよし</span><div class="kbar" role="img" aria-label="なかよし"><i id="kaff"></i><em id="kaffk"></em></div><span id="kaffn"></span><div class="kcoin" id="kcoin" aria-label="もっているコイン"><span id="kcoinic"></span><span id="kcoinn">0</span></div></div>
-      <div class="kpr2"><span class="kpgkl" aria-hidden="true">元気</span><span id="kgenki" role="img"></span><span class="kpbelly" aria-hidden="true">おなか</span><span id="kbelly" role="img"></span></div>
+      <div class="kpr1"><b id="kname2"></b></div>
+      <div class="kpra"><span class="kpaffl">なかよし</span><span id="kaffn"></span><div class="kbar" role="img" aria-label="なかよし"><i id="kaff"></i><em id="kaffk"></em></div><small id="kaffg"></small></div>
+      <div class="kpr2"><span class="kpgkl" aria-hidden="true">元気</span><span id="kgenki" role="img"></span><span class="kpbelly" aria-hidden="true">おなか</span><span id="kbelly" role="img"><i id="kfull"></i><i id="kfadd"></i></span><span id="kfplus" aria-hidden="true"></span></div>
     </div>
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
-      <button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div>
+      <div class="kpr3r"><div class="kcoin" id="kcoin" aria-label="もっているコイン"><span id="kcoinic"></span><span id="kcoinn">0</span></div><button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div></div>
   </div>
   <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
@@ -1837,15 +1853,17 @@ const K=(()=>{
   function ui(){
     if(!S)return;
     $('kname2').textContent=S.name;
-    $('kstage').textContent=stageNm(S);   // v2.2b：成長段階は小さなタグ
+    $('kstage').innerHTML=esc(stageNm(S)).replace('・','・<wbr>');   // v2.2b：成長段階は小さなタグ
     const gk=Math.round(clamp(S.genki,0,5)); if(profGk!==gk){profGk=gk; const el=$('kgenki'); el.innerHTML=[0,1,2,3,4].map(i=>PCD(i<gk?'heart':'heartE')).join(''); el.setAttribute('aria-label',`元気 ${gk}/5`)}
-    const fl=fullN(); if(profFl!==fl){profFl=fl; const el=$('kbelly'); el.innerHTML=[0,1,2,3,4].map(i=>PCD(i<fl?'belly':'bellyE')).join(''); el.setAttribute('aria-label',`おなか ${fl}/5`)}   // #55：表示だけ（満腹度の値は変えない）
+    const fv=Math.round(clamp(S.full||0,0,FULL_MAX)); if(profFl!==fv){const was=profFl; profFl=fv; const el=$('kbelly'), full=fv>=FULL_STOP, W=v=>Math.min(1,v/FULL_STOP)*100;   // おなかのゲージ：「いっぱい」（FULL_STOP）で満タン。表示だけ（満腹度の値・決まりは変えない）
+      el.classList.toggle('full',full); $('kfull').style.width=W(fv)+'%'; el.setAttribute('aria-label',`おなか ${fv}/${FULL_MAX}${full?' いっぱい':''}`);
+      if(was!==null&&fv>was&&W(fv)>W(was)){const a=$('kfadd'),pl=$('kfplus'); a.style.left=W(was)+'%'; a.style.width=(W(fv)-W(was))+'%'; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); pl.textContent='+'+(fv-was); pl.classList.remove('on'); void pl.offsetWidth; pl.classList.add('on')}}
     const fk=ckey(); if(profFace!==fk){profFace=fk; $('kpfimg').src=charPic('happy')}
     const GL=goalsOf(S), nx=GL.find(g=>S.aff<g[0]), pct=nx?Math.min(100,S.aff/nx[0]*100):100;
-    $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); $('kaffn').textContent=S.aff;
+    $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); if($('kaffn').dataset.v!==String(S.aff)){$('kaffn').dataset.v=S.aff;$('kaffn').innerHTML=pxNum(S.aff,'#d84f86')} {const st=nx&&/成長/.test(nx[1])?nx:null, gk=st?nx[1]+'/'+(nx[0]-S.aff):''; if($('kaffg').dataset.k!==gk){$('kaffg').dataset.k=gk; $('kaffg').innerHTML=st?`<span class="kgl">${nx[1].replace('に成長','')}まで</span><span class="kgn">あと${pxNum(nx[0]-S.aff,'#d84f86',2)}</span>`:''}}   /* 次の成長までの残り（成長以外の目標は「つぎ」の欄） */
     if(S.explore){const E=S.explore,m=Math.max(0,Math.ceil((E.end-now())/MIN)),got=(E.ev||[]).filter(v=>v.got).map(v=>IT[v.k].e).concat((E.bonus||[]).map(k=>IT[k].e)).join('');
-      const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
-    else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:nx?`なかよし${nx[0]}で${nx[1]}`:'すべて解放しました！'; if(profNext!==h){profNext=h; $('knextl').textContent='つぎ'; $('knextt').textContent=h}}
+      const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextl').hidden=false; $('knextt').classList.remove('kday'); $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
+    else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:(()=>{const o=GL.find(g=>S.aff<g[0]&&!/成長/.test(g[1]));if(o)return `なかよし${o[0]}で${o[1]}`; return typeof S.born==='number'?`一緒に\u200b過ごした日\u200b ${Math.max(1,Math.floor((now()-S.born)/86400000)+1)}日目`:'すべて解放しました！'})();   /* 成長はなかよしのゲージに出すので、ここは成長以外の目標だけ */ if(profNext!==h){profNext=h; const dy=h.startsWith('一緒に'); $('knextl').textContent='つぎ'; $('knextl').hidden=dy; $('knextt').classList.toggle('kday',dy); if(dy){const n=(h.match(/(\d+)日目/)||[])[1]; $('knextt').innerHTML=`<span class="kdl">一緒に過ごした日</span><span class="kdg"><b class="kdn">${pxNum(n,'#d84f86')}</b><span class="kdu">日目</span></span>`} else $('knextt').textContent=h}}
     let careEl=$('kcare');if(careNew(S)){if(!careEl){careEl=document.createElement('p');careEl.id='kcare';careEl.className='fm';careEl.style.cssText='font-size:12px;line-height:1.6;margin:6px 14px;color:#5a4868';$('kbtns').after(careEl)}const hint=careHint();if(careEl.textContent!==hint)careEl.textContent=hint;careEl.hidden=!CARE_SHOW}else if(careEl)careEl.hidden=true;   // 育成の細かい数値はふだん出さない。テスト版の「なかよし表示」で出す（#98）
     const ds=Object.keys(S.decor), pos=[[24,70],[50,62],[6,90],[72,90],[40,92],[66,72]];
     $('kdecor').innerHTML='';
@@ -2583,7 +2601,16 @@ const K=(()=>{
   const COIN_DAY={walk:[5,3,'お散歩'],fish:[5,3,'釣り'],go:[10,2,'探検']}, COIN_DISH=20, COIN_WORD=10, COINKEEP=KEY+'_coinkeep';
   const COIN_OK=new WeakSet(), COIN_WNEW=new Set();
   let LIDSET=null; const lidOk=id=>{if(!LIDSET)LIDSET=new Set(ALL_LINES.filter(lineUsable).map(x=>x.id));return LIDSET.has(id)};   // ことば図鑑にのるセリフだけ
+  const PXD=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
+  const pxNum=(n,col,sc=3)=>{   // ドット絵の数字（3×5マス・白いふちどり付き。「,」「.」は1マス幅）。表示だけ
+    const t=String(n), gl=[...t].map(ch=>/\d/.test(ch)?{w:3,b:PXD[+ch]}:{w:1,b:ch===','?'comma':'dot'}), W=gl.reduce((a,q)=>a+q.w+1,0)-1;
+    const c=document.createElement('canvas'); c.width=W+2; c.height=8; const g=c.getContext('2d');
+    const px=[]; let x0=1; gl.forEach(q=>{ if(q.w===3){for(let k=0;k<15;k++)if(q.b[k]==='1')px.push([x0+k%3,1+(k/3|0)])} else {px.push([x0,5]); if(q.b==='comma')px.push([x0,6])} x0+=q.w+1 });
+    g.fillStyle='#fff'; px.forEach(([x,y])=>{g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)});
+    g.fillStyle=col; px.forEach(([x,y])=>g.fillRect(x,y,1,1));
+    return `<img class="pxn" src="${c.toDataURL()}" alt="${t}" style="width:${c.width*sc}px;height:${c.height*sc}px">`};
   const coinFmt=n=>Number(n||0).toLocaleString('ja-JP');
+  const coinShort=n=>{n=Number(n||0);if(n<100000)return coinFmt(n);const u=n>=1e8?[1e8,'億']:[1e4,'万'],v=n/u[0];return (v<10?Math.floor(v*10)/10:Math.floor(v)).toLocaleString('ja-JP')+u[1]};   // ホームのコインは10万枚から「12万」「1.2億」のように短く。くわしくはタップ
   function coinFix(d){
     if(!d)return null; if(isO(d.coin)&&COIN_OK.has(d.coin))return d.coin;
     if(!isO(d.coin))d.coin={v:1,n:0,past:0};
@@ -2662,7 +2689,7 @@ const K=(()=>{
   let coinSeen=null;
   function coinUI(){
     if(!S)return; const c=coinFix(S);
-    if(coinSeen!==c.n){const el=$('kcoin'); if(coinSeen!==null&&c.n>coinSeen){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')} coinSeen=c.n; $('kcoinn').textContent=coinFmt(c.n)}
+    if(coinSeen!==c.n){const el=$('kcoin'); if(coinSeen!==null&&c.n>coinSeen){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')} coinSeen=c.n; {const v=coinShort(c.n),m=v.match(/^([\d.,]+)(.*)$/)||[v,v,'']; $('kcoinn').innerHTML=pxNum(m[1],'#a8650f',2)+(m[2]?`<span class="kcu">${m[2]}</span>`:'')}}
     $('klbbtn').classList.toggle('new',lbCan());
   }
   // 起動のあと・日付が変わったとき：これまでの発見ボーナス（1回だけ）→ その日まだ受け取っていなければシール帳を1回だけ自動で開く
@@ -4370,6 +4397,7 @@ const K=(()=>{
     careInit(S);
     $('ksetup').classList.remove('on');if(save())try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP)}catch(e){}coinWait=Date.now()+2500;ui();draw();say('種をタップして、芽を出させよう')};
   $('kcareb').onclick=()=>{CARE_SHOW=!CARE_SHOW;$('kcareb').setAttribute('aria-pressed',String(CARE_SHOW));ui()};   // テスト版だけ（メモリだけ・保存しない）
+  $('kcoin').onclick=()=>{if(!S)return; const c=$('kcoin'); let t=$('kcointip'); if(!t){t=document.createElement('div');t.id='kcointip';t.setAttribute('role','status');c.appendChild(t)} t.textContent=coinFmt(coinFix(S).n)+'枚'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on')};   // コインの四角の下に、正確な枚数を小さな吹き出しで（約2秒）
   $('kff').onclick=()=>{if(LOCK)return;if(!S||S.stage==='seed'){ktoast('先に種を育ててね');return}const st=S.explore?3:30;S.skew+=st*MIN;tick();save();ui();draw();ktoast(st+'分たった！')};
   $('kcolbtn').onclick=()=>{SND.sfx.btn();if(!LOCK&&S)pcOpen('album')};   // v2.1：アルバム・進化図鑑・ことば図鑑は「ぽこコレクション」1つから
   $('pcx').onclick=()=>pcClose(); $('pcback').onclick=()=>pcBack(); 
