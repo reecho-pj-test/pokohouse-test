@@ -497,6 +497,21 @@ img.pcd{image-rendering:pixelated}
 .pcbond p{font-size:13px;color:#6a5478;text-align:center;margin-top:6px;line-height:1.5;text-wrap:balance}
 .atbl td img.pcd{width:16px;height:14px;vertical-align:-2px}
 @media (prefers-reduced-motion:reduce){.kfind{transition:opacity .2s;transform:none}.kfind.on{transform:none}}
+/* #110 ①：新しいことばの付せん（部屋の左上。左から出て3〜4秒で戻る。遊びは止めない）。色・ふち・ドット文字は発見カードの札と同じ */
+#kword{position:absolute;left:0;top:4px;z-index:6;display:flex;align-items:center;gap:4px;min-height:32px;padding:2px 8px 2px 6px;margin:0;border:3px solid #4B345A;border-left:0;border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(248,197,217,.55) 50%,transparent 50%) 0 0/12px 12px,linear-gradient(rgba(248,197,217,.55) 50%,transparent 50%) 0 0/12px 12px,#FFF7E9;box-shadow:0 3px 0 #4B345A;color:#4B345A;
+  transform:translateX(-110%);transition:transform .3s ease-out;pointer-events:none;white-space:nowrap}
+#kword:before{content:'';position:absolute;left:0;right:-8px;top:-8px;bottom:-8px}   /* 指で押しやすいよう、見た目より少し広く押せる */
+#kword.on{transform:none;pointer-events:auto}
+#kword .kft{font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:400;font-size:14px;line-height:1.3;color:#fff;background:#f58bb0;border:2px solid #4B345A;border-radius:10px;padding:1px 6px;text-shadow:1px 1px 0 #4B345A}
+#kword .kwc{font-size:11px;font-weight:900;line-height:1.2;color:#7a5a88;background:#fff;border:2px solid #4B345A;border-radius:8px;padding:1px 4px;display:flex;align-items:center;gap:2px}
+#kword img.pcd{width:18px;height:18px;image-rendering:pixelated}   /* コインの絵は9マス：2倍・3倍の画面で1マスが整数の画素になる大きさ */
+#kword.sm{gap:3px;padding-right:5px}#kword.sm .kft{font-size:12px;padding:1px 4px}#kword.sm .kwc{font-size:10px;padding:1px 3px}
+@media (prefers-reduced-motion:reduce){#kword{transition:none}}
+/* #110 ①：まだ読んでいない新しいことばの印（ログインボーナスの印と同じ赤・白ふち。「！」や数字は入れない） */
+#kcolbtn,.pctab,#alprof{position:relative}
+.wnew:after{content:'';position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#ff4d6d;border:2px solid #fff;box-shadow:0 0 0 2px #3a2f45;pointer-events:none}
+.pcwr.pchl{background:#FFF3B0;border-radius:8px}
 /* v2.4：すごろく・パズルマスのドット絵（docs/board_ui.md。絵は docs/design_maps/board.py）。ルール・マス・報酬は変えない */
 .board{display:grid;grid-template-columns:14fr 4fr 14fr 4fr 14fr 4fr 14fr;grid-template-rows:14fr 4fr 14fr 4fr 14fr 4fr 14fr;gap:0;padding:7.5%;aspect-ratio:1;box-sizing:border-box;width:100%;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #kmodal[data-place=mori] .board{background-image:url(data:image/png;base64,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)}
@@ -759,7 +774,7 @@ img.pcd{image-rendering:pixelated}
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
       <div class="kpr3r"><div class="kcoin" id="kcoin" aria-label="もっているコイン"><span id="kcoinic"></span><span id="kcoinn">0</span></div><button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div></div>
   </div>
-  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
+  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="kword" class="kword" aria-live="polite"></button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
   <div class="kbtns" id="kbtns">
     <button data-k="feed"><em data-ic="feed"></em>ごはん</button>
@@ -2360,6 +2375,7 @@ const K=(()=>{
     for(const [k,v] of Object.entries(o))if(!(k in d)&&/^[A-Za-z_][A-Za-z0-9_]{0,30}$/.test(k))d[k]=v;   // 知らない項目（新しい版）は残す
     if(isO(o.wl))for(const [k,v] of Object.entries(o.wl))if(KEY_RE.test(k)&&Array.isArray(v)&&typeof v[0]==='number'&&isFinite(v[0]))d.wl[k]=[v[0],typeof v[1]==='string'&&ID_RE.test(v[1])?v[1]:null];
     if(isO(o.w))for(const [p,m] of Object.entries(o.w))if(ID_RE.test(p)&&isO(m)){const e={};for(const [k,t] of Object.entries(m))if(KEY_RE.test(k)&&typeof t==='number'&&isFinite(t))e[k]=t;d.w[p]=e}
+    if('rd' in d){const r={}; if(isO(o.rd))for(const [k,v] of Object.entries(o.rd))if(KEY_RE.test(k)&&v===1)r[k]=1; d.rd=r}   // #110：読んだことば（ことば→1。増えるだけ）。無いのは「まだこの版で開いていない」
     return d;
   }
   function wordsMerge(a,b){
@@ -2367,6 +2383,7 @@ const K=(()=>{
     for(const [k,v] of Object.entries(e))if(!(k in d))d[k]=v;
     for(const [k,v] of Object.entries(e.wl)){const o=d.wl[k]; if(!o||v[0]<o[0])d.wl[k]=[v[0],v[1]||(o&&o[1])||null]}
     for(const [p,m] of Object.entries(e.w)){const o=d.w[p]||(d.w[p]={}); for(const [k,t] of Object.entries(m))o[k]=o[k]===undefined?t:Math.min(o[k],t)}
+    if(isO(e.rd))d.rd=Object.assign(isO(d.rd)?d.rd:{},e.rd);   // #110：読んだことばは合わせる（2タブでも消えない）
     return d;
   }
   function wordsRead(){
@@ -2383,7 +2400,8 @@ const K=(()=>{
     try{localStorage.setItem(WORDSK,txt); if(localStorage.getItem(WORDSK)!==txt)throw 0}catch(e){recFail('w',true);return false}   // 書けなければメモリに残して次に再挑戦（#139：保存できない帯を出す）
     WORDS=m; wordsDirty=false; recFail('w',false); return true;
   }
-  const wordsNow=()=>{if(!WORDS)WORDS=wordsRead()||wordsNew(); return WORDS};
+  // #110：この版で初めて開いたときは、それまでに聞いたことばを全部「読んだ」にする（上げた直後に赤丸だらけにしない）。読めなかったときは決めない
+  const wordsNow=()=>{if(!WORDS){const r=wordsRead(); WORDS=r||wordsNew(); if(r&&!isO(WORDS.rd)){WORDS.rd={}; for(const k of Object.keys(WORDS.wl))WORDS.rd[k]=1; wordsDirty=true; wordsFlush()}} return WORDS};
   const wordsSaved=()=>{const w=wordsRead(); return w?wordsMerge(w,WORDS||wordsNew()):(WORDS||wordsNew())};   // 画面用
   function heard(lid,pid){
     if(LOCK||typeof lid!=='string'||!KEY_RE.test(lid))return;
@@ -2393,22 +2411,51 @@ const K=(()=>{
     let ok=true; if(ch){wordsDirty=true; ok=wordsFlush()}   // #139（M1）：保存できたのを確かめてから「新しいことばを発見！」。できなければ保存できない帯（下の recFail）
     if(nw&&S&&!LOCK){try{if(coinWord(lid)){COIN_WNEW.add(lid);try{SND.sfx.coin()}catch(e){}save()}}catch(e){}}   // v2.2：初めて見つけたことば +10（1つにつき1回）
     if(nw&&ok)setTimeout(()=>{try{findPop(lid)}catch(e){}},1200);   // v2.1：新しいことばの発見演出（記録・判定は上のまま）
+    if(nw)try{wordDots()}catch(e){}   // #110 ①：まだ読んでいないことばの赤丸
   }
   window.addEventListener('pagehide',()=>{try{wordsFlush()}catch(e){}});
   // 新しいことばの発見演出：画面の真ん中に小さなカード。右上の × を押すまで出しておく（自動では消えない）。同じことばは二度出さない。
   // 後ろの画面は押せるまま（カードの外は押せる）。表示中に次の発見が来たら、中身を新しいほうに入れ替える（重ならない）
   let findT=0; const findShown=new Set();
+  // #110 ①（2026-12-05 依頼者承認：案A）：真ん中の大きなカードをやめ、部屋の左上の小さな付せんにする。左から出て3〜4秒で戻る（遊びを止めない）。
+  // 付せんを押すと、そのことばの図鑑のページへ。見のがしても、まだ読んでいないことばの赤丸（wordDots）から後で読める。きずなのしるしは大きなカードのまま
+  let kwT=0;
   function findPop(lid){
     if(LOCK||!lid||findShown.has(lid))return; findShown.add(lid);
     const x=ALL_LINES.find(l=>l.id===lid); if(!x)return;
-    const el=$('kfind'); clearTimeout(findT);
-    if(el.classList.contains('on')&&el.dataset.kind==='bond'){if(!findWait.includes(lid))findWait.push(lid);findShown.delete(lid);findSave();return}
-    if($('kmodal').classList.contains('on')&&$('fbtn')){if(!findWait.includes(lid))findWait.push(lid);findShown.delete(lid);findSave();return}   // v2.4：釣りの画面が開いているあいだは出さない（閉じたあとに出す。釣りのタップのじゃまをしない）   // v2.3：きずなのお知らせが出ているあいだは、閉じてから出す
-    el.dataset.kind='word';
-    el.innerHTML=`<span class="kfd d1">${PCD('heart')}</span><span class="kfd d2">${PCD('star')}</span><span class="kfd d3">${PCD('sparkle')}</span><span class="kfd d4">${PCD('sparkle')}</span>
-      <button class="kfx" id="kfindx" aria-label="とじる">×</button><b class="kft">新しいことばを発見！</b><p class="kfl">${findWrap(lineText(x))}</p><small class="kfs">ことば図鑑に記録されたよ ${PCD('heart')}</small>${COIN_WNEW.has(lid)?`<small class="kfc">${PCD('coin')} コイン +${COIN_WORD}</small>`:''}`;
-    findPlace(); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    $('kfindx').onclick=e=>{e.stopPropagation();findClose()};
+    const el=$('kword'), wait=()=>{if(!findWait.includes(lid))findWait.push(lid);findShown.delete(lid);findSave()};
+    if($('kfind').classList.contains('on')||modalOpen())return wait();   // きずなのお知らせ・釣りなどの画面のあいだは出さない（閉じたあとに出す。付せんが画面の下に隠れないように）
+    el.dataset.l=lid;
+    el.innerHTML=`<b class="kft">新しいことばを発見！</b>${COIN_WNEW.has(lid)?`<small class="kwc">${PCD('coin')}コイン +${COIN_WORD}</small>`:''}`;
+    el.setAttribute('aria-label','新しいことばを発見！');
+    kwPlace(); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(kwT); kwT=setTimeout(()=>kwHide(true),KW_MS);
+    try{wordDots()}catch(e){}
+  }
+  const KW_MS=3500;
+  function kwHide(next){clearTimeout(kwT); const el=$('kword'); if(!el.classList.contains('on'))return; el.classList.remove('on'); if(next)findNext(450)}
+  // 付せんの場所：部屋の左上。探検中は、すごろくの欄（左上）の下。右の「設定」「すごろく」のボタンの手前で止める（幅320・390で確認）
+  function kwPlace(){
+    const el=$('kword'), sc=el.parentElement; if(!sc||!sc.clientWidth)return;
+    el.classList.toggle('sm',sc.clientWidth<340);
+    let top=4; for(const id of ['ksgbar','ksgbag']){const b=$(id); if(b&&!b.hidden&&b.offsetHeight&&(id==='ksgbar'||b.children.length))top=Math.max(top,b.offsetTop+b.offsetHeight+4)}
+    el.style.left='0px'; el.style.top=top+'px'; el.style.maxWidth=''; const h=el.offsetHeight||32;   // left・top は整数の px（iPhone で文字・絵がぼやけない）
+    let right=sc.clientWidth-8; for(const id of ['kset','ksugo']){const b=$(id); if(b&&!b.hidden&&b.offsetWidth&&b.offsetTop<top+h+4&&b.offsetTop+b.offsetHeight>top-4)right=Math.min(right,b.offsetLeft-8)}
+    el.style.maxWidth=Math.max(120,right)+'px';
+  }
+  window.addEventListener('resize',()=>{try{if($('kword').classList.contains('on'))kwPlace()}catch(e){}});
+  // 付せんを押したら：そのことばの図鑑のページへ（ことば図鑑の「すべて」で、そのことばの行へ）。付せんは戻す
+  function kwOpen(){const el=$('kword'), l=el.dataset.l; if(!el.classList.contains('on'))return; kwHide(false); if(LOCK||!S||!l)return; try{SND.sfx.btn()}catch(e){} pcOpen('kotoba',{c:'すべて',l})}
+  // ---- まだ読んでいない新しいことば（#110 ①・R2：ことば帳・図鑑の一覧に出たら「読んだ」）----
+  let _usable=null; const usableIds=()=>_usable||(_usable=new Set(ALL_LINES.filter(lineUsable).map(x=>x.id)));
+  function wordsUnread(){ const W=wordsNow(); if(!isO(W.rd))return []; const U=usableIds(); return Object.keys(W.wl).filter(k=>!W.rd[k]&&U.has(k)) }
+  function wordsMarkRead(ids){ if(LOCK)return; const W=wordsNow(); if(!isO(W.rd))return; let ch=false; for(const k of ids)if(W.wl[k]&&!W.rd[k]){W.rd[k]=1;ch=true} if(ch){wordsDirty=true;wordsFlush()} try{wordDots()}catch(e){} }
+  // 赤丸：下の「ぽこコレクション」・中の「ことば図鑑」・その子が話したことばなら「いま育てている子」。読んだら消える（残りがあれば残る）
+  function wordDots(){
+    const u=(S&&!LOCK)?wordsUnread():[], mine=u.length&&S?(wordsNow().w[S.id]||{}):{};
+    $('kcolbtn').classList.toggle('wnew',u.length>0);
+    const t=document.querySelector('#pctabs [data-pt=kotoba]'); if(t)t.classList.toggle('wnew',u.length>0);
+    const a=$('alprof'); if(a)a.classList.toggle('wnew',u.some(k=>mine[k]!==undefined));
   }
   // 発見カードの文だけ：文節のまとまりで改行する（「ぽかぽかす／る。」のような1〜2文字だけの折り返しを防ぐ）。
   // Intl.Segmenter がない端末では今まで通りの表示。文章そのものは変えない
@@ -2436,7 +2483,7 @@ const K=(()=>{
   function findClose(){clearTimeout(findT);$('kfind').classList.remove('on'); findNext(350)}
   // 待たせていた発見カードを1枚ずつ出す（閉じたら次）。同じことばは1回だけ
   function findNext(ms){ if(!findWait.length)return; const l=findWait.shift(); findWait=findWait.filter(x=>x!==l); findSave(); setTimeout(()=>{try{findPop(l)}catch(e){}},ms) }
-  function findTick(){ findLoad(); if(!findWait.length||LOCK||!S||Date.now()<coinWait||modalOpen()||$('kfind').classList.contains('on')||$('klock').classList.contains('on'))return;
+  function findTick(){ findLoad(); if(!findWait.length||LOCK||!S||Date.now()<coinWait||modalOpen()||$('kfind').classList.contains('on')||$('kword').classList.contains('on')||$('klock').classList.contains('on'))return;
     const W=wordsNow(); findWait=findWait.filter(l=>isO(W.wl)&&W.wl[l]&&!findShown.has(l)); findSave(); findNext(0); }   // 記録にあることばだけ・出したことばは出さない
   // v2.2b：真ん中に置く位置を整数の px で決める（translate(-50%) の0.5pxずれで、iPhoneの文字・絵がぼやけるのを防ぐ）
   function findPlace(){const el=$('kfind'),P=$('kid'),W=P.clientWidth,H=P.clientHeight; if(!W)return; const w=Math.floor(Math.min(300,W*.84)); el.style.width=w+'px'; const h=el.offsetHeight; el.style.left=Math.round((W-w)/2)+'px'; el.style.top=Math.max(4,Math.round((H-h)/2))+'px'}
@@ -2476,7 +2523,7 @@ const K=(()=>{
   function bondLive(){ if(S&&S.stage==='adult'&&S.aff>=BOND_AFF&&BOND_FORMS.includes(S.form)&&!bondOk(DEXS,S.form))bondMark([S.form]) }
   // お知らせ：まだ出していない達成を、発見カードと同じ小さなカードでまとめて1回だけ（出した時点で bondseen を記録。再読み込みで繰り返さない）
   function bondTick(){
-    if(LOCK||!S||!DEXS||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on'))return;
+    if(LOCK||!S||!DEXS||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;
     const A=isO(DEXS.achv)?DEXS.achv:{}, nw=BOND_FORMS.filter(f=>typeof A[bondK(f)]==='number'&&typeof A['bondseen_'+f]!=='number');
     if(!nw.length)return;
     const t=Date.now(); nw.forEach(f=>A['bondseen_'+f]=t); dexDirty=true; dexFlush(); bondPop(nw);
@@ -2578,7 +2625,7 @@ const K=(()=>{
   }
   function sevTick(){
     if(LOCK||!S||S.kind!=='secret'||S.stage!=='child'||S.sleep||S.explore||busy||modalOpen()||Date.now()<coinWait+20000||Date.now()-sevAt<3*60000)return;
-    if($('klock').classList.contains('on')||$('kfind').classList.contains('on'))return;
+    if($('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;
     try{secretCheck()}catch(e){}
     const i=sevNext(S); if(i>=0)sevShow(i);
   }
@@ -2586,7 +2633,7 @@ const K=(()=>{
   function hungryTick(){ if(LOCK||!S||S.stage==='seed'||S.sleep||S.explore||busy||modalOpen()||S.full>FULL_HUNGRY||Date.now()-hungryAt<15*60000||Date.now()<coinWait+20000)return;
     hungryAt=Date.now(); busy='sad'; say('{n}「おなかすいた……」 ごはんをあげよう'); setTimeout(()=>{if(busy==='sad')busy=null},1800); }   // v2.4：ぺこぺこのときだけ、15分に1回まで
   function secTick(){
-    if(LOCK||!S||!DEXS||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on'))return;
+    if(LOCK||!S||!DEXS||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;
     secSync(); if(secCanGift())secEvent();
   }
   // かけら3つ → ひみつの種（アルバムの画面のボタン）。いまは3つたまると自動で種になるので、ここは表示だけ
@@ -2695,7 +2742,7 @@ const K=(()=>{
   // 起動のあと・日付が変わったとき：これまでの発見ボーナス（1回だけ）→ その日まだ受け取っていなければシール帳を1回だけ自動で開く
   let coinWait=Date.now()+2200;
   function coinTick(){
-    if(LOCK||!S||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on'))return;   // 発見カードが出ているあいだは待つ（重ねない）
+    if(LOCK||!S||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;   // 発見カードが出ているあいだは待つ（重ねない）
     if(secCanGift())return;   // v2.4：ひみつの種のイベントを先に
     const p=coinPast(); if(p){ save(); if(p.total>0){pastUI(p);return} }
     const c=coinFix(S), t=dayNo(); if(lbCan()&&c.lb.shown!==t){c.lb.shown=t;save();lbOpen()}
@@ -4012,7 +4059,7 @@ const K=(()=>{
     $('pctabs').style.display=top?'':'none';
     $('pctabs').querySelectorAll('[data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===tab));
     const body=$('pcbody'); body.innerHTML=pixify(r.html||''); $('pcfoot').innerHTML=pixify(r.foot||''); $('pcfoot').style.display=r.foot?'':'none';
-    if(r.after)r.after(); body.scrollTop=sc||0;
+    if(r.after)r.after(); body.scrollTop=sc||0; try{wordDots()}catch(e){}   // #110 ①：赤丸（いま育てている子の札など）
   }
   // 確認の画面（次の子・外す・お気に入りを変える）も同じ固定の上を使う。「やめる」は直前の画面へ
   const pcPage=(title,tab,html,after)=>pcGo('page',{title,tab,html,after});
@@ -4172,6 +4219,7 @@ const K=(()=>{
       const id=a.id, cur=S&&id===S.id, d=cur?S:albumSaved(S).find(r=>r.id===id); if(!d)return {redirect:()=>pcBack()};
       const W=wordsSaved(), mine=W.w[id]||{}, byId=new Map(ALL_LINES.map(x=>[x.id,x]));
       const heardL=Object.entries(mine).filter(([k])=>byId.has(k)).sort((x,y)=>x[1]-y[1]);
+      setTimeout(()=>{try{wordsMarkRead(heardL.map(([k])=>k))}catch(e){}},0);   // #110 ①（R2）：その子の聞いたことばの一覧に出たら「読んだ」
       const Q=PROF_Q.filter(q=>!q.show||q.show(d)), sec=s=>Q.filter(q=>(q.sec||'tbl')===s);
       const cell=voiceCell(d), isFav=S.fav===id, aff=Math.max(0,d.aff||0);
       return {title:'プロフィール帳',tab:'album',html:`
@@ -4216,11 +4264,13 @@ const K=(()=>{
       const cnt=c=>{const s=c==='すべて'?L:L.filter(x=>x.c6===c);return [s.filter(has).length,s.length]};
       const list=tab==='すべて'?L:L.filter(x=>x.c6===tab), pc=L.length?Math.floor(found/L.length*100):0;
       return {title:'ことば図鑑',tab:'kotoba',html:`<div class="pckt">${['すべて',...C6].map(c=>{const [x,y]=cnt(c);return `<button class="pctb fd${c===tab?' on':''}" data-c="${c}">${c}<small>${y?`${x}/${y}`:'準備中'}</small></button>`}).join('')}</div>
-        <div class="pcwl">${list.length?list.map(x=>{const f=W.wl[x.id];return `<div class="pcwr"><span class="fd pcno">No.${String(no.get(x.id)).padStart(3,'0')}</span>
+        <div class="pcwl">${list.length?list.map(x=>{const f=W.wl[x.id];return `<div class="pcwr${a&&a.l===x.id?' pchl':''}" data-l="${x.id}"><span class="fd pcno">No.${String(no.get(x.id)).padStart(3,'0')}</span>
           ${f?`<span class="fm pcwt">${esc(lineText(x))}<small>${dstr(f[0])}</small></span><span class="pchrt">${PCD('heart')}</span>`:'<span class="fd pcq">？？？</span>'}</div>`}).join(''):'<p class="pcempty fm">まだこの分類のことばはないみたい。これから増えるかも…</p>'}</div>
         <p class="pcsub fm">ぽこが話したことばが、ここに集まります。ことば図鑑の記録は、ぽこのデータとは別に保存しています。「最初から」でも消えません。</p>`,
         foot:`<div class="pcpill fd">${PCD('star')} 見つけたことば ${found}/${L.length}（${pc}%）<span class="pcrib">${PCD('ribbon')}</span></div>`,
-        after(){ $('pcbody').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PC.stack[PC.stack.length-1].arg={c:b.dataset.c};pcRender(0)}) }};
+        after(){ $('pcbody').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PC.stack[PC.stack.length-1].arg={c:b.dataset.c};pcRender(0)});
+          if(a&&a.l){const r=$('pcbody').querySelector(`.pcwr[data-l="${a.l}"]`); if(r)setTimeout(()=>{try{r.scrollIntoView({block:'center'})}catch(e){}},0)}   // #110 ①：付せんから来たときは、そのことばの行へ
+          wordsMarkRead(list.filter(has).map(x=>x.id)) }};   // #110 ①（R2）：一覧に出たことばは「読んだ」
     },
   };
   // ===== AL7：「最初から」の2択・アルバムの子を戻す・保存の容量 =====
@@ -4370,6 +4420,7 @@ const K=(()=>{
   $('ksugo').onclick=()=>{SND.sfx.btn();act('sugoroku')};   // #74
   document.querySelector('#knav [data-nav=home]').onclick=()=>{SND.sfx.btn();if(!LOCK)close()};   // #21：下部ナビの「ホーム」（#29 で「おうち」から変更）：開いている画面を閉じてホームに戻る
   $('kset').onclick=()=>{if(LOCK)return;if(!S){ktoast('先にぽこを育て始めてね');return}SND.sfx.btn();settingsUI()};
+  $('kword').onclick=e=>{e.stopPropagation();kwOpen()};   // #110 ①：付せんを押すと、そのことばの図鑑のページへ
   $('kmovein').onclick=()=>{if(!LOCK)moveUI()};
   $('kbag').onclick=()=>{SND.sfx.btn();bagUI()};   // #58：下部ナビの3つは「ホーム」と同じボタン音
   cv.onclick=(e)=>{
@@ -4443,7 +4494,7 @@ const K=(()=>{
       if(!r.ok){ lockScreen(r.why==='backup'?'backup':r.why==='restorefail'?'storage':'migrate',raw); draw(); return; }
       S=r.data;
     } else if(S){ ensureIntegrity(S); }
-    if(S){try{dexOpen()}catch(e){} try{bondScan()}catch(e){} ANA.track('game_start',{stage:S.stage}); setTimeout(maybeAskConsent,2500); setTimeout(()=>{try{lostAsk()}catch(e){}},1200); try{storeWarn()}catch(e){}}
+    if(S){try{dexOpen()}catch(e){} try{bondScan()}catch(e){} try{wordDots()}catch(e){} ANA.track('game_start',{stage:S.stage}); setTimeout(maybeAskConsent,2500); setTimeout(()=>{try{lostAsk()}catch(e){}},1200); try{storeWarn()}catch(e){}}
     if(!S){$('ksetup').classList.add('on')}
     else{tick();save();ui();if(!$('kmodal').classList.contains('on'))say(S.stage==='seed'?'種をタップして、芽を出させよう':S.explore?'{n}は探検中…':'おかえり！');if(S.stage!=='seed')setTimeout(()=>S&&!LOCK&&speak(lineOf(S.explore?(PL(S.explore.p).walk?'sanpo':S.explore.p):per())),1200)}
     draw()}
@@ -4452,7 +4503,7 @@ const K=(()=>{
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{findTick()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0){try{findTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
