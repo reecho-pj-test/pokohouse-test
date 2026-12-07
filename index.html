@@ -515,6 +515,9 @@ img.pcd{image-rendering:pixelated}
 #kcolbtn,.pctab,#alprof{position:relative}
 .wnew:after{content:'';position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#ff4d6d;border:2px solid #fff;box-shadow:0 0 0 2px #3a2f45;pointer-events:none}
 .pcwr.pchl{background:#FFF3B0;border-radius:8px}
+/* 一覧の中の、まだ読んでいなかったことばの印（番号の右・ハートの左上の小さな赤丸。文字は入れない。ぽこコレクションを閉じるまで出す） */
+.wun .pcno,.pcw.wun>img{position:relative;overflow:visible}.wun .pcno:after,.pcw.wun:before{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#ff4d6d;border:2px solid #fff;box-shadow:0 0 0 2px #3a2f45;pointer-events:none}
+.wun .pcno{padding-right:14px}.wun .pcno:after{right:0;top:50%;margin-top:-7px}.pcw.wun{position:relative}.pcw.wun:before{left:9px;top:1px}
 /* v2.4：すごろく・パズルマスのドット絵（docs/board_ui.md。絵は docs/design_maps/board.py）。ルール・マス・報酬は変えない */
 .board{display:grid;grid-template-columns:14fr 4fr 14fr 4fr 14fr 4fr 14fr;grid-template-rows:14fr 4fr 14fr 4fr 14fr 4fr 14fr;gap:0;padding:7.5%;aspect-ratio:1;box-sizing:border-box;width:100%;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #kmodal[data-place=mori] .board{background-image:url(data:image/png;base64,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)}
@@ -2454,7 +2457,9 @@ const K=(()=>{
   function kwOpen(){const el=$('kword'), l=el.dataset.l; if(!el.classList.contains('on'))return; kwHide(false); if(LOCK||!S||!l)return; try{SND.sfx.btn()}catch(e){} pcOpen('kotoba',{c:'すべて',l}); pcGo('kwho',{lid:l})}   // #110 ②：そのことばのページ（このことばを話した子）へ。戻ると図鑑のその行
   // ---- #110 ②：お気に入りのことば（pokohouse_v1_words の fv。1匹3つまで。外した子・むかしの子は付けられない）----
   const wfavGet=pid=>{const f=(wordsSaved().fv||{})[pid]; return f?f.l.slice():[]};
-  function wfavSet(pid,l){ if(LOCK)return false; const W=wordsNow(); if(!isO(W.fv))W.fv={}; W.fv[pid]={t:Date.now(),l:l.slice(0,FAV_W)}; wordsDirty=true; return wordsFlush()!==false }
+  // 時刻は「今」と「前の時刻+1」の大きい方（端末の時計を戻しても、2つのタブの合わせ方で新しい方として残る。#169 QA P3-3）
+  function wfavSet(pid,l){ if(LOCK)return false; const W=wordsNow(); if(!isO(W.fv))W.fv={}; const pre=Math.max(((W.fv[pid]||{}).t)||0,((wordsSaved().fv||{})[pid]||{}).t||0);
+    W.fv[pid]={t:Math.max(Date.now(),pre+1),l:l.slice(0,FAV_W)}; wordsDirty=true; return wordsFlush()!==false }
   // ---- まだ読んでいない新しいことば（#110 ①・R2：ことば帳・図鑑の一覧に出たら「読んだ」）----
   let _usable=null; const usableIds=()=>_usable||(_usable=new Set(ALL_LINES.filter(lineUsable).map(x=>x.id)));
   function wordsUnread(){ const W=wordsNow(); if(!isO(W.rd))return []; const U=usableIds(); return Object.keys(W.wl).filter(k=>!W.rd[k]&&U.has(k)) }
@@ -3928,8 +3933,32 @@ const K=(()=>{
     return d;
   }
   // 引き継ぎコード： POKO-<形式>-<データ>-<確認用の数字>
+  // #110 ③（C1・依頼者承認 2026-12-07）：ことばの記録も、縮めた形（wd）で入れる。ことばと子の ID は一覧にして番号で指し、日時は分単位。
+  // 古い版は wd を読まないだけ（コードは今までどおり読める）。読み込みは今の記録と合わせる（減らさない・二重にならない）
+  function wordsPack(W0){
+    const W=wordsClean(W0), L=[], P=[], li=new Map(), pi=new Map(), mn=t=>Math.floor(t/60000);
+    const lx=k=>{if(!li.has(k)){li.set(k,L.length);L.push(k)} return li.get(k)}, px=p=>{if(!pi.has(p)){pi.set(p,P.length);P.push(p)} return pi.get(p)};
+    const wl=Object.entries(W.wl).map(([k,[t,p]])=>[lx(k),mn(t),p?px(p):-1]);
+    const w=Object.entries(W.w).map(([p,m])=>[px(p),Object.entries(m).map(([k,t])=>[lx(k),mn(t)])]);
+    const o={v:1,L,P,wl,w};
+    if(isO(W.rd))o.rd=Object.keys(W.rd).map(lx);
+    if(isO(W.fv))o.fv=Object.entries(W.fv).map(([p,f])=>[px(p),f.t,f.l.map(lx)]);
+    return o;
+  }
+  function wordsUnpack(o){   // 形が合わなければ null（ことばだけ読まない。セーブ本体の読み込みは続ける）
+    if(!isO(o)||o.v!==1||!Array.isArray(o.L)||!Array.isArray(o.P)||!Array.isArray(o.wl)||!Array.isArray(o.w))return null;
+    const L=o.L, P=o.P, ms=m=>typeof m==='number'&&isFinite(m)?m*60000:NaN, bad=k=>k==='__proto__'||k==='constructor'||k==='prototype',   // #175 QA P2：形の合う ID だけ受ける（__proto__ などは受けない）
+      l=i=>Number.isInteger(i)&&typeof L[i]==='string'&&KEY_RE.test(L[i])&&!bad(L[i])?L[i]:null, p=i=>Number.isInteger(i)&&typeof P[i]==='string'&&ID_RE.test(P[i])&&!bad(P[i])?P[i]:null;
+    const d={v:1,wl:{},w:{}};
+    for(const e of o.wl)if(Array.isArray(e)&&l(e[0]))d.wl[l(e[0])]=[ms(e[1]),p(e[2])];
+    for(const e of o.w)if(Array.isArray(e)&&p(e[0])&&Array.isArray(e[1])){const m=d.w[p(e[0])]||(d.w[p(e[0])]={}); for(const x of e[1])if(Array.isArray(x)&&l(x[0]))m[l(x[0])]=ms(x[1])}
+    if(Array.isArray(o.rd)){d.rd={}; for(const i of o.rd)if(l(i))d.rd[l(i)]=1}
+    if(Array.isArray(o.fv)){d.fv={}; for(const e of o.fv)if(Array.isArray(e)&&p(e[0])&&Array.isArray(e[2]))d.fv[p(e[0])]={t:e[1],l:e[2].map(l).filter(Boolean)}}
+    return wordsClean(d);   // 形の確かめ（ID・日時・3つまで）は、いつもの wordsClean で
+  }
   function makeCode(){
-    const json=JSON.stringify({app:'pokohouse',ver:SAVE_FORMAT,at:Date.now(),data:S,...(DEXS?{dex:DEXS}:{})});
+    let wd=null; try{const W=wordsSaved(); if(Object.keys(W.wl).length||isO(W.fv))wd=wordsPack(W)}catch(e){}
+    const json=JSON.stringify({app:'pokohouse',ver:SAVE_FORMAT,at:Date.now(),data:S,...(DEXS?{dex:DEXS}:{}),...(wd?{wd}:{})});
     return `POKO-${SAVE_FORMAT}-${b64e(json)}-${crc32(json)}`;
   }
   function readCode(code){
@@ -3943,7 +3972,8 @@ const K=(()=>{
     if(crc32(json)!==m[3])throw new Error('コードがこわれています（文字が欠けているかも）');
     let obj; try{obj=JSON.parse(json)}catch(e){throw new Error('コードがこわれています')}
     if(!obj||obj.app!=='pokohouse')throw new Error('ぽこのおひっこしコードではないみたい');
-    IMPORT_WORDS=null; IMPORT_DEX=isO(obj.dex)?obj.dex:null;   // 発見記録は、復元できたときに今の記録と合わせる（減らさない）
+    IMPORT_DEX=isO(obj.dex)?obj.dex:null;   // 発見記録は、復元できたときに今の記録と合わせる（減らさない）
+    IMPORT_WORDS=null; try{IMPORT_WORDS=obj.wd?wordsUnpack(obj.wd):null}catch(e){IMPORT_WORDS=null}   // #110 ③：ことばの記録も、復元できたときに合わせる（減らさない）
     return toCurrent({ver:+m[1],data:obj.data},true);
   }
   let IMPORT_DEX=null, IMPORT_WORDS=null;
@@ -4052,8 +4082,11 @@ const K=(()=>{
   function pcOpen(view,arg){
     if(LOCK)return; if(view==='album'&&!S)return;
     $('kmodal').classList.remove('on'); clearInterval(fishTimer); fishTimer=null;
-    PC.stack=[{view,arg,sc:0}]; PC.more=20; navFree(); $('kcol').classList.add('on'); pcRender(0);
+    PC.stack=[{view,arg,sc:0}]; PC.more=20; navFree(); $('kcol').classList.add('on');
+    try{PC.fresh=new Set(wordsUnread())}catch(e){PC.fresh=new Set()}   // #110（依頼者 2026-12-07）：開いたときにまだ読んでいなかったことば。閉じるまで一覧の行に小さな赤丸を付ける（読んだの記録とは別。保存しない）
+    pcRender(0);
   }
+  const wun=k=>PC.fresh&&PC.fresh.has(k)?' wun':'';
   function pcGo(view,arg){ const b=$('pcbody'); if(PC.stack.length)PC.stack[PC.stack.length-1].sc=b.scrollTop; PC.stack.push({view,arg,sc:0}); pcRender(0) }
   function pcBack(){ if(PC.stack.length<2)return pcClose(); PC.stack.pop(); const c=PC.stack[PC.stack.length-1]; pcRender(c.sc||0) }   // 直前の画面へ。一覧のスクロール位置も戻す
   function pcTab(view){ PC.stack=[{view,sc:0}]; PC.more=20; pcRender(0) }
@@ -4240,7 +4273,7 @@ const K=(()=>{
         <div class="pckosei"><span class="pclab"><span class="fd">こんな子</span>${PCD('heart')}</span><p class="fm">${cell?esc(cell.d):'まだ見つかっていません'}</p></div>
         <div class="pcaff"><span class="pclab">${PCD('star')}<span class="fd">なかよし</span></span><b class="fm">${PCD('heart')} ${aff}</b><i class="pcbar"><i style="width:${Math.min(100,aff/80*100)}%"></i></i></div>
         <div class="pcwords"><span class="pclab">${PCD('star')}<span class="fd">ことば帳（${heardL.length}）</span></span>
-          ${heardL.length?(pfv.length?'<p class="ktsub fm" style="margin:4px 0 0">お気に入りのことば</p>':'')+pshow.map(([k,t])=>`<div class="pcw fm">${PCD('heart')}<span>${esc(lineText(byId.get(k)))}<small>${dstr(t)}</small></span></div>`).join('')+`<button class="pcbtn ktgo" id="ktopen">${esc(d.name)}のことば帳を開く</button>`:'<p class="pcempty fm">まだありません。話しかけたり、一緒に過ごしたりすると増えていくよ</p>'}</div>
+          ${heardL.length?(pfv.length?'<p class="ktsub fm" style="margin:4px 0 0">お気に入りのことば</p>':'')+pshow.map(([k,t])=>`<div class="pcw fm${wun(k)}">${PCD('heart')}<span>${esc(lineText(byId.get(k)))}<small>${dstr(t)}</small></span></div>`).join('')+`<button class="pcbtn ktgo" id="ktopen">${esc(d.name)}のことば帳を見る</button>`:'<p class="pcempty fm">まだありません。話しかけたり、一緒に過ごしたりすると増えていくよ</p>'}</div>
         ${sec('memo').map(q=>`<div class="pckosei"><span class="pclab"><span class="fd">${q.n}</span></span><p class="fm">${q.v(d)}</p></div>`).join('')}
         ${cur?'':`<div class="pcacts"><button class="pcbtn yel" id="alfav">${isFav?'お気に入りをやめる':'⭐ 一緒に暮らす'}</button><button class="pcbtn red" id="alrm">アルバムから外す</button></div>`}`,
         after(){ if($('ktopen'))$('ktopen').onclick=()=>pcGo('techo',{id}); if(!cur){$('alfav').onclick=()=>favUI(id); $('alrm').onclick=()=>removeUI(id)} }};
@@ -4275,10 +4308,10 @@ const K=(()=>{
       const id=a.id, W=wordsSaved(), d0=S&&id===S.id?S:(S?albumSaved(S):[]).find(r=>r.id===id), old=!d0; if(old&&!(W.w&&W.w[id]))return {redirect:()=>pcBack()};
       const d=d0||{name:(((dexSaved().pets||{})[id]||{}).name)||'むかしの子'};
       const mine=W.w[id]||{}, byId=new Map(ALL_LINES.map(x=>[x.id,x])), hl=Object.entries(mine).filter(([k])=>byId.has(k)).sort((x,y)=>x[1]-y[1]);
-      const tab=(a&&a.c)||'すべて', cnt=c=>hl.filter(([k])=>c==='すべて'||byId.get(k).c6===c).length, fav=old?[]:wfavGet(id);
+      const tab=(a&&a.c)||'すべて', cnt=c=>hl.filter(([k])=>c==='すべて'||byId.get(k).c6===c).length, fav=old?[]:wfavGet(id).filter(k=>mine[k]!==undefined&&byId.has(k));   // 数えるのは、その子が聞いた・今の版にあることばだけ（#169 QA P3-4）
       const list=hl.map((e,i)=>[...e,i+1]).filter(([k])=>tab==='すべて'||byId.get(k).c6===tab).reverse();
       const first=hl[0]; let lastDay=''; const rows=list.map(([k,t,n])=>{const dy=dstr(t),h=dy!==lastDay?`<p class="ktday fd">${PCD('star')} ${dy}</p>`:''; lastDay=dy; const on=fav.includes(k);
-        return h+`<div class="pcwr" data-l="${k}"><span class="fd pcno">${n}</span><span class="fm pcwt">${esc(lineText(byId.get(k)))}<small>${byId.get(k).c6}</small></span>${old?'':`<button class="ktfav${on?' on':''}" data-f="${k}" aria-label="お気に入り" aria-pressed="${on}">${on?'♥':'♡'}</button>`}</div>`}).join('');
+        return h+`<div class="pcwr${wun(k)}" data-l="${k}"><span class="fd pcno">${n}</span><span class="fm pcwt">${esc(lineText(byId.get(k)))}<small>${byId.get(k).c6}</small></span>${old?'':`<button class="ktfav${on?' on':''}" data-f="${k}" aria-label="お気に入り" aria-pressed="${on}">${on?'♥':'♡'}</button>`}</div>`}).join('');
       return {title:esc(d.name)+'のことば帳',tab:'album',html:`${old&&d.name!=='むかしの子'?`<p class="ktold fd">むかしの子</p>`:''}<p class="ktsub fm">${esc(d.name)}が聞かせてくれたことばの日記です。${old?'':'♡を押すと、お気に入りとしてプロフィール帳に飾れます（3つまで）。'}</p>
         ${first?`<div class="ktfirst"><span class="pclab"><span class="fd">はじめて話してくれたことば</span>${PCD('heart')}</span><p class="fm">${esc(lineText(byId.get(first[0])))}</p><small class="fm">${dstr(first[1])}</small></div>`:''}
         <div class="pckt">${['すべて',...C6].filter(c=>c==='すべて'||cnt(c)).map(c=>`<button class="pctb fd${c===tab?' on':''}" data-c="${c}">${c}<small>${cnt(c)}</small></button>`).join('')}</div>
@@ -4286,7 +4319,7 @@ const K=(()=>{
         <button class="pcbtn ktgo zk" id="ktzk">みんなのことば図鑑を見る</button>`,
         foot:`<div class="pcpill fd">${PCD('heart')} 聞かせてくれたことば ${hl.length}本</div>`,
         after(){ const b=$('pcbody'); b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{PC.stack[PC.stack.length-1].arg={id,c:x.dataset.c};pcRender(0)}); $('ktzk').onclick=()=>pcGo('kotoba');
-          b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const f=wfavGet(id),k=x.dataset.f,i=f.indexOf(k); if(i>=0)f.splice(i,1); else {if(f.length>=FAV_W){ktoast('お気に入りは3つまでです');return} f.push(k)} wfavSet(id,f); try{SND.sfx.btn()}catch(e){} pcRender(b.scrollTop)});
+          b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const f=wfavGet(id).filter(k=>mine[k]!==undefined&&byId.has(k)),k=x.dataset.f,i=f.indexOf(k); if(i>=0)f.splice(i,1); else {if(f.length>=FAV_W){ktoast('お気に入りは3つまでです');return} f.push(k)} wfavSet(id,f); try{SND.sfx.btn()}catch(e){} pcRender(b.scrollTop)});
           wordsMarkRead(list.map(([k])=>k)) }};   // #110（R2）：一覧に出たことばは「読んだ」
     },
     // #110 ②：このことばを話した子（みんなのことば図鑑のそのことばのページ）
@@ -4305,7 +4338,7 @@ const K=(()=>{
       const D0=dexSaved(), AL=S?albumSaved(S):[], nm=pid=>(S&&S.id===pid?S.name:null)||(AL.find(r=>r.id===pid)||{}).name||((D0.pets||{})[pid]||{}).name||'むかしの子';
       const whoN=lid=>Object.keys(W.w||{}).filter(pid=>W.w[pid]&&W.w[pid][lid]).length;
       return {title:'みんなのことば図鑑',tab:'kotoba',html:`<p class="ktsub fm">これまでの全部の子が話したことばを集めた図鑑です。ことばを押すと、話した子が分かります。</p>${S&&S.stage!=='seed'&&(W.w[S.id]&&Object.keys(W.w[S.id]).length)?`<button class="pcbtn ktgo" id="kttc" style="margin:0 0 8px">${esc(S.name)}のことば帳を見る</button>`:''}<div class="pckt">${['すべて',...C6].map(c=>{const [x,y]=cnt(c);return `<button class="pctb fd${c===tab?' on':''}" data-c="${c}">${c}<small>${y?`${x}/${y}`:'準備中'}</small></button>`}).join('')}</div>
-        <div class="pcwl">${list.length?list.map(x=>{const f=W.wl[x.id];return `<div class="pcwr${f?' ktrow':''}${a&&a.l===x.id?' pchl':''}" data-l="${x.id}"${f?` data-w="${x.id}" role="button" tabindex="0"`:''}><span class="fd pcno">No.${String(no.get(x.id)).padStart(3,'0')}</span>
+        <div class="pcwl">${list.length?list.map(x=>{const f=W.wl[x.id];return `<div class="pcwr${f?' ktrow':''}${a&&a.l===x.id?' pchl':''}${f?wun(x.id):''}" data-l="${x.id}"${f?` data-w="${x.id}" role="button" tabindex="0"`:''}><span class="fd pcno">No.${String(no.get(x.id)).padStart(3,'0')}</span>
           ${f?`<span class="fm pcwt">${esc(lineText(x))}<small>${dstr(f[0])}</small><small class="ktwho">はじめて：${esc(f[1]?nm(f[1]):'むかしの子')}${(n=>n>1?`（ほか${n-1}匹）`:'')(whoN(x.id))}</small></span><span class="pchrt">${PCD('heart')}</span>`:'<span class="fd pcq">？？？</span>'}</div>`}).join(''):'<p class="pcempty fm">まだこの分類のことばはないみたい。これから増えるかも…</p>'}</div>
         <p class="pcsub fm">ぽこが話したことばが、ここに集まります。ことば図鑑の記録は、ぽこのデータとは別に保存しています。「最初から」でも消えません。</p>`,
         foot:`<div class="pcpill fd">${PCD('star')} 見つけたことば ${found}/${L.length}（${pc}%）<span class="pcrib">${PCD('ribbon')}</span></div>`,
