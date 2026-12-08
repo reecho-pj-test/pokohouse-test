@@ -68,6 +68,13 @@ button{font-family:inherit;cursor:pointer}
 .kbtns2 button:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2f45}
 img.apic{width:44px;height:44px;image-rendering:pixelated;flex:none}
 img.apicl{width:96px;height:96px;image-rendering:pixelated;display:block;margin:6px auto}
+/* #170（デザイナー案）：海・山を行けるようになったときの小さな札。部屋の上のまん中に上からスッと出て、約2.5秒で戻る（色は「つぎ」の欄と同じクリーム・茶ふち） */
+#kplace{position:absolute;left:50%;top:6px;z-index:7;transform:translate(-50%,calc(-100% - 12px));visibility:hidden;transition:transform .2s ease-out,visibility 0s linear .2s;
+  background:#fffbe6;border:3px solid #79634F;border-radius:10px;padding:2px 10px;color:#4B345A;font-size:14px;font-weight:900;line-height:1.4;white-space:nowrap;pointer-events:none}
+#kplace.on{transform:translate(-50%,0);visibility:visible;transition:transform .2s ease-out,visibility 0s}
+#kplace img{width:18px;height:18px;vertical-align:-3px;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){#kplace,#kplace.on{transition:none}}
+@media(max-width:339px){#kplace{font-size:13px;padding:1px 6px}#kplace img{width:16px;height:16px}}   /* 幅320でも「設定」と4px 以上あける（PR #187 デザイナー②） */
 .atbl{width:100%;font-size:14px;text-align:left;border-collapse:collapse;margin-top:6px}.atbl td{padding:3px 4px;border-bottom:1px dashed #cbb}
 .atbl td:first-child{white-space:nowrap;width:1%;vertical-align:top}.atbl td+td{overflow-wrap:anywhere;word-break:break-word}   /* 見出しは1行、長い文は右の列の中で折り返す */
 .atbl td.dt{white-space:nowrap}@media(max-width:360px){.atbl{font-size:13px}}
@@ -379,7 +386,11 @@ img.pcd{image-rendering:pixelated}
 .kpra .kbar{height:18px;border-radius:10px}.kpra .kbar em{width:20px;height:18px;margin:-9px 0 0 -10px}.kpra .kbar em img.pcd{width:20px;height:18px}
 #kbelly{position:relative;flex:1 1 60px;min-width:44px;height:12px;background:#fff;border:2px solid #3a2f45;border-radius:7px;overflow:hidden;line-height:0}
 #kfull{position:absolute;left:0;top:0;bottom:0;background:#f5b83a;transition:width .5s}#kbelly.full #kfull{background:#ef8a2a}
-#kfadd{position:absolute;top:0;bottom:0;width:0;background:#fff3b0;opacity:0}#kfadd.on{animation:kfadd 1.2s}@keyframes kfadd{0%,60%{opacity:1}100%{opacity:0}}
+#kfadd{position:absolute;top:0;bottom:0;width:0;background:#fff3b0;opacity:0}
+/* #109（A案）：おなかのゲージの満たされた所の右の端に乗るおにぎり。なかよしの♥と同じ大きさ（18×16）・押せない・読み上げない。
+   ゲージは中身を丸く切るため（overflow:hidden）、おにぎりはゲージの外の同じ行に置き、場所は bellyK() がゲージの位置から決める */
+#kbellyk{position:absolute;left:0;top:50%;width:18px;height:16px;margin-top:-8px;line-height:0;pointer-events:none;transition:left .5s}#kbellyk img.pcd{width:18px;height:16px}#kbellyk.wait{opacity:.2;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#kbellyk{transition:none}}#kfadd.on{animation:kfadd 1.2s}@keyframes kfadd{0%,60%{opacity:1}100%{opacity:0}}
 #kid .kpr2{position:relative}#kfplus{position:absolute;right:6px;top:50%;margin-top:-7px;line-height:14px;z-index:1;text-shadow:0 0 2px #fff,0 0 2px #fff;font-size:11px;font-weight:900;color:#b0661a;opacity:0}#kfplus.on{animation:kfplus 1.6s}@keyframes kfplus{0%{opacity:0;transform:translateY(4px)}20%,70%{opacity:1;transform:none}100%{opacity:0}}
 #kgenki{flex:none;display:flex;gap:2px;color:inherit;font-size:0;line-height:0}
 #kgenki img.pcd{width:18px;height:16px}
@@ -527,6 +538,7 @@ img.pcd{image-rendering:pixelated}
 /* #110 ①：まだ読んでいない新しいことばの印（ログインボーナスの印と同じ赤・白ふち。「！」や数字は入れない） */
 #kcolbtn,.pctab,#alprof{position:relative}
 .wnew:after{content:'';position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#ff4d6d;border:2px solid #fff;box-shadow:0 0 0 2px #3a2f45;pointer-events:none}
+#ktopen{position:relative;padding-left:26px;padding-right:26px}   /* #188：未読の赤丸をボタンの右上に。名前が長くても文字に重ならないよう、左右の余白を同じに広げる（赤丸が無いときも同じ。PR #189 QA P2） */
 .pcwr.pchl{background:#FFF3B0;border-radius:8px}
 /* 一覧の中の、まだ読んでいないことばの印（文字は入れない。#181：読んだら、その場で消える） */
 /* 2026-12-07 依頼者：赤丸が番号にかぶって読めなかったので、一覧の中は赤ピンクのマーカー（蛍光ペンのような帯）を番号の後ろに引く形に。数字はそのまま読める。プロフィール帳は番号の代わりにハートの後ろ */
@@ -793,12 +805,12 @@ img.pcd{image-rendering:pixelated}
     <div class="kpmain">
       <div class="kpr1"><b id="kname2"></b></div>
       <div class="kpra"><span class="kpaffl">なかよし</span><span id="kaffn"></span><div class="kbar" role="img" aria-label="なかよし"><i id="kaff"></i><em id="kaffk"></em></div><small id="kaffg"></small></div>
-      <div class="kpr2"><span class="kpgkl" aria-hidden="true">元気</span><span id="kgenki" role="img"></span><span class="kpbelly" aria-hidden="true">おなか</span><span id="kbelly" role="img"><i id="kfull"></i><i id="kfadd"></i></span><span id="kfplus" aria-hidden="true"></span></div>
+      <div class="kpr2"><span class="kpgkl" aria-hidden="true">元気</span><span id="kgenki" role="img"></span><span class="kpbelly" aria-hidden="true">おなか</span><span id="kbelly" role="img"><i id="kfull"></i><i id="kfadd"></i></span><em id="kbellyk" aria-hidden="true"></em><span id="kfplus" aria-hidden="true"></span></div>
     </div>
     <div class="kpr3"><div class="knext" id="knext"><span class="kml" id="knextl">つぎ</span><span id="knextt"></span></div>
       <div class="kpr3r"><div class="kcoin" id="kcoin" aria-label="もっているコイン"><span id="kcoinic"></span><span id="kcoinn">0</span></div><button id="klbbtn" aria-label="ログインボーナス"><span id="klbic"></span><span class="lbw"><small>ログイン</small><b>ボーナス</b></span></button></div></div>
   </div>
-  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="kword" class="kword" aria-live="polite"></button><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
+  <div class="kscene"><canvas id="kcv" width="64" height="48"></canvas><button id="kset" aria-label="設定"><em data-ic="gear"></em>設定</button><button id="kword" class="kword" aria-live="polite"></button><div id="kplace" aria-live="polite"></div><button id="ksugo" hidden><em data-ic="sugoroku"></em><span><b>すごろく</b><small>サイコロ残り<i id="ksugon"></i>回</small></span></button><div id="ksgbar" hidden><div class="sginfo"><span id="ksgpl"></span></div></div><div id="ksgbag" hidden></div><div id="kdbg"><button id="kff" style="display:none">⏩ テスト</button><button id="kcareb" style="display:none" aria-pressed="false">なかよし表示</button></div><div id="kov"><div id="kdecor"></div><div id="kzz"></div><div id="kbub"></div></div><i class="kdeco s d4" data-ic="flower" aria-hidden="true"></i></div>
   <div id="kmsg"></div>
   <div class="kbtns" id="kbtns">
     <button data-k="feed"><em data-ic="feed"></em>ごはん</button>
@@ -1678,6 +1690,7 @@ const K=(()=>{
   function drawFlash(){ if(!RX.flash)return; const d=Date.now()-RX.flash; if(d<0||d>=RX.flashDur)return;
     g.fillStyle=`rgba(255,255,255,${RX.flashA[Math.min(RX.flashA.length-1,Math.floor(d/100))]})`; g.fillRect(0,0,LW(),LH()) }
   function pet(expr){
+    if(drawGfx(performance.now()))return;   // #170：成長の動きのあいだ（動きの時間は performance.now。時計を変えても同じ長さ）
     const key=ckey(), sp=SPR[key]||SPR_Q, t=Date.now(), jh=jumpH(t), bob=jh?0:(frame%4<2?0:1), ox=Math.round(x-sp.w/2)+rollDx(t);
     footShadow(sp,ox,bob,jh);
     const ie=idleEyes(key,expr,t);
@@ -1888,6 +1901,20 @@ const K=(()=>{
   // #74：いまのすごろくで振れる残り回数。0＝専用ボタンを出さない（家・お散歩・知らない場所・ゴールした・サイコロを使い切った）。
   // 読むだけで変えない（地図の無い古いセーブは、開いたときに mapUI がサイコロ6回の地図を作る）
   const sugoLeft=()=>{const E=S&&S.explore;if(!E||PL(E.p).walk||PL(E.p).unknown)return 0;if(E.board)return E.board.done?0:Math.max(0,E.board.rolls);const M=E.map;if(!M||!M.sq)return 6;return M.done?0:Math.max(0,M.rolls)};
+  // #109：おにぎりの場所＝おなかのゲージの「満たされた所の右の端」。0 は左の端・いっぱい（FULL_STOP 以上）は右の端。ゲージの外にははみ出さない（なかよしの♥と同じ clamp）
+  function bellyK(){
+    const k=$('kbellyk'), b=$('kbelly'); if(!k||!b)return; if(!k.firstChild)k.innerHTML=PCD('onigiri');
+    const w=b.offsetWidth; if(!w)return; if(Date.now()<bellyWait)return; const fv=clamp(S?Math.round(clamp(S.full||0,0,FULL_MAX)):0,0,FULL_STOP); let x=Math.min(w-9,Math.max(9,w*fv/FULL_STOP));
+    // #109（2026-12-07 依頼者 案B）：ログインボーナスの「！」の印が出ている日だけ、おにぎりを「！」（ふち・影を含む）の手前で止める
+    const lb=$('klbbtn'); if(lb&&lb.classList.contains('new')){const c=getComputedStyle(lb,'::after'); if(c.content&&c.content!=='none'){
+      const a=lb.getBoundingClientRect(), bb=b.getBoundingClientRect(), bw=4, L=a.left+parseFloat(c.left)-bw, T=a.top+parseFloat(c.top)-bw, kTop=bb.top+bb.height/2-8;
+      if(isFinite(L)&&isFinite(T)&&T<kTop+16)x=Math.max(9,Math.min(x,Math.floor(L-bb.left)-1-9))}}
+    k.style.left=Math.round(b.offsetLeft+x-9)+'px'; k.style.top=Math.round(b.offsetTop+b.offsetHeight/2)+'px';   // 整数の位置（ドットがぼやけない）
+  }
+  // 満腹度が増えたとき：増えた所の光（約1.2秒）を隠さないよう、そのあいだおにぎりは薄くして元の場所で待ち、光が消えてから伸びた先へ動く
+  let bellyT=0, bellyWait=0;
+  function bellyHold(){ const k=$('kbellyk'); if(!k)return; bellyWait=Date.now()+1200; k.classList.add('wait'); clearTimeout(bellyT); bellyT=setTimeout(()=>{bellyWait=0; k.classList.remove('wait'); try{bellyK()}catch(e){}},1200) }
+  window.addEventListener('resize',()=>{try{bellyK()}catch(e){}});
   let CARE_SHOW=false;   // 育成の細かい数値（今日のなかよし・お世話セットなど）を出すか。テスト版の「なかよし表示」だけで切り替える（#98）
   function ui(){
     if(!S)return;
@@ -1896,7 +1923,8 @@ const K=(()=>{
     const gk=Math.round(clamp(S.genki,0,5)); if(profGk!==gk){profGk=gk; const el=$('kgenki'); el.innerHTML=[0,1,2,3,4].map(i=>PCD(i<gk?'heart':'heartE')).join(''); el.setAttribute('aria-label',`元気 ${gk}/5`)}
     const fv=Math.round(clamp(S.full||0,0,FULL_MAX)); if(profFl!==fv){const was=profFl; profFl=fv; const el=$('kbelly'), full=fv>=FULL_STOP, W=v=>Math.min(1,v/FULL_STOP)*100;   // おなかのゲージ：「いっぱい」（FULL_STOP）で満タン。表示だけ（満腹度の値・決まりは変えない）
       el.classList.toggle('full',full); $('kfull').style.width=W(fv)+'%'; el.setAttribute('aria-label',`おなか ${fv}/${FULL_MAX}${full?' いっぱい':''}`);
-      if(was!==null&&fv>was&&W(fv)>W(was)){const a=$('kfadd'),pl=$('kfplus'); a.style.left=W(was)+'%'; a.style.width=(W(fv)-W(was))+'%'; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); pl.textContent='+'+(fv-was); pl.classList.remove('on'); void pl.offsetWidth; pl.classList.add('on')}}
+      if(was!==null&&fv>was&&W(fv)>W(was)){const a=$('kfadd'),pl=$('kfplus'); a.style.left=W(was)+'%'; a.style.width=(W(fv)-W(was))+'%'; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); pl.textContent='+'+(fv-was); pl.classList.remove('on'); void pl.offsetWidth; pl.classList.add('on'); bellyHold()}}
+    bellyK();
     const fk=ckey(); if(profFace!==fk){profFace=fk; $('kpfimg').src=charPic('happy')}
     const GL=goalsOf(S), nx=GL.find(g=>S.aff<g[0]), pct=nx?Math.min(100,S.aff/nx[0]*100):100;
     $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); if($('kaffn').dataset.v!==String(S.aff)){$('kaffn').dataset.v=S.aff;$('kaffn').innerHTML=pxNum(S.aff,'#d84f86')} {const st=nx&&/成長/.test(nx[1])?nx:null, gk=st?nx[1]+'/'+(nx[0]-S.aff):''; if($('kaffg').dataset.k!==gk){$('kaffg').dataset.k=gk; $('kaffg').innerHTML=st?`<span class="kgl">${nx[1].replace('に成長','')}まで</span><span class="kgn">あと${pxNum(nx[0]-S.aff,'#d84f86',2)}</span>`:''}}   /* 次の成長までの残り（成長以外の目標は「つぎ」の欄） */
@@ -2078,14 +2106,78 @@ const K=(()=>{
       S.form=baseForm(S.tags);S.adultAt=now();prOnAdult();ensureIntegrity(S);grow('adult')}
     if(S.stage==='adult')try{bondLive();kakeraBond()}catch(e){}   // v2.4：解放のあとの新しい子のなかよし100でかけら。v2.3：初期4種類の大人がなかよし100になったら、きずなのしるしを記録
     if(sgHoldOn())return;   // 図鑑・お祝いも帰ってから（進化の演出のあと）
-    if(S.stage==='adult'&&!(S.album||[]).some(r=>r&&r.id===S.id)){ensureIntegrity(S);const nw=!(DEXS&&DEXS.sp[S.form]);dexAddPet(S,false);if(nw){const fm=S.form;setTimeout(()=>newFormUI(fm),2400)}}   // AL3：大人になった直後に、アルバムの目印・たね（1匹1回：seedGiven）・図鑑の記録を付ける
+    if(S.stage==='adult'&&!(S.album||[]).some(r=>r&&r.id===S.id)){ensureIntegrity(S);const nw=!(DEXS&&DEXS.sp[S.form]);dexAddPet(S,false);if(nw){const fm=S.form;setTimeout(()=>celebAdd({k:'dex',fm}),2400)}}   // #170：図鑑のカードも、ほかの画面を閉じさせず順番に出す（お祝いの画面とは二重に出さない）   // AL3：大人になった直後に、アルバムの目印・たね（1匹1回：seedGiven）・図鑑の記録を付ける
   }
   function grow(st){
     if(sgHoldOn()&&!SG_REPLAY){const B=S.explore.board;(B.gh=B.gh||[]).push({st,from:ckey()});S.stage=st;sgKeepAdd(st);ANA.track('grow',{stage:st,form:st==='adult'?S.form:'none'});save();return}   // すごろく（24マス）の探検中：進化の中身はここで確定して保存し、演出は帰ってから
-    S.stage=st; SND.sfx.fanfare(); ANA.track('grow',{stage:st,form:st==='adult'?S.form:'none'});
-    flashThen(()=>{{draw();   // v2.4：速い点滅をやめ、1回だけ明るくなって戻る
-      say((st==='child'?'{n}が少し大きくなった！':`{n}が「${FORMS[S.form].nm}」になった！ 食べた料理で姿が変わったみたい`)); if(S.kind!=='secret')setTimeout(()=>speak(lineOf('grow'),'happy'),500);   /* v2.4：ひみつっこは葉っぱのセリフを言わない */kfx($('kov'),'✨',4,30)}});
+    const from=ckey();   // #170：動きの最初は、前の姿で光る
+    S.stage=st; ANA.track('grow',{stage:st,form:st==='adult'?S.form:'none'});
+    const fm=st==='adult'?FORMS[S.form]:null; if(st==='adult'&&!fm)return;   // 知らない姿（特別な名前など）は今までどおり文を出さない（段階はそのまま）
+    const gt=st==='child'?'{n}が少し大きくなった！':`{n}が「${fm.nm}」になった！ 食べた料理で姿が変わったみたい`;
+    celebAdd({k:'grow',from,t:gt,talk:S.kind!=='secret'});   // #170（デザイナー案「動きだけのお祝い」）：ほかの画面が閉じてから、ホームのぽこが光って新しい姿に。音・下の1行は「ポンッ」の所。v2.4：ひみつっこは葉っぱのセリフを言わない
   }
+  // ===== #170（N1・H2〜H4）：成長（子ども・大人）と場所の解放のお祝い（デザイナー案「動きだけのお祝い」・#170 issuecomment-7486541636） =====
+  // カードは出さない。ほかの画面（ただいま・ごはん・料理の結果・すごろく・ログインボーナス・コレクション・大きなカード）が閉じてから1つずつ。
+  // 成長：ぽこが白く光る⇔戻るを3回（だんだん速く）→ ポンッと煙・今のファンファーレ・下の1行 → 新しい姿が1ドット跳ねる → 黄色のキラキラが散る（約2秒）。
+  //   動きを減らす設定：1回ふわっと白くなって新しい姿、キラキラ3個は止まったまま（約1.2秒）。頭の上の成長のセリフは動きのあと
+  // 場所：部屋の上に小さな札「（絵）海に行けるよ！」（依頼者 2026-12-07 承認の文。#170 issuecomment-7486647885）が上からスッと出て、約2.5秒で戻る（今の黒い帯「海 解放！」の代わり）
+  // 動いている間と、そのあと少し（下の1行を読む間）は、ことばの付せん・ログインボーナスなどを待たせる。新しい文・保存の形は変えない（保存しない）
+  let CELEB=[], celebU=null, celebUntil=0;
+  const celebBusy=()=>Date.now()<celebUntil||!!RX.gfx;
+  function celebAdd(o){ if(!S||LOCK)return; o.pid=S.id; CELEB.push(o); setTimeout(()=>{try{celebTick()}catch(e){}},0) }   // 空いていれば、すぐ出す
+  const celebPend=()=>!!S&&CELEB.some(o=>o.pid===S.id);
+  // 場所の解放：addAff（W3 で固定した判定の流れ）は変えずに、行ける場所が増えたのをここで見つける。今の黒い帯は出さず、札にする
+  function celebPlaces(){
+    const u=Array.isArray(S.unlocked)?S.unlocked:[];
+    if(!celebU||celebU.pid!==S.id){celebU={pid:S.id,s:new Set(u)};return}
+    for(const k of u)if(!celebU.s.has(k)){celebU.s.add(k); if(PLACES[k]){const t=`${PLACES[k].e} ${PLACES[k].n}に行けるよ！`; CELEB_TOAST.add(`${PLACES[k].n} 解放！`); celebAdd({k:'place',p:k,t,due:Date.now()+1700})}}
+  }
+  const CELEB_TOAST=new Set();
+  try{new MutationObserver(()=>{const el=$('ktoast'); if(el.classList.contains('on')&&[...CELEB_TOAST].some(t=>el.textContent.trim().endsWith(t))){el.classList.remove('on')}}).observe($('ktoast'),{attributes:true,attributeFilter:['class'],childList:true})}catch(e){}   // 札と同じ「解放！」の黒い帯は出さない
+  function celebTick(){
+    if(!S){CELEB=[];return} celebPlaces(); CELEB=CELEB.filter(o=>o.pid===S.id);   // 次の子・やり直し・復旧で子が替わったら出さない
+    if(!CELEB.length||(CELEB[0].due&&Date.now()<CELEB[0].due)||LOCK||RX.gfx||RX.flash||$('kplace').classList.contains('on')||modalOpen()||$('kfind').classList.contains('on')||$('klock').classList.contains('on')||sgHoldOn())return;
+    const o=CELEB[0];
+    if(o.k==='dex'){if(celebBusy())return; CELEB.shift(); return newFormUI(o.fm)}   // 図鑑のカードは、成長の動きと下の1行のあと
+    if(o.k==='grow'&&(S.explore||S.stage==='seed'))return;   // ホームにいるときに見せる
+    CELEB.shift();
+    if($('kword').classList.contains('on')){const l=$('kword').dataset.l; kwHide(false); if(l){findShown.delete(l); if(!findWait.includes(l))findWait.unshift(l); findSave()}}   // 出ていた付せんは、お祝いのあとにもう一度
+    if(o.k==='place')return placeTag(o);
+    growFx(o);
+  }
+  function placeTag(o){
+    const el=$('kplace'); el.innerHTML=pixify(esc(o.t)); el.classList.remove('on','off'); void el.offsetWidth; el.classList.add('on');
+    celebUntil=Date.now()+3000; setTimeout(()=>{el.classList.remove('on')},2700);
+  }
+  // 成長の動き（キャンバスに描く）。RX.gfx={t0,from,rm,...}
+  const GFX_N=[[0,200,1],[200,400,0],[400,520,1],[520,640,0],[640,720,1],[720,800,0],[800,900,1]];   // 白く光る⇔戻る（だんだん速く）
+  function growFx(o){
+    const rm=RM(), T=rm?{pop:400,end:1200}:{pop:900,end:2000};
+    RX.gfx={t0:performance.now(),from:o.from,rm,pop:T.pop,end:T.end,said:false,sp:Array.from({length:rm?3:4},(_,i)=>({a:(i/(rm?3:4))*Math.PI*2+Math.random()*.8,r:0}))};
+    busy='happy'; celebUntil=Date.now()+T.end+2500;
+    const G=RX.gfx;   // 音・下の1行・終わりは時間で（描き直しの間隔がとんでも、ずれない）
+    setTimeout(()=>{if(RX.gfx!==G)return; try{SND.sfx.fanfare()}catch(e){} say(o.t)},T.pop);
+    setTimeout(()=>{if(RX.gfx!==G)return; RX.gfx=null; clearInterval(RX.giv); busy=null; try{draw()}catch(e){} if(o.talk)setTimeout(()=>{if(S&&S.id===o.pid)speak(lineOf('grow'),'happy')},300)},T.end);
+    clearInterval(RX.giv); RX.giv=setInterval(()=>{if(!RX.gfx){clearInterval(RX.giv);return} try{draw()}catch(e){}},33);
+  }
+  // 白い姿：中は白、線（暗い色）はうすむらさき
+  const GFX_W=new Map();
+  function whiteSpr(sp){ if(GFX_W.has(sp))return GFX_W.get(sp); const pal={}; for(const [k,c] of Object.entries(sp.pal)){const h=String(c).replace('#',''),v=h.length>=6?(parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4,6),16)*.11):255; pal[k]=v<110?'#c9b8d6':'#ffffff'} const w={...sp,pal,face:null}; GFX_W.set(sp,w); return w }
+  function drawGfx(t){   // pet() の代わりに描く。true＝描いた
+    const G=RX.gfx; if(!G)return false; const d=t-G.t0, oldSp=SPR[G.from]||SPR_Q, newSp=SPR[ckey()]||SPR_Q;
+    const at=sp=>[Math.round(x-sp.w/2),47-sp.h];
+    if(G.rm){
+      if(d<G.pop){const [ox,oy]=at(oldSp); footShadow(oldSp,ox,0); drawSprite(g,oldSp,ox,oy,'normal',true); g.globalAlpha=Math.min(1,d/G.pop)*.85; drawSprite(g,whiteSpr(oldSp),ox,oy,'normal',false); g.globalAlpha=1; return true}
+      const [ox,oy]=at(newSp); footShadow(newSp,ox,0); drawSprite(g,newSp,ox,oy,'happy',true); if(d<G.pop+800)G.sp.forEach((p,i)=>kira(ox+newSp.w/2+Math.cos(p.a)*(newSp.w/2+2),oy+newSp.h/2+Math.sin(p.a)*(newSp.h/2+1))); return true
+    }
+    if(d<G.pop){const [ox,oy]=at(oldSp), wh=GFX_N.some(([a,b,w])=>w&&d>=a&&d<b); footShadow(oldSp,ox,0); drawSprite(g,wh?whiteSpr(oldSp):oldSp,ox,oy,'normal',!wh); return true}
+    const [ox,oy]=at(newSp), q=d-G.pop, jh=q>=100&&q<200?1:0, cx=ox+newSp.w/2, cy=oy+newSp.h/2;
+    footShadow(newSp,ox,0,jh); drawSprite(g,q<100?whiteSpr(newSp):newSp,ox,oy-jh,'happy',q>=100);
+    if(q<300){const k=q<100?0:q<200?1:2; for(let i=0;i<8;i++){const a=i/8*Math.PI*2, r=newSp.w/2+1+k*2, px=Math.round(cx+Math.cos(a)*r), py=Math.round(cy+Math.sin(a)*(newSp.h/2+k)); g.fillStyle='#ffffff'; const n=k===2?1:2; g.fillRect(px,py,n,n); if(k<2){g.fillStyle='#c9b8d6'; g.fillRect(px+n,py,1,1)}}}   // ポンッ：白い煙のかたまり8つが広がって小さく
+    if(q>=200&&q<700){const s=Math.floor((q-200)/170); G.sp.forEach(p=>kira(cx+Math.cos(p.a)*(newSp.w/2+1+s),cy+Math.sin(p.a)*(newSp.h/2+s),s>=2))}   // キラキラが外へ散って消える
+    return true;
+  }
+  function kira(px,py,small){ px=Math.round(px); py=Math.round(py); g.fillStyle='#ffd84d'; g.fillRect(px,py,1,1); if(small)return; g.fillStyle='#fff6c0'; g.fillRect(px-1,py,1,1);g.fillRect(px+1,py,1,1);g.fillRect(px,py-1,1,1);g.fillRect(px,py+1,1,1) }
   function tick(){
     if(LOCK||!S)return;
     if(!S.explore&&!modalOpen()&&!busy&&sgKeepNext())0;   // 保留していた進化の演出（ただいまの画面を閉じたあと・再読み込みや旧版のあとも1回だけ）
@@ -2451,7 +2543,7 @@ const K=(()=>{
     if(LOCK||!lid||findShown.has(lid))return; findShown.add(lid);
     const x=ALL_LINES.find(l=>l.id===lid); if(!x)return;
     const el=$('kword'), wait=()=>{if(!findWait.includes(lid))findWait.push(lid);findShown.delete(lid);findSave()};
-    if($('kfind').classList.contains('on')||$('kword').classList.contains('on')||modalOpen())return wait();   // #110：付せんが出ているときは入れ替えず、戻ってから次を出す（QA P3：3.5秒の数え直しでボーナスが遅れない）   // きずなのお知らせ・釣りなどの画面のあいだは出さない（閉じたあとに出す。付せんが画面の下に隠れないように）
+    if($('kfind').classList.contains('on')||$('kword').classList.contains('on')||modalOpen()||celebBusy())return wait();   // #110：付せんが出ているときは入れ替えず、戻ってから次を出す（QA P3：3.5秒の数え直しでボーナスが遅れない）   // きずなのお知らせ・釣りなどの画面のあいだは出さない（閉じたあとに出す。付せんが画面の下に隠れないように）
     el.dataset.l=lid;
     el.innerHTML=`<b class="kft">新しいことばを発見！<i class="kwgo">${PCD('tri')}</i></b>${COIN_WNEW.has(lid)?`<small class="kwc">${PCD('coin')}<span><span class="kwcn">コイン </span>+${COIN_WORD}</span></small>`:''}`;   // #181：▶（押せる）。幅340未満は「コイン」の字を隠す
     el.setAttribute('aria-label','新しいことばを発見！');
@@ -2515,6 +2607,8 @@ const K=(()=>{
     $('kcolbtn').classList.toggle('wnew',u.length>0);
     const t=document.querySelector('#pctabs [data-pt=kotoba]'); if(t)t.classList.toggle('wnew',u.length>0);
     const a=$('alprof'); if(a)a.classList.toggle('wnew',u.some(k=>mine[k]!==undefined));
+    // #188（依頼者 2026-12-08：A）：プロフィール帳の「〇〇のことば帳を見る」にも、その子の未読の赤丸（飾った3つに入っていなくても、行き先が分かるように）
+    const b=$('ktopen'); if(b){const w=LOCK?{}:(wordsNow().w[b.dataset.p]||{}); b.classList.toggle('wnew',!LOCK&&wordsUnread().some(k=>w[k]!==undefined))}
   }
   // 発見カードの文だけ：文節のまとまりで改行する（「ぽかぽかす／る。」のような1〜2文字だけの折り返しを防ぐ）。
   // Intl.Segmenter がない端末では今まで通りの表示。文章そのものは変えない
@@ -2542,7 +2636,7 @@ const K=(()=>{
   function findClose(){clearTimeout(findT);$('kfind').classList.remove('on'); findNext(350)}
   // 待たせていた発見カードを1枚ずつ出す（閉じたら次）。同じことばは1回だけ
   function findNext(ms){ if(!findWait.length)return; const l=findWait.shift(); findWait=findWait.filter(x=>x!==l); findSave(); setTimeout(()=>{try{findPop(l)}catch(e){}},ms) }
-  function findTick(){ findLoad(); if(!findWait.length||LOCK||!S||Date.now()<coinWait||modalOpen()||$('kfind').classList.contains('on')||$('kword').classList.contains('on')||$('klock').classList.contains('on'))return;
+  function findTick(){ findLoad(); if(!findWait.length||LOCK||!S||Date.now()<coinWait||modalOpen()||celebBusy()||celebPend()||$('kfind').classList.contains('on')||$('kword').classList.contains('on')||$('klock').classList.contains('on'))return;
     const W=wordsNow(); findWait=findWait.filter(l=>isO(W.wl)&&W.wl[l]&&!findShown.has(l)); findSave(); findNext(0); }   // 記録にあることばだけ・出したことばは出さない
   // v2.2b：真ん中に置く位置を整数の px で決める（translate(-50%) の0.5pxずれで、iPhoneの文字・絵がぼやけるのを防ぐ）
   function findPlace(){const el=$('kfind'),P=$('kid'),W=P.clientWidth,H=P.clientHeight; if(!W)return; const w=Math.floor(Math.min(300,W*.84)); el.style.width=w+'px'; const h=el.offsetHeight; el.style.left=Math.round((W-w)/2)+'px'; el.style.top=Math.max(4,Math.round((H-h)/2))+'px'}
@@ -2802,6 +2896,7 @@ const K=(()=>{
   let coinWait=Date.now()+2200;
   function coinTick(){
     if(LOCK||!S||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;   // 発見カードが出ているあいだは待つ（重ねない）
+    if(S.stage==='seed'||celebBusy()||celebPend())return;   // #170：お祝いの動き・札のあいだは待つ。（H2）：最初の「種をタップ」の案内の途中では、ボーナスの画面を開かない（芽が出てから）
     if(secCanGift())return;   // v2.4：ひみつの種のイベントを先に
     const p=coinPast(); if(p){ save(); if(p.total>0){pastUI(p);return} }
     const c=coinFix(S), t=dayNo(); if(lbCan()&&c.lb.shown!==t){c.lb.shown=t;save();lbOpen()}
@@ -2938,7 +3033,7 @@ const K=(()=>{
       return `<button class="place" ${lock?'disabled':''} data-p="${k}"><em>${lock?'🔒':p.e}</em><span>${p.n}（${p.min}分）<small>${lock?`なかよし${p.need}で解放`:p.t.slice(0,3).map(([i])=>IT[i].e).join(' ')+' など'}</small></span></button>`}).join('');
     modal(`<h2>🗺️ どこへ行く？</h2><p>元気を♥1つ使います${S.lucky?'<br>🍀 ラッキー！ いつもよりたくさん拾える':''}</p>${html}<button class="pbtn gray" onclick="K.close()">やめる</button>`);
     $('kmbody').querySelectorAll('.place').forEach(b=>b.onclick=()=>{const p=PLACES[b.dataset.p];
-      ANA.track('explore_start',{place:b.dataset.p});S.genki-=1;S.full=clamp((S.full||0)-2,0,FULL_MAX);{const st=now(),dur=p.min*MIN,n=2+Math.floor(Math.random()*3)+(S.lucky?1:0);S.explore={p:b.dataset.p,start:st,end:st+dur,bonus:[],map:(makeMap(p),sgSentinel()),ev:Array.from({length:n},(_,i)=>({t:st+dur*(i+0.5+(Math.random()-.5)*.6)/n,k:wpick(p.t)})).filter(v=>v.k)};S.explore.board=makeBoard()};EX=null;x=4;S.justBack=false;delete S.backFrom;if(S.tut===3){S.tut=0;setTimeout(()=>say(TUT[4]),2600)}save();close();say(`{n}は${p.n}へ出かけた！「すごろく」で遊ぶと、おまけや近道が見つかるよ`);setTimeout(()=>speak(lineOf('go')),600)});
+      ANA.track('explore_start',{place:b.dataset.p});S.genki-=1;S.full=clamp((S.full||0)-2,0,FULL_MAX);{const st=now(),dur=p.min*MIN,n=2+Math.floor(Math.random()*3)+(S.lucky?1:0);S.explore={p:b.dataset.p,start:st,end:st+dur,bonus:[],map:(makeMap(p),sgSentinel()),ev:Array.from({length:n},(_,i)=>({t:st+dur*(i+0.5+(Math.random()-.5)*.6)/n,k:wpick(p.t)})).filter(v=>v.k)};S.explore.board=makeBoard()};EX=null;x=4;S.justBack=false;delete S.backFrom;if(S.tut===3){S.tut=0;setTimeout(()=>{if(S&&S.explore)say(TUT[4])},7000)}/* #170（S1）：「すごろく」の案内を2.6秒で上書きしていた。7秒読めるようにしてから */save();close();say(`{n}は${p.n}へ出かけた！「すごろく」で遊ぶと、おまけや近道が見つかるよ`);setTimeout(()=>speak(lineOf('go')),600)});
   }
   // #31：共通の画面の形（docs/ui_common.md 4章）。見出し・右上の×は固定、中（body）だけ動く。ex＝見出しの下に固定する状態、foot＝下の操作（固定）、back＝左上の←（もどる）
   // free:false のときだけ下部ナビを覆う（「最初から」の前の画面など、ナビの上に別の画面があるとき）。center:true は画面の上下の中央に出す（#56：ごはん・料理）
@@ -2963,7 +3058,7 @@ const K=(()=>{
         sel.forEach(k=>add(S.inv,k,-1)); ANA.track('cook',{recipe:d.k,is_new:isNew}); if(S.tut===1)setTut(2); SND.sfx.ding(); if(S.stage!=='seed'&&!S.explore) speak(lineOf('cook')); add(S.dishes,d.k); if(isNew)S.recipes.push(d.k); const cg=isNew?coinDish(d.k):0; if(cg)try{SND.sfx.coin()}catch(e){} prFood('c',d.k); prRec('cook',d===FUSHIGI?['n_odd']:[]); save();
         kuiModal({center:true,title:isNew?'🎉 新しいレシピ！':'できた！',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b></p><p class="kuirw">元気 +${d.g}　なかよし +${foodAff(d)}　<span class="kfg">お腹＋${fullAmt(d)}</span></p>${cg?`<p class="kcoinl kuirw">${PCD('coin')} 新しい料理の発見 コイン +${cg}</p>`:''}`,
           foot:'<button class="pbtn" id="kcok">OK</button>'});
-        $('kcok').onclick=()=>cookUI();   // #31：OK で料理の画面に戻る（材料の数は作り直した最新）
+        $('kcok').onclick=()=>{if(!Object.values(S.inv).some(n=>n>0)||celebPend())return close(); cookUI()};   // #31：OK で料理の画面に戻る（材料の数は作り直した最新）。#170（H4）：材料が無くなったら、空の料理の画面に戻らず閉じる
         if(isNew)kfx($('kmbody'),'✨',3,20);
       };
     }
@@ -2991,7 +3086,7 @@ const K=(()=>{
       if(pon)setTimeout(()=>{busy='happy';kfx($('kov'),'💦');say('{n}「おなか、ぽんぽこ……！ もう食べられない〜」');setTimeout(()=>busy=null,1500)},2600);   // v2.4：食べすぎのかわいい反応
       // #31：食べた結果（報酬の枠）と OK。OK でごはんの一覧に戻る（数・おなかは最新）。料理が無くなったら閉じて今までの案内
       kuiModal({center:true,title:'🍽️ ごはん',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b>を食べた！</p><p class="kuirw">元気 +${d.g}　なかよし +${d.a}　<span class="kfg">お腹＋${fg}</span></p>`,foot:'<button class="pbtn" id="kfok">OK</button>'});
-      $('kfok').onclick=()=>{if(!Object.keys(S.dishes).filter(hasDISH).length)close();feedUI()};
+      $('kfok').onclick=()=>{if(!Object.keys(S.dishes).filter(hasDISH).length||celebPend())return close(); feedUI()};   // #170（H3）：料理が無くなったら閉じるだけ（「料理がありません」で次の案内を消さない）。お祝いがあれば先に
     });
   }
   // ---- つり ----
@@ -4241,6 +4336,7 @@ const K=(()=>{
   // ---- ぽこコレクションの飾り（ドット絵。見た目だけ）----
   const PCD_ART={
     heart:['.KK...KK.','KPPK.KPPK','KPLPKPPPK','KPPPPPPPK','.KPPPPPK.','..KPPPK..','...KPK...','....K....'],
+    onigiri:['...KKK...','..KWWWK..','.KWWWWWK.','.KWWWWCK.','KWWKKKWCK','KWWKKKCCK','KWWKKKCCK','.KKKKKKK.'],   // #109（2026-12-07 A案）：おなかのゲージのおにぎり（K 線・のり／W ごはん／C ごはんの影。新しい色は無し）
     star:['....K....','...KYK...','KKKKYKKKK','KYYYWYYYK','.KYYYYYK.','..KYYYK..','.KYYKYYK.','.KYK.KYK.','.KK...KK.'],
     sparkle:['..Y..','..Y..','YYWYY','..Y..','..Y..'],
     ribbon:['.KK.....KK.','KPPK.K.KPPK','KPLPKPKPLPK','KPPPKPKPPPK','KPPK.K.KPPK','.KK.KPK.KK.','...KP.PK...','...KK.KK...'],
@@ -4326,7 +4422,7 @@ const K=(()=>{
         <div class="pckosei"><span class="pclab"><span class="fd">こんな子</span>${PCD('heart')}</span><p class="fm">${cell?esc(cell.d):'まだ見つかっていません'}</p></div>
         <div class="pcaff"><span class="pclab">${PCD('star')}<span class="fd">なかよし</span></span><b class="fm">${PCD('heart')} ${aff}</b><i class="pcbar"><i style="width:${Math.min(100,aff/80*100)}%"></i></i></div>
         <div class="pcwords"><span class="pclab">${PCD('star')}<span class="fd">ことば帳（${heardL.length}）</span></span>
-          ${heardL.length?(pfv.length?'<p class="ktsub fm" style="margin:4px 0 0">お気に入りのことば</p>':'')+pshow.map(([k,t])=>`<div class="pcw fm${wun(k)}" data-l="${k}"><span class="wmk">${PCD('heart')}</span><span>${esc(lineText(byId.get(k)))}<small>${dstr(t)}</small></span></div>`).join('')+`<button class="pcbtn ktgo" id="ktopen">${esc(d.name)}のことば帳を見る</button>`:'<p class="pcempty fm">まだありません。話しかけたり、一緒に過ごしたりすると増えていくよ</p>'}</div>
+          ${heardL.length?(pfv.length?'<p class="ktsub fm" style="margin:4px 0 0">お気に入りのことば</p>':'')+pshow.map(([k,t])=>`<div class="pcw fm${wun(k)}" data-l="${k}"><span class="wmk">${PCD('heart')}</span><span>${esc(lineText(byId.get(k)))}<small>${dstr(t)}</small></span></div>`).join('')+`<button class="pcbtn ktgo" id="ktopen" data-p="${esc(id)}">${esc(d.name)}のことば帳を見る</button>`:'<p class="pcempty fm">まだありません。話しかけたり、一緒に過ごしたりすると増えていくよ</p>'}</div>
         ${sec('memo').map(q=>`<div class="pckosei"><span class="pclab"><span class="fd">${q.n}</span></span><p class="fm">${q.v(d)}</p></div>`).join('')}
         ${cur?'':`<div class="pcacts"><button class="pcbtn yel" id="alfav">${isFav?'お気に入りをやめる':'⭐ 一緒に暮らす'}</button><button class="pcbtn red" id="alrm">アルバムから外す</button></div>`}`,
         after(){ if($('ktopen'))$('ktopen').onclick=()=>pcGo('techo',{id}); if(!cur){$('alfav').onclick=()=>favUI(id); $('alrm').onclick=()=>removeUI(id)} }};
@@ -4559,7 +4655,7 @@ const K=(()=>{
         S.stage='baby';S.last=now();if(typeof S.born!=='number'){S.born=Date.now();S.bornGuess=false}ANA.track('hatch');
         const fresh=!Object.keys(S.inv||{}).length; if(fresh)S.inv={kinomi:2};   // AL4：はじめての子だけ木の実2つと案内（次の子では持ち物を上書きしない）
         save();ui();draw();kfx($('kov'),'🎉',3,30);SND.sfx.fanfare();
-        say('種から{n}が生まれた！');if(fresh)setTut(1)}})}
+        say('種から{n}が生まれた！');coinWait=Math.max(coinWait,Date.now()+5000);if(fresh)setTut(1)}})}
       else {SND.sfx.pop();} if(S.taps<5) say(['ぴくっ…','動いた！','芽が出た！','もう少し…！'][S.taps-1]);save();draw();return}
     if(!present())return;
     if(S.sleep){sleepTap();return}   // v2.4：寝ているときは寝返りと Zz（起こさない）
@@ -4631,7 +4727,7 @@ const K=(()=>{
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{findTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
