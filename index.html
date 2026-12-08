@@ -2178,6 +2178,23 @@ const K=(()=>{
     return true;
   }
   function kira(px,py,small){ px=Math.round(px); py=Math.round(py); g.fillStyle='#ffd84d'; g.fillRect(px,py,1,1); if(small)return; g.fillStyle='#fff6c0'; g.fillRect(px-1,py,1,1);g.fillRect(px+1,py,1,1);g.fillRect(px,py-1,1,1);g.fillRect(px,py+1,1,1) }
+  // ===== #191（依頼者 2026-12-08 18:21：1=案1・2=足す・3=A・4=ア）：ホーム画面に追加していない iPhone・iPad の人に、1回だけお知らせ =====
+  // LINE などのアプリの中・Safari で開くと、入口ごとにデータが別になる（友達の報告）。芽が出て最初の案内が終わり、ほかの画面・お祝い・ボーナスが無いときに1回だけ。
+  // 「もう出さない」は、セーブとは別の小さな保存キー（pokohouse_v1_hint）に覚える（セーブの形は変えない・「最初から」でも消さない）。書けないときは出さない（毎回出ないように）
+  const HINTK=KEY+'_hint';
+  function hintEnv(){ try{const ua=navigator.userAgent, ios=/iP(hone|od|ad)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    return {need:ios&&!sa, app:/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter/i.test(ua)}}catch(e){return {need:false,app:false}} }
+  function hintDone(){ try{const v=JSON.parse(localStorage.getItem(HINTK)||'null'); return !!(v&&v.home)}catch(e){return true} }
+  function hintTick(){
+    if(LOCK||!S||S.stage==='seed'||S.tut||performance.now()<5000||Date.now()<coinWait)return;   // 最初の案内（S.tut）が終わってから
+    if(modalOpen()||celebBusy()||celebPend()||$('kfind').classList.contains('on')||$('klock').classList.contains('on')||$('klb').classList.contains('on')||$('kword').classList.contains('on'))return;
+    {const c=coinFix(S); if(lbCan()&&c.lb.shown!==dayNo())return}   // 今日のログインボーナスの画面が先
+    const E=hintEnv(); if(!E.need||hintDone())return;
+    try{localStorage.setItem(HINTK,JSON.stringify({v:1,home:1,at:Date.now()})); if(!hintDone())return}catch(e){return}
+    modal(`<p class="tleft">ホーム画面に追加すると、データが消えにくくなるよ（ぜったいではないよ）。開く場所を変えるときは、先に今の場所で「ぽこのおひっこし」のコードを作ってね。読み込んだ先のデータは、置きかわるよ。</p>${E.app?'<p class="tleft">いまはアプリの中で開いているよ。Safari で開いてから、ホーム画面に追加してね。</p>':''}
+      <button class="pbtn" id="khok">OK</button><button class="pbtn gray" id="khmove">おひっこしを開く</button>`);
+    $('khok').onclick=()=>K.close(); $('khmove').onclick=()=>moveUI();
+  }
   function tick(){
     if(LOCK||!S)return;
     if(!S.explore&&!modalOpen()&&!busy&&sgKeepNext())0;   // 保留していた進化の演出（ただいまの画面を閉じたあと・再読み込みや旧版のあとも1回だけ）
@@ -4198,14 +4215,14 @@ const K=(()=>{
       <button class="place" id="stmove"><em>📦</em><span>ぽこのおひっこし<small>引き継ぎコード・バックアップ</small></span></button>
       <button class="place" id="strcv"><em>🛟</em><span>データの復旧<small>この端末に残っている前のデータに戻す</small></span></button>
       <button class="place" id="ststo"><em>💾</em><span>保存の容量<small>使っている量・バックアップ・整理</small></span></button>
-      <button class="place" id="stana"><em>📊</em><span>プレイ分析<small>${st}</small></span></button>
+      ${ANA.configured()?`<button class="place" id="stana"><em>📊</em><span>プレイ分析<small>${st}</small></span></button>`:''}
       <button class="place" id="stsnd"><em>${SND.on?'🔊':'🔇'}</em><span>音<small>${SND.on?'鳴らす':'鳴らさない'}</small></span></button>
       <button class="place" id="kreset"><em>🌱</em><span>最初から</span></button>`});   // #31：下の「とじる」はやめた（右上の×・下部ナビ「ホーム」で閉じる）
     $('kmbody').firstElementChild.classList.add('kuictr');   // #68：設定（最初の画面）は画面の中央に。設定の中の画面（おひっこしなど）の位置は変えない
     $('kreset').onclick=()=>{if(!LOCK)resetUI()};   // #21：「最初から」はホームから設定の中へ（押したあとの流れは今までどおり）
     $('stmove').onclick=()=>moveUI();
     $('strcv').onclick=()=>recoverUI();
-    $('stana').onclick=()=>analyticsUI();
+    if($('stana'))$('stana').onclick=()=>analyticsUI();   // #171（N7）：準備ができていないときはボタンが無い
     $('ststo').onclick=()=>storageUI(true);
     $('stsnd').onclick=()=>{SND.toggle();settingsUI()};   // #21：音の切り替えは設定の中だけ（ホームの「音あり」ボタンはなくした）
   }
@@ -4486,7 +4503,7 @@ const K=(()=>{
       const list=tab==='すべて'?L:L.filter(x=>x.c6===tab), pc=L.length?Math.floor(found/L.length*100):0;
       const D0=dexSaved(), AL=S?albumSaved(S):[], nm=pid=>(S&&S.id===pid?S.name:null)||(AL.find(r=>r.id===pid)||{}).name||((D0.pets||{})[pid]||{}).name||'むかしの子';
       const whoN=lid=>Object.keys(W.w||{}).filter(pid=>W.w[pid]&&W.w[pid][lid]).length;
-      return {title:'みんなのことば図鑑',tab:'kotoba',html:`<p class="ktsub fm">これまでの全部の子が話したことばを集めた図鑑です。ことばを押すと、話した子が分かります。</p>${S&&S.stage!=='seed'&&(W.w[S.id]&&Object.keys(W.w[S.id]).length)?`<button class="pcbtn ktgo" id="kttc" style="margin:0 0 8px">${esc(S.name)}のことば帳を見る</button>`:''}<div class="pckt">${['すべて',...C6].map(c=>{const [x,y]=cnt(c);return `<button class="pctb fd${c===tab?' on':''}" data-c="${c}">${c}<small>${y?`${x}/${y}`:'準備中'}</small></button>`}).join('')}</div>
+      return {title:'みんなのことば図鑑',tab:'kotoba',html:`<p class="ktsub fm">これまでの全部の子が話したことばを集めた図鑑です。ことばを押すと、話した子が分かります。</p>${S&&S.stage!=='seed'&&(W.w[S.id]&&Object.keys(W.w[S.id]).length)?`<button class="pcbtn ktgo" id="kttc" style="margin:0 0 8px">${esc(S.name)}のことば帳を見る</button>`:''}<div class="pckt">${['すべて',...C6].filter(c=>c==='すべて'||cnt(c)[1]).map(c=>{const [x,y]=cnt(c);return `<button class="pctb fd${c===tab?' on':''}" data-c="${c}">${c}<small>${y?`${x}/${y}`:'準備中'}</small></button>`}).join('')}</div>
         <div class="pcwl">${list.length?list.map(x=>{const f=W.wl[x.id];return `<div class="pcwr${f?' ktrow':''}${a&&a.l===x.id?' pchl':''}${f?wun(x.id):''}" data-l="${x.id}"${f?` data-w="${x.id}" role="button" tabindex="0"`:''}><span class="fd pcno">No.${String(no.get(x.id)).padStart(3,'0')}</span>
           ${f?`<span class="fm pcwt">${esc(lineText(x))}<small>${dstr(f[0])}</small><small class="ktwho">はじめて：${esc(f[1]?nm(f[1]):'むかしの子')}${(n=>n>1?`（ほか${n-1}匹）`:'')(whoN(x.id))}</small></span><span class="pchrt">${PCD('trik')}</span>`:'<span class="fd pcq">？？？</span>'}</div>`}).join(''):'<p class="pcempty fm">まだこの分類のことばはないみたい。これから増えるかも…</p>'}</div>
         <p class="pcsub fm">ぽこが話したことばが、ここに集まります。ことば図鑑の記録は、ぽこのデータとは別に保存しています。「最初から」でも消えません。</p>`,
@@ -4727,7 +4744,7 @@ const K=(()=>{
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{hintTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
