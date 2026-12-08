@@ -74,6 +74,13 @@ img.apicl{width:96px;height:96px;image-rendering:pixelated;display:block;margin:
 #kplace.on{transform:translate(-50%,0);visibility:visible;transition:transform .2s ease-out,visibility 0s}
 #kplace img{width:18px;height:18px;vertical-align:-3px;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){#kplace,#kplace.on{transition:none}}
+/* #198：札のまわりの黄色の十字のキラキラ（成長のお祝いと同じ色・形。1マス3px）／「つぎ」がうす黄に1回光る／「！」の印（ログインボーナスと同じ形） */
+.kpsp{position:absolute;z-index:7;width:3px;height:3px;background:#ffd84d;box-shadow:-3px 0 #fff6c0,3px 0 #fff6c0,0 -3px #fff6c0,0 3px #fff6c0;pointer-events:none;animation:kpsp .8s steps(2) infinite}
+@keyframes kpsp{50%{opacity:.35}}.kpsp.still{animation:none}
+#knext.kglow{animation:kglow .6s ease-out}@keyframes kglow{0%,100%{background-color:transparent}35%{background-color:#fff3b0}}
+.knew{position:relative}.knew:after{content:'！';position:absolute;right:-6px;top:-8px;width:20px;height:20px;border-radius:50%;background:#ff4d6d;border:2px solid #fff;box-shadow:0 0 0 2px #3a2f45;z-index:2;
+  color:#fff;font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif;font-weight:900;font-size:13px;line-height:16px;text-align:center}
+@media (prefers-reduced-motion:reduce){.kpsp{animation:none}#knext.kglow{animation:none}}
 @media(max-width:339px){#kplace{font-size:13px;padding:1px 6px}#kplace img{width:16px;height:16px}}   /* 幅320でも「設定」と4px 以上あける（PR #187 デザイナー②） */
 .atbl{width:100%;font-size:14px;text-align:left;border-collapse:collapse;margin-top:6px}.atbl td{padding:3px 4px;border-bottom:1px dashed #cbb}
 .atbl td:first-child{white-space:nowrap;width:1%;vertical-align:top}.atbl td+td{overflow-wrap:anywhere;word-break:break-word}   /* 見出しは1行、長い文は右の列の中で折り返す */
@@ -1691,7 +1698,7 @@ const K=(()=>{
     g.fillStyle=`rgba(255,255,255,${RX.flashA[Math.min(RX.flashA.length-1,Math.floor(d/100))]})`; g.fillRect(0,0,LW(),LH()) }
   function pet(expr){
     if(drawGfx(performance.now()))return;   // #170：成長の動きのあいだ（動きの時間は performance.now。時計を変えても同じ長さ）
-    const key=ckey(), sp=SPR[key]||SPR_Q, t=Date.now(), jh=jumpH(t), bob=jh?0:(frame%4<2?0:1), ox=Math.round(x-sp.w/2)+rollDx(t);
+    const key=ckey(), sp=SPR[key]||SPR_Q, t=Date.now(), jh=jumpH(t)||hopH(t), bob=jh?0:(frame%4<2?0:1), ox=Math.round(x-sp.w/2)+rollDx(t);
     footShadow(sp,ox,bob,jh);
     const ie=idleEyes(key,expr,t);
     drawSprite(g,sp,ox,47-sp.h-bob-jh,ie.expr,true,ie.look);
@@ -1930,7 +1937,7 @@ const K=(()=>{
     $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); if($('kaffn').dataset.v!==String(S.aff)){$('kaffn').dataset.v=S.aff;$('kaffn').innerHTML=pxNum(S.aff,'#d84f86')} {const st=nx&&/成長/.test(nx[1])?nx:null, gk=st?nx[1]+'/'+(nx[0]-S.aff):''; if($('kaffg').dataset.k!==gk){$('kaffg').dataset.k=gk; $('kaffg').innerHTML=st?`<span class="kgl">${nx[1].replace('に成長','')}まで</span><span class="kgn">あと${pxNum(nx[0]-S.aff,'#d84f86',2)}</span>`:''}}   /* 次の成長までの残り（成長以外の目標は「つぎ」の欄） */
     if(S.explore){const E=S.explore,m=Math.max(0,Math.ceil((E.end-now())/MIN)),got=(E.ev||[]).filter(v=>v.got).map(v=>IT[v.k].e).concat((E.bonus||[]).map(k=>IT[k].e)).join('');
       const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextl').hidden=false; $('knextt').classList.remove('kday'); $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
-    else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:(()=>{const o=GL.find(g=>S.aff<g[0]&&!/成長/.test(g[1]));if(o)return `なかよし${o[0]}で${o[1]}`; return typeof S.born==='number'?`一緒に\u200b過ごした日\u200b ${Math.max(1,Math.floor((now()-S.born)/86400000)+1)}日目`:'すべて解放しました！'})();   /* 成長はなかよしのゲージに出すので、ここは成長以外の目標だけ */ if(profNext!==h){profNext=h; const dy=h.startsWith('一緒に'); $('knextl').textContent='つぎ'; $('knextl').hidden=dy; $('knextt').classList.toggle('kday',dy); if(dy){const n=(h.match(/(\d+)日目/)||[])[1]; $('knextt').innerHTML=`<span class="kdl">一緒に過ごした日</span><span class="kdg"><b class="kdn">${pxNum(n,'#d84f86')}</b><span class="kdu">日目</span></span>`} else $('knextt').textContent=h}}
+    else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),HA=nextHoldAff(),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:(()=>{const o=GL.find(g=>HA<g[0]&&!/成長/.test(g[1]));if(o)return `なかよし${o[0]}で${o[1]}`; return typeof S.born==='number'?`一緒に\u200b過ごした日\u200b ${Math.max(1,Math.floor((now()-S.born)/86400000)+1)}日目`:'すべて解放しました！'})();   /* 成長はなかよしのゲージに出すので、ここは成長以外の目標だけ */ if(profNext!==h){profNext=h; const dy=h.startsWith('一緒に'); $('knextl').textContent='つぎ'; $('knextl').hidden=dy; $('knextt').classList.toggle('kday',dy); if(dy){const n=(h.match(/(\d+)日目/)||[])[1]; $('knextt').innerHTML=`<span class="kdl">一緒に過ごした日</span><span class="kdg"><b class="kdn">${pxNum(n,'#d84f86')}</b><span class="kdu">日目</span></span>`} else $('knextt').textContent=h}}
     let careEl=$('kcare');if(careNew(S)){if(!careEl){careEl=document.createElement('p');careEl.id='kcare';careEl.className='fm';careEl.style.cssText='font-size:12px;line-height:1.6;margin:6px 14px;color:#5a4868';$('kbtns').after(careEl)}const hint=careHint();if(careEl.textContent!==hint)careEl.textContent=hint;careEl.hidden=!CARE_SHOW}else if(careEl)careEl.hidden=true;   // 育成の細かい数値はふだん出さない。テスト版の「なかよし表示」で出す（#98）
     const ds=Object.keys(S.decor), pos=[[24,70],[50,62],[6,90],[72,90],[40,92],[66,72]];
     $('kdecor').innerHTML='';
@@ -2130,24 +2137,50 @@ const K=(()=>{
   function celebPlaces(){
     const u=Array.isArray(S.unlocked)?S.unlocked:[];
     if(!celebU||celebU.pid!==S.id){celebU={pid:S.id,s:new Set(u)};return}
-    for(const k of u)if(!celebU.s.has(k)){celebU.s.add(k); if(PLACES[k]){const t=`${PLACES[k].e} ${PLACES[k].n}に行けるよ！`; CELEB_TOAST.add(`${PLACES[k].n} 解放！`); celebAdd({k:'place',p:k,t,due:Date.now()+1700})}}
+    for(const k of u)if(!celebU.s.has(k)){celebU.s.add(k); if(PLACES[k]){const t=`${PLACES[k].e} ${PLACES[k].n}に行けるよ！`; CELEB_TOAST.add(`${PLACES[k].n} 解放！`); PLACE_PEND.add(k);
+      const o={k:'place',p:k,t,due:Date.now()+1700,pid:S.id}; const i=CELEB.findIndex(x=>x.k!=='place'); if(i<0)CELEB.push(o); else CELEB.splice(i,0,o)}}   // #198：海と成長が重なったら、札が先（札→1秒→成長）
   }
+  // #198（依頼者 2026-12-08 ①〜④・5秒・1秒あける）：海・山が開いた知らせを見落としにくく
+  const PLACE_PEND=new Set(), PLACE_NEW=new Set();   // 札のあと「つぎ」を入れ替えるまでの場所／「！」の印を付ける場所（どちらも保存しない）
+  let celebNextAt=0;
+  function nextHoldAff(){ if(!S||!PLACE_PEND.size)return S?S.aff:0; let m=Infinity; for(const k of PLACE_PEND)if(PLACES[k])m=Math.min(m,PLACES[k].need); return Number.isFinite(m)?Math.min(S.aff,m-1):S.aff }   // 「つぎ」は、札が戻るまで開いた場所の目標のまま
+  function placeRelease(){   // ③：札が戻ったら（成長が待っていれば成長のあと）、「つぎ」をうす黄に1回光らせて次の目標へ。そのあと1秒は、ほかの知らせを待たせる
+    if(!PLACE_PEND.size)return; PLACE_PEND.clear(); profNext=null; try{ui()}catch(e){}
+    const n=$('knext'); if(n&&!RM()){n.classList.remove('kglow'); void n.offsetWidth; n.classList.add('kglow'); setTimeout(()=>n.classList.remove('kglow'),700)}
+    celebUntil=Math.max(celebUntil,Date.now()+(RM()?0:600)+1000); celebNextAt=Math.max(celebNextAt,celebUntil);
+  }
+  function placeMarks(){   // ④：「おでかけ」と、開いた場所の行に「！」（押したら消える・保存しない）
+    const b=document.querySelector('#kbtns [data-k="out"]'); if(b)b.classList.toggle('knew',PLACE_NEW.size>0);
+  }
+  let hopT0=0;
+  function hopH(t){ if(!hopT0)return 0; const d=t-hopT0; if(d>=900){hopT0=0;return 0} return (d>=100&&d<260)||(d>=500&&d<660)?1:0 }   // ②：ぽこが1ドット跳ねるのを2回
   const CELEB_TOAST=new Set();
   try{new MutationObserver(()=>{const el=$('ktoast'); if(el.classList.contains('on')&&[...CELEB_TOAST].some(t=>el.textContent.trim().endsWith(t))){el.classList.remove('on')}}).observe($('ktoast'),{attributes:true,attributeFilter:['class'],childList:true})}catch(e){}   // 札と同じ「解放！」の黒い帯は出さない
   function celebTick(){
     if(!S){CELEB=[];return} celebPlaces(); CELEB=CELEB.filter(o=>o.pid===S.id);   // 次の子・やり直し・復旧で子が替わったら出さない
-    if(!CELEB.length||(CELEB[0].due&&Date.now()<CELEB[0].due)||LOCK||RX.gfx||RX.flash||$('kplace').classList.contains('on')||modalOpen()||$('kfind').classList.contains('on')||$('klock').classList.contains('on')||sgHoldOn())return;
+    if(!CELEB.length||(CELEB[0].due&&Date.now()<CELEB[0].due)||Date.now()<celebNextAt||LOCK||RX.gfx||RX.flash||$('kplace').classList.contains('on')||modalOpen()||$('kfind').classList.contains('on')||$('klock').classList.contains('on')||sgHoldOn())return;
     const o=CELEB[0];
     if(o.k==='dex'){if(celebBusy())return; CELEB.shift(); return newFormUI(o.fm)}   // 図鑑のカードは、成長の動きと下の1行のあと
-    if(o.k==='grow'&&(S.explore||S.stage==='seed'))return;   // ホームにいるときに見せる
+    if((o.k==='grow'||o.k==='place')&&(S.explore||S.stage==='seed'))return;   // ホームにいるときに見せる（#198：帰宅なら「ただいま！」を閉じてから）
     CELEB.shift();
     if($('kword').classList.contains('on')){const l=$('kword').dataset.l; kwHide(false); if(l){findShown.delete(l); if(!findWait.includes(l))findWait.unshift(l); findSave()}}   // 出ていた付せんは、お祝いのあとにもう一度
     if(o.k==='place')return placeTag(o);
     growFx(o);
   }
   function placeTag(o){
-    const el=$('kplace'); el.innerHTML=pixify(esc(o.t)); el.classList.remove('on','off'); void el.offsetWidth; el.classList.add('on');
-    celebUntil=Date.now()+3000; setTimeout(()=>{el.classList.remove('on')},2700);
+    const el=$('kplace'), rm=RM(); el.innerHTML=pixify(esc(o.t)); el.classList.remove('on','off'); void el.offsetWidth; el.classList.add('on');
+    PLACE_NEW.add(o.p); placeMarks();
+    try{SND.sfx.ding()}catch(e){}   // ①：今ある短い効果音を1回
+    const P=PLACES[o.p]; if(P)say(`新しい場所「${P.n}」に行けるようになった！`);   // ②：今の下の1行を、もう一度
+    if(!rm){hopT0=Date.now(); clearInterval(RX.hiv); RX.hiv=setInterval(()=>{if(!hopT0){clearInterval(RX.hiv)} try{draw()}catch(e){}},50)}
+    const sc=el.parentElement, sp=[];
+    setTimeout(()=>{ if(!el.classList.contains('on'))return; const r=el.getBoundingClientRect(), q=sc.getBoundingClientRect(), L=r.left-q.left, T=r.top-q.top;   // ②：黄色のキラキラ3つ（札の左と下。設定の側＝右には置かない）
+      for(const [x,y] of [[L-12,T+Math.round(r.height/2)-4],[L+10,T+r.height+5],[L+Math.round(r.width*.45),T+r.height+8]]){const d=document.createElement('i'); d.className='kpsp'+(rm?' still':''); d.style.left=Math.round(x)+'px'; d.style.top=Math.round(y)+'px'; sc.appendChild(d); sp.push(d)} },rm?0:220);
+    const SHOW=5000, IN=rm?0:200;
+    celebUntil=Date.now()+IN+SHOW+(rm?0:200)+(RM()?0:600)+1000;
+    setTimeout(()=>{el.classList.remove('on'); sp.forEach(d=>d.remove());
+      setTimeout(()=>{ if(CELEB.some(x=>x.k==='grow'&&x.pid===o.pid)){celebNextAt=Date.now()+1000; celebUntil=Math.max(celebUntil,celebNextAt)} else placeRelease() },rm?0:200);   // 成長が待っていれば：1秒あけて成長→そのあと「つぎ」
+    },IN+SHOW);
   }
   // 成長の動き（キャンバスに描く）。RX.gfx={t0,from,rm,...}
   const GFX_N=[[0,200,1],[200,400,0],[400,520,1],[520,640,0],[640,720,1],[720,800,0],[800,900,1]];   // 白く光る⇔戻る（だんだん速く）
@@ -2157,7 +2190,7 @@ const K=(()=>{
     busy='happy'; celebUntil=Date.now()+T.end+2500;
     const G=RX.gfx;   // 音・下の1行・終わりは時間で（描き直しの間隔がとんでも、ずれない）
     setTimeout(()=>{if(RX.gfx!==G)return; try{SND.sfx.fanfare()}catch(e){} say(o.t)},T.pop);
-    setTimeout(()=>{if(RX.gfx!==G)return; RX.gfx=null; clearInterval(RX.giv); busy=null; try{draw()}catch(e){} if(o.talk)setTimeout(()=>{if(S&&S.id===o.pid)speak(lineOf('grow'),'happy')},300)},T.end);
+    setTimeout(()=>{if(RX.gfx!==G)return; RX.gfx=null; clearInterval(RX.giv); busy=null; try{draw()}catch(e){} if(PLACE_PEND.size&&!CELEB.some(x=>x.k==='place'))placeRelease(); if(o.talk)setTimeout(()=>{if(S&&S.id===o.pid)speak(lineOf('grow'),'happy')},300)},T.end);
     clearInterval(RX.giv); RX.giv=setInterval(()=>{if(!RX.gfx){clearInterval(RX.giv);return} try{draw()}catch(e){}},33);
   }
   // 白い姿：中は白、線（暗い色）はうすむらさき
@@ -2800,7 +2833,7 @@ const K=(()=>{
     const i=sevNext(S); if(i>=0)sevShow(i);
   }
   let hungryAt=0;
-  function hungryTick(){ if(LOCK||!S||S.stage==='seed'||S.sleep||S.explore||busy||modalOpen()||S.full>FULL_HUNGRY||Date.now()-hungryAt<15*60000||Date.now()<coinWait+20000)return;
+  function hungryTick(){ if(LOCK||!S||S.stage==='seed'||S.sleep||S.explore||busy||modalOpen()||celebBusy()||S.full>FULL_HUNGRY||Date.now()-hungryAt<15*60000||Date.now()<coinWait+20000)return;
     hungryAt=Date.now(); busy='sad'; say('{n}「おなかすいた……」 ごはんをあげよう'); setTimeout(()=>{if(busy==='sad')busy=null},1800); }   // v2.4：ぺこぺこのときだけ、15分に1回まで
   function secTick(){
     if(LOCK||!S||!DEXS||Date.now()<coinWait||modalOpen()||$('klock').classList.contains('on')||$('kfind').classList.contains('on')||$('kword').classList.contains('on'))return;
@@ -3041,15 +3074,15 @@ const K=(()=>{
   }
   function outUI(){   // #21：おでかけ先（お散歩・探検・釣り）を選ぶだけ。選んだあとは今までの act をそのまま呼ぶ
     const L=[['walk','🐾','お散歩'],['explore','🗺️','探検'],['fish','🎣','釣り']];
-    modal(`<h2>おでかけ</h2>${L.map(([k,e,n])=>`<button class="place${S.tut===3&&k==='explore'?' hint':''}" data-go="${k}"><em>${e}</em><span>${n}</span></button>`).join('')}<button class="pbtn gray" onclick="K.close()">やめる</button>`);
+    modal(`<h2>おでかけ</h2>${L.map(([k,e,n])=>`<button class="place${S.tut===3&&k==='explore'?' hint':''}${k==='explore'&&PLACE_NEW.size?' knew':''}" data-go="${k}"><em>${e}</em><span>${n}</span></button>`).join('')}<button class="pbtn gray" onclick="K.close()">やめる</button>`);
     $('kmbody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{SND.sfx.btn();close();act(b.dataset.go)});
   }
   function exploreUI(){
     if(S.genki<1){say('元気が足りない… 料理を食べさせてあげよう');return}
     const html=Object.entries(PLACES).filter(([k,p])=>!p.walk).map(([k,p])=>{const lock=S.aff<p.need&&!(S.unlocked||[]).includes(k);
-      return `<button class="place" ${lock?'disabled':''} data-p="${k}"><em>${lock?'🔒':p.e}</em><span>${p.n}（${p.min}分）<small>${lock?`なかよし${p.need}で解放`:p.t.slice(0,3).map(([i])=>IT[i].e).join(' ')+' など'}</small></span></button>`}).join('');
+      return `<button class="place${PLACE_NEW.has(k)&&!lock?' knew':''}" ${lock?'disabled':''} data-p="${k}"><em>${lock?'🔒':p.e}</em><span>${p.n}（${p.min}分）<small>${lock?`なかよし${p.need}で解放`:p.t.slice(0,3).map(([i])=>IT[i].e).join(' ')+' など'}</small></span></button>`}).join('');
     modal(`<h2>🗺️ どこへ行く？</h2><p>元気を♥1つ使います${S.lucky?'<br>🍀 ラッキー！ いつもよりたくさん拾える':''}</p>${html}<button class="pbtn gray" onclick="K.close()">やめる</button>`);
-    $('kmbody').querySelectorAll('.place').forEach(b=>b.onclick=()=>{const p=PLACES[b.dataset.p];
+    $('kmbody').querySelectorAll('.place').forEach(b=>b.onclick=()=>{const p=PLACES[b.dataset.p]; if(PLACE_NEW.delete(b.dataset.p))placeMarks();   // #198：押したら「！」は消える
       ANA.track('explore_start',{place:b.dataset.p});S.genki-=1;S.full=clamp((S.full||0)-2,0,FULL_MAX);{const st=now(),dur=p.min*MIN,n=2+Math.floor(Math.random()*3)+(S.lucky?1:0);S.explore={p:b.dataset.p,start:st,end:st+dur,bonus:[],map:(makeMap(p),sgSentinel()),ev:Array.from({length:n},(_,i)=>({t:st+dur*(i+0.5+(Math.random()-.5)*.6)/n,k:wpick(p.t)})).filter(v=>v.k)};S.explore.board=makeBoard()};EX=null;x=4;S.justBack=false;delete S.backFrom;if(S.tut===3){S.tut=0;setTimeout(()=>{if(S&&S.explore)say(TUT[4])},7000)}/* #170（S1）：「すごろく」の案内を2.6秒で上書きしていた。7秒読めるようにしてから */save();close();say(`{n}は${p.n}へ出かけた！「すごろく」で遊ぶと、おまけや近道が見つかるよ`);setTimeout(()=>speak(lineOf('go')),600)});
   }
   // #31：共通の画面の形（docs/ui_common.md 4章）。見出し・右上の×は固定、中（body）だけ動く。ex＝見出しの下に固定する状態、foot＝下の操作（固定）、back＝左上の←（もどる）
