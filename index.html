@@ -723,7 +723,9 @@ img.pcd{image-rendering:pixelated}
 .knavfree .kuisc p{line-height:1.6}   /* 設定の中の長い説明は今までの行の高さのまま（tests/v21_impl.py F1） */
 .kui .kuisc .kuist,.kui .kuisc .kuirw,.kui .kuisc .kuint,.kuiex .kuist{border-radius:var(--ui-r-s);padding:6px 10px;margin:0 0 var(--ui-sp)}
 .kui .kuist{background:#FFF4DF;border:2px dashed var(--ui-ink)}   /* 状態（いまの様子：おなか・選んだ材料・使っている量） */
-.kui .kuirw{background:#F5DDA0;border:2px solid var(--ui-ink);font-weight:900}   /* 報酬（増えたもの：元気・なかよし・コイン） */
+.kui .kuirw{background:#F5DDA0;border:2px solid var(--ui-ink);font-weight:900}
+.kui .kuirw .kuirwn{display:block;font-size:11px;line-height:1.3;font-weight:700;color:#79634F;margin-bottom:1px}.kui .kuirw .kuirnum{display:block;white-space:nowrap}   /* #194（デザイナー A）：数字は「ごはんであげると」増える量。数字の行は折り返さない */
+#kaffg .kgh{display:inline-block;line-height:0;margin:0 1px}#kaffg .kgh img.pcd{width:9px;height:8px;image-rendering:pixelated}   /* #194（デザイナー A）：「あと」と数字の間のハート＝なかよしの残り */   /* 報酬（増えたもの：元気・なかよし・コイン） */
 .kui .kfg{white-space:nowrap}   /* #65：「お腹＋○」は途中で折り返さない */
 .kui .kuint{background:#F3C4CE;border:2px solid var(--ui-ink)}   /* 注意（気をつけること：警告・上書き・教えないで） */
 /* ===== #56 ごはん・料理は画面の上下の中央に（一覧が長いときは今までどおり画面いっぱい）。共通の形でない画面も、閉じるのは右上の×（docs/ui_common.md 5章） ===== */
@@ -1935,7 +1937,7 @@ const K=(()=>{
     bellyK();
     const fk=ckey(); if(profFace!==fk){profFace=fk; $('kpfimg').src=charPic('happy')}
     const GL=goalsOf(S), nx=GL.find(g=>S.aff<g[0]), pct=nx?Math.min(100,S.aff/nx[0]*100):100;
-    $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); if($('kaffn').dataset.v!==String(S.aff)){$('kaffn').dataset.v=S.aff;$('kaffn').innerHTML=pxNum(S.aff,'#d84f86')} {const st=nx&&/成長/.test(nx[1])?nx:null, gk=st?nx[1]+'/'+(nx[0]-S.aff):''; if($('kaffg').dataset.k!==gk){$('kaffg').dataset.k=gk; $('kaffg').innerHTML=st?`<span class="kgl">${nx[1].replace('に成長','')}まで</span><span class="kgn">あと${pxNum(nx[0]-S.aff,'#d84f86',2)}</span>`:''}}   /* 次の成長までの残り（成長以外の目標は「つぎ」の欄） */
+    $('kaff').style.width=pct+'%'; $('kaffk').style.left=`clamp(9px,${pct}%,calc(100% - 9px))`; if(!$('kaffk').firstChild)$('kaffk').innerHTML=PCD('heart'); if($('kaffn').dataset.v!==String(S.aff)){$('kaffn').dataset.v=S.aff;$('kaffn').innerHTML=pxNum(S.aff,'#d84f86')} {const st=nx&&/成長/.test(nx[1])?nx:null, gk=st?nx[1]+'/'+(nx[0]-S.aff):''; if($('kaffg').dataset.k!==gk){$('kaffg').dataset.k=gk; $('kaffg').innerHTML=st?`<span class="kgl">${nx[1].replace('に成長','')}まで</span><span class="kgn">あと<i class="kgh">${PCD('heart')}</i>${pxNum(nx[0]-S.aff,'#d84f86',2)}</span>`:''}}   /* 次の成長までの残り（成長以外の目標は「つぎ」の欄） */
     if(S.explore){const E=S.explore,m=Math.max(0,Math.ceil((E.end-now())/MIN)),got=(E.ev||[]).filter(v=>v.got).map(v=>IT[v.k].e).concat((E.bonus||[]).map(k=>IT[k].e)).join('');
       const h=pixify(`${E.board&&!PL(E.p).unknown?'探検中：'+PL(E.p).n:`${PL(E.p).walk?'お散歩中':'探検中：'+PL(E.p).n} あと${m}分　拾った物 ${got||'まだなし'}`}`); if(profNext!==h){profNext=h; $('knextl').textContent='おでかけ'; $('knextl').hidden=false; $('knextt').classList.remove('kday'); $('knextt').innerHTML=h}}   // v2.2b：中身が変わったときだけ作り直す（毎回作り直すとiPhoneで高さがゆれて画面がガタつく）
     else {const g=growOf(S),days=careNew(S)?careDays(S):sDays(S),HA=nextHoldAff(),h=S.kind==='secret'&&S.stage==='child'&&!nx?`いっしょにすごした日 ${Math.min(days,g.days)}/${g.days}　${days>=g.days?'なにかが起こりそうな気配……':'ゆっくり育っている'}`:(()=>{const o=GL.find(g=>HA<g[0]&&!/成長/.test(g[1]));if(o)return `なかよし${o[0]}で${o[1]}`; return typeof S.born==='number'?`一緒に\u200b過ごした日\u200b ${Math.max(1,Math.floor((now()-S.born)/86400000)+1)}日目`:'すべて解放しました！'})();   /* 成長はなかよしのゲージに出すので、ここは成長以外の目標だけ */ if(profNext!==h){profNext=h; const dy=h.startsWith('一緒に'); $('knextl').textContent='つぎ'; $('knextl').hidden=dy; $('knextt').classList.toggle('kday',dy); if(dy){const n=(h.match(/(\d+)日目/)||[])[1]; $('knextt').innerHTML=`<span class="kdl">一緒に過ごした日</span><span class="kdg"><b class="kdn">${pxNum(n,'#d84f86')}</b><span class="kdu">日目</span></span>`} else $('knextt').textContent=h}}
@@ -3107,7 +3109,7 @@ const K=(()=>{
         if(done||sel.length<2||sel.some(k=>cnt(S.inv,k)<sel.filter(s=>s===k).length))return; done=true;
         const key=[...sel].sort().join('+'), d=(R[key]&&!isRetired('dish',R[key].k)?R[key]:null)||FUSHIGI, isNew=!S.recipes.includes(d.k);
         sel.forEach(k=>add(S.inv,k,-1)); ANA.track('cook',{recipe:d.k,is_new:isNew}); if(S.tut===1)setTut(2); SND.sfx.ding(); if(S.stage!=='seed'&&!S.explore) speak(lineOf('cook')); add(S.dishes,d.k); if(isNew)S.recipes.push(d.k); const cg=isNew?coinDish(d.k):0; if(cg)try{SND.sfx.coin()}catch(e){} prFood('c',d.k); prRec('cook',d===FUSHIGI?['n_odd']:[]); save();
-        kuiModal({center:true,title:isNew?'🎉 新しいレシピ！':'できた！',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b></p><p class="kuirw">元気 +${d.g}　なかよし +${foodAff(d)}　<span class="kfg">お腹＋${fullAmt(d)}</span></p>${cg?`<p class="kcoinl kuirw">${PCD('coin')} 新しい料理の発見 コイン +${cg}</p>`:''}`,
+        kuiModal({center:true,title:isNew&&d!==FUSHIGI?'🎉 新しいレシピ！':'できた！',body:`<div class="got"><img class="pix" src="${dishPix(d.k)}"></div><p><b>${d.n}</b></p><p class="kuirw"><small class="kuirwn">ごはんであげると</small><span class="kuirnum">元気 +${d.g}　なかよし +${foodAff(d)}　<span class="kfg">お腹＋${fullAmt(d)}</span></span></p>${cg?`<p class="kcoinl kuirw">${PCD('coin')} 新しい料理の発見 コイン +${cg}</p>`:''}`,
           foot:'<button class="pbtn" id="kcok">OK</button>'});
         $('kcok').onclick=()=>{if(!Object.values(S.inv).some(n=>n>0)||celebPend())return close(); cookUI()};   // #31：OK で料理の画面に戻る（材料の数は作り直した最新）。#170（H4）：材料が無くなったら、空の料理の画面に戻らず閉じる
         if(isNew)kfx($('kmbody'),'✨',3,20);
