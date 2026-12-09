@@ -1034,6 +1034,7 @@ const dishPix=(()=>{const cache={};return k=>{
 // ===== 音（BGM・鳴き声・効果音）すべてその場で合成 =====
 const SND=(()=>{
   let ac=null, master=null, on=true, cur=null, timer=null, step=0;
+  const VOL=0.22;   // 全体の音量（#205：見えなくなるときに 0 へ下げ、戻ったらここへ戻す）
   try{ on=localStorage.getItem('poko_snd')!=='0' }catch(e){}
   // 音の部品を作る。iPhone(Safari)はタップの中で作らないと鳴らないことがあるので、作るのはタップの中だけ（make=true のとき）
   let gestureMade=false, tries=0;
@@ -1041,7 +1042,7 @@ const SND=(()=>{
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
     try{ if(ac&&ac.close) ac.close().catch(()=>{}); }catch(e){}
     try{ ac=new AC(); }catch(e){ ac=null; return null; }
-    master=ac.createGain(); master.gain.value=0.22; master.connect(ac.destination);
+    master=ac.createGain(); master.gain.value=VOL; master.connect(ac.destination); faded=false;
     try{ ac.onstatechange=()=>{ if(ac&&ac.state!=='running'&&ac.state!=='closed') unlocked=false; }; }catch(e){}
     return ac;
   }
@@ -1137,7 +1138,17 @@ const SND=(()=>{
   // 「指を離した時」「クリック」「キー」だけで試す（pointerup は iPhone で許可にならないので使わない）。他の処理に止められないよう先に受け取る
   ['touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,unlock,{passive:true,capture:true}));
   // 画面に戻ったとき：音がONで、すでに音の部品があるときだけ再開を試す（iPhoneは断ることがある→次のタップで再開）
-  const wake=()=>{ if(!on||!ac||document.visibilityState==='hidden') return; if(ac.state!=='running'&&ac.state!=='closed'){ unlocked=false; tryResume(); } };
+  // #205：見えなくなるとき（アプリの切りかえ・ホーム画面・画面ロック）、iPhone が鳴っている途中の音をいきなり切ると「ブーン」と聞こえる。
+  // 先に全体の音量を約0.08秒で 0 にしてから、約0.12秒後に音の部品を止める。戻ったら 0 から約0.4秒で元の音量へ戻す
+  let fadeT=null, faded=false;
+  const fadeOut=()=>{ if(!ac||!master||ac.state==='closed') return; faded=true;
+    try{ const t=ac.currentTime, g=master.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(0,t+0.08); }catch(e){}
+    clearTimeout(fadeT); fadeT=setTimeout(()=>{ if(document.visibilityState==='hidden'&&ac&&ac.state==='running'){ try{ const r=ac.suspend(); if(r&&r.catch) r.catch(()=>{}); }catch(e){} } },120); };
+  const fadeIn=()=>{ if(!ac||!master||!faded) return; faded=false; clearTimeout(fadeT);
+    try{ const t=ac.currentTime, g=master.gain; g.cancelScheduledValues(t); g.setValueAtTime(0,t); g.linearRampToValueAtTime(VOL,t+0.4); }catch(e){} };
+  const hide=()=>{ if(document.visibilityState==='hidden') fadeOut(); };
+  const wake=()=>{ if(!ac||document.visibilityState==='hidden') return; fadeIn(); if(!on) return; if(ac.state!=='running'&&ac.state!=='closed'){ unlocked=false; tryResume(); } };
+  document.addEventListener('visibilitychange',hide); window.addEventListener('pagehide',fadeOut);
   document.addEventListener('visibilitychange',wake); window.addEventListener('pageshow',wake); window.addEventListener('focus',wake);
   return { bgm, cry, sfx,
     get on(){return on},
