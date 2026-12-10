@@ -14,7 +14,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}   /* #220：iPhone のダブルタップの拡大を止める（ピンチの拡大は使える） */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}   /* #220：iPhone のダブルタップの拡大を止める（ピンチの拡大は使える）。#228：iPhone で文字を選べない・長押しのメニューを出さない（Safari は -webkit- の名前が要る） */
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}   /* #228：文字を入れる所だけは選べる・貼り付けられる */
 html,body{height:100%;overflow:hidden;background:#2a2238}
 @media (max-width:480px){html,body{background:#bfeccd}}   /* v2.2b：スマホでは、セーフエリア（時計・ノッチ・ホームバーの所）もミントにそろえる。パソコンの外まわりは今までどおり */
 body{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;color:#2e2438;
