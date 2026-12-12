@@ -772,6 +772,9 @@ img.pcd{image-rendering:pixelated}
 #kid .kbtns button{outline:1.5px dashed var(--th-stitch);outline-offset:-5px;
   background-image:linear-gradient(rgba(255,255,255,.55) 0 36%,transparent 36%),linear-gradient(90deg,rgba(255,255,255,.2) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.2) 50%,transparent 50%);background-size:auto,8px 8px,8px 8px}   /* ファンシー雑貨風：内側のステッチと薄いチェック（色は今までのパステル5色） */
 #kid .knav{position:relative;margin-top:6px;border-top:0;background-color:var(--th-nav);background-image:var(--th-gingham);background-size:16px 16px}
+@media (min-height:521px){#kid .knav{padding-bottom:10px}}   /* 下の辺の点線（#kid:before・はしから3〜5px）とボタンの影がかぶらないよう下をあける（#260） */
+@media (max-height:520px){#kid .knav{padding-top:0;padding-bottom:8px}}   /* 高さ520px以下は上下あわせて8px のまま（部屋をせまくしない）、上の分を下へ回す（#260） */
+#kid .knav button{position:relative;z-index:5}   /* どの高さでも、ボタンは点線より上に描く（点線がボタンの上を通らない・#260） */
 #kid .knav:before{content:'';position:absolute;left:0;right:0;top:-4px;height:10px;background:var(--th-nav-edge) 0 100%/24px 24px repeat-x;image-rendering:pixelated;pointer-events:none}   /* 上の端の草むら */
 #kid .knav button{background-color:var(--th-bg);outline:1.5px dashed var(--th-check);outline-offset:-5px}
 #kid:not(:has(#kmodal.on .knavok,#kcol.on)) #knav [data-nav=home],#kid:has(#kmodal.on .knavok) #kbag,#kid:has(#kcol.on) #kcolbtn{background-color:var(--th-on);background-image:var(--th-gingham);background-size:12px 12px;outline-color:var(--th-stitch)}   /* 今いる画面のボタン */
