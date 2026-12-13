@@ -1586,42 +1586,46 @@ const K=(()=>{
       fc.fillStyle='#ffffff'; [[60,bp-2],[68,bp-2],[58,bp+2],[70,bp+2]].forEach(([a,c])=>fc.fillRect(a,c,1,1))}
     return true;
   }
-  // ===== v2.7 家と庭：部屋と庭の設計図（#259・#264。docs/house_blueprint.md）=====
+  // ===== v2.7 家と庭：部屋と庭の設計図（#259・#264。docs/house_blueprint.md・デザイナーの設計図 docs/design_v27_room/room_bp.json）=====
   // ゲームの中の決まった表で、セーブには入れない。置ける・歩ける・2匹の道・描く順は、ぜんぶこの表から決める
-  // 座標：細かい画素（部屋の絵と同じ 256×192。y96＝奥のかべの床の線）。ゲームの位置（x・z）は その 1/4。1マス＝横8・奥4
-  // マス：F 床（置ける・歩ける）／R 道（歩けるが置けない：扉・階段・台所の前）／X 入れない（かべ・作り付け）／W 水（水の物だけ置ける・歩かない）
-  // ※ 中の値は仮。デザイナーの設計図（docs/design_v27_room）で入れかえる
+  // 座標：細かい画素（部屋の絵と同じ 256×192）。ゲームの位置（x・z）は その 1/4。1マス＝横8・奥4。マスの左の線 x=4,12,…、奥の線 部屋 y=98,102,…・庭 y=122,…
+  // マス：F 置ける床／R 道（歩けるが置けない）／S 階段のいちばん上（ロフトの入口・道と同じ）／B ロフトのベッド（寝る時だけ入る・置けない）／X 入れない／. 床が無い／W 水（水の物だけ置ける・歩かない）
+  // 作り付けの block は [x0,x1,y0,y1]（細かい画素）。マスのまん中が入るマスをふさぐ（デザイナーの決め方）
   const BP_CW=8, BP_CD=4;
   const BP={
     house:{
       floors:{
-        f1:{h:0,x0:0,y0:96,rows:[
-          'XXXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX',
-          'XXXXXXXXXXXXXXXFFFFFFFFFRRRRXXXX','XXXXXXXXXXXXXXXFFFFFFFFFFFFFXXXX','XXXXXXXXXXXXXXXFFFFFFFFFFFFFXXXX','XXXXXXXXXXXXXXXFFFFFFFFFFFFFXXXX',
-          'XXXXXXXXXXXXXXXFFFFFFFFFFFFFXXXX',...Array(14).fill('XXXXFFFFFFFFFFFFFFFFFFFFFFFFXXXX'),'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX']},
-        loft:{h:14,x0:28,y0:96,place:false,rows:Array(8).fill('RRRRRRRRRRRR')}   // ロフト：高さ14の2つ目の床（v2.7 は家具を置けない）
+        f1:{h:0,x0:4,y0:98,rows:['XXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXXXXXXRRRRXXXXXXXX','XXXXXXXXXXXXXXFFFFFRRRRXXXXXXXX','XXXXXXXXXXXXXXFFFFFFFFFFFFFFXXX','XXXXXXXXXXXXXXFFFFFFFFFFFFFFXXX','XXXXXXXXXXXXXXFFFFFFFFFFFFFFXXX','XXXXXXXXXXXXXXFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX','XXXFFFFFFFFFFFFFFFFFFFFFFFFFXXX']},
+        loft:{h:14,x0:4,y0:98,place:false,rows:['...BBBBBBBBBBBS................','...BBBBBBBBBBBS................','...BBBBBBBBBBBS................','...BBBBBBBBBBB.................','...BBBBBBBBBBB.................','...BBBBBBBBBBB.................','...RRRRRRRRRRR.................','...RRRRRRRRRRR.................']}   // ロフト：高さ14の2つ目の床（v2.7 は家具を置けない）
       },
-      links:[{kind:'stairs',a:['f1',21,2],b:['loft',10,2]}],   // 階段：1階のマスとロフトのマスをつなぐ
-      walls:[   // かべの面：y＝その面の前の床の奥の線。paper：壁紙の番号（'white'＝白いかべ）
-        {id:'back',y:96,x0:28,x1:228,top:0,paper:0,hang:true,holes:[{kind:'window',x0:121,x1:159,y0:2,y1:38},{kind:'door',x0:165,x1:189,y0:39,y1:96}]},
-        {id:'loftBack',y:96,h:14,x0:28,x1:118,top:0,paper:0,hang:true,holes:[]},
-        {id:'underLoft',y:130,x0:28,x1:112,top:82,paper:'white',skirt:true,hang:true,holes:[]},
-        {id:'underStair',y:110,x0:118,x1:158,top:96,paper:'white',skirt:true,hang:false,holes:[]},
-        {id:'left',y:124,x0:0,x1:28,top:0,paper:0,hang:false,holes:[]},{id:'right',y:124,x0:228,x1:256,top:0,paper:0,hang:false,holes:[]}
-      ],
-      trim:{skirt:0,cornice:0},   // 巾木・回り縁の色の番号
-      fixtures:[   // 作り付け＝動かせない家具。floor・マス（c,r,w,d）・手前に描くか
-        {id:'door',floor:'f1',c:20,r:0,w:4,d:1},{id:'window',wall:'back'},{id:'stairs',floor:'f1',c:14,r:0,w:6,d:4},
-        {id:'loftFloor',floor:'loft',c:0,r:0,w:12,d:8},{id:'beam',floor:'loft',c:0,r:7,w:12,d:1,front:true},{id:'rail',floor:'loft',c:0,r:7,w:12,d:1,front:true},
-        {id:'pillar',floor:'f1',c:13,r:0,w:2,d:9,front:true},{id:'kitchen',floor:'f1',c:24,r:0,w:5,d:4},{id:'bed',floor:'loft',c:1,r:0,w:8,d:6}
-      ],
-      spots:{door:[44,25.5,0],bed:[20,26,14],kitchen:[52,29.5,0]}
+      links:[{kind:'stairs',a:['f1',19,2],b:['loft',14,2],steps:8}],   // 階段：1階「階段の下」(161,106) のマスとロフトの入口 S のマス
+      walls:[   // かべの面：y＝その面の前の床の奥の線（左右はななめ）。paper：壁紙（'wood'・'white'）、skirt：巾木の y、hang：掛けられるか
+        {id: 'back', y: 96, x0: 28, x1: 228, top: 0, bot: 96, paper: 'wood', skirt: [92, 96], hang: true},
+        {id: 'loftBack', y: 96, x0: 28, x1: 118, top: 0, bot: 40, paper: 'wood', skirt: null, hang: true},
+        {id: 'underLoft', y: 130, x0: 28, x1: 118, top: 82, bot: 130, paper: 'white', skirt: [126, 130], hang: true},
+        {id: 'underStair', y: 110, x0: 118, x1: 158, top: null, bot: 110, paper: 'white', skirt: [106, 110], hang: true},
+        {id: 'left', y: null, x0: 0, x1: 28, top: 0, bot: 124, paper: 'wood', skirt: null, hang: false},
+        {id: 'right', y: null, x0: 228, x1: 256, top: 0, bot: 124, paper: 'wood', skirt: null, hang: false}],
+      holes:[
+        {id: 'window', wall: 'back', x0: 119, x1: 161, top: 2, bot: 42},
+        {id: 'door', wall: 'back', x0: 164, x1: 190, top: 39, bot: 96}],
+      hang:{loftBack:[[28, 0], [36, 0], [44, 0], [52, 0], [60, 0], [68, 0], [76, 0], [84, 0], [92, 0], [100, 0], [108, 0], [28, 8], [36, 8], [44, 8], [52, 8], [60, 8], [68, 8], [76, 8], [84, 8], [92, 8], [100, 8], [108, 8], [28, 16], [36, 16], [44, 16], [52, 16], [60, 16], [68, 16], [76, 16], [84, 16], [92, 16], [100, 16], [108, 16]], back:[[164, 0], [172, 0], [180, 0], [188, 0], [196, 0], [204, 0], [212, 0], [220, 0], [164, 8], [172, 8], [180, 8], [188, 8], [196, 8], [204, 8], [212, 8], [220, 8], [164, 16], [172, 16], [180, 16], [188, 16], [196, 16], [204, 16], [212, 16], [220, 16], [164, 24], [172, 24], [180, 24], [132, 48], [140, 48], [148, 48], [140, 56], [148, 56], [148, 64]], underLoft:[[28, 82], [36, 82], [44, 82], [52, 82], [60, 82], [68, 82], [76, 82], [84, 82], [92, 82], [100, 82], [28, 90], [36, 90], [44, 90], [52, 90], [60, 90], [68, 90], [76, 90], [84, 90], [92, 90], [100, 90], [28, 98], [36, 98], [44, 98], [52, 98], [60, 98], [68, 98], [76, 98], [84, 98], [92, 98], [100, 98], [28, 106], [36, 106], [44, 106], [52, 106], [60, 106], [68, 106], [76, 106], [84, 106], [92, 106], [100, 106], [28, 114], [36, 114], [44, 114], [52, 114], [60, 114], [68, 114], [76, 114], [84, 114], [92, 114], [100, 114]], underStair:[[124, 98], [132, 98], [140, 98], [124, 90], [132, 90], [140, 90], [124, 82], [124, 74]]},   // かべに掛けられる所（8×8 の左上。かべごと）
+      trim:{skirt:0,cornice:0},   // 巾木・回り縁の色の番号（0＝今の色）
+      fixtures:[   // 作り付け＝動かせない物。front：2匹より手前に描く
+        {id: 'door', floor: 'f1'},
+        {id: 'window'},
+        {id: 'stairs', floor: 'f1', block: [118, 158, 96, 110]},
+        {id: 'loftFloor', floor: 'f1', block: [28, 118, 96, 130]},
+        {id: 'rail', floor: 'loft', block: [28, 118, 128, 130], front: true},
+        {id: 'pillar', floor: 'f1', block: [112, 118, 126, 132], front: true},
+        {id: 'kitchen', floor: 'f1', block: [192, 236, 96, 114], model: 'kitchen'},
+        {id: 'bed', floor: 'loft', block: [28, 116, 100, 124], model: 'bed'}],
+      spots:{door:[44.25,26,0],stairBot:[40.25,26.5,0],stairTop:[29,27,14],bed:[13.25,27,14],bedFav:[23.5,27,14],kitchen:[51,29,0],shelf:[33.5,31.5,0],window:[44.5,26.5,0],mid:[30,44,0]}
     },
     yard:{
-      floors:{yard:{h:0,x0:0,y0:128,rows:['XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX','XXXXXXRRRXXXXXXXXXXXXXXXXXXXXXXX','XXXXXXRRRXXXXXXXXXXXXXXXXWWWWWWW',
-        ...Array(12).fill('XXFFFFFFFFFFFFFFFFFFFFFFXWWWWWWW'),'XXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWW']}},
-      links:[], walls:[], trim:{}, fixtures:[{id:'door',floor:'yard',c:6,r:1,w:3,d:2}],
-      spots:{door:[14,33.5,0],river:[46,41,0],mid:[30,42,0]}
+      floors:{ground:{h:0,x0:4,y0:122,rows:['FXXXXXXXXFFFFFFFFFFFFFFFXWWWWWW','FXXXXXXXXFFFFFFFFFFFFFFFXWWWWWW','FFFFFRRFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFRRFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','RFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','RFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','RFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','RFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW','FFFFFFFFFFFFFFFFFFFFFFFFXWWWWWW']}},
+      links:[], walls:[], holes:[], hang:{}, trim:{}, fixtures:[],
+      spots:{door:[14,33.5,0],mid:[30,42,0],exit:[1.5,44,0],river:[48,42.5,0]}
     }
   };
   const bpFloorAt=(room,h)=>{ const F=BP[room].floors; for(const k in F)if(Math.abs(F[k].h-(h||0))<0.5)return k; return null };
@@ -1629,17 +1633,17 @@ const K=(()=>{
   function bpCell(room,x,z,h){ const k=bpFloorAt(room,h); if(!k)return {k:'X',h:h||0,floor:null}; const fl=BP[room].floors[k], [c,r]=bpRC(fl,x,z), row=fl.rows[r];
     return {k:row&&c>=0&&c<row.length?row[c]:'X',h:fl.h,floor:k,c,r} }
   const bpTaken=(L,floor,c,r)=>L.some(o=>o.floor===floor&&c>=o.c&&c<o.c+o.w&&r>=o.r&&r<o.r+o.d);
-  const bpGo=(fl,k,c,r,L)=>{ const ch=(fl.rows[r]||'')[c]; return (ch==='F'||ch==='R')&&!bpTaken(L,k,c,r) };
+  const bpGo=(fl,k,c,r,L,bed)=>{ const ch=(fl.rows[r]||'')[c]; return (ch==='F'||ch==='R'||ch==='S'||(bed&&ch==='B'))&&!bpTaken(L,k,c,r) };   // bed：ベッドに入る時だけ B を歩ける
   // 体の幅 hw（ゲームの位置の単位）を入れて、足もとの行の左右の端までが歩けるか
-  function bpWalkable(room,x,z,h,hw,L){ const k=bpFloorAt(room,h); if(!k)return false; const fl=BP[room].floors[k], [c0,r]=bpRC(fl,x-hw,z), [c1]=bpRC(fl,x+hw-0.001,z);
-    for(let c=c0;c<=c1;c++)if(!bpGo(fl,k,c,r,L||[]))return false; return true }
-  const bpCellOK=(room,k,c,r,hw,L)=>{ const fl=BP[room].floors[k]; return bpWalkable(room,(fl.x0+(c+0.5)*BP_CW)/4,(fl.y0+(r+0.5)*BP_CD)/4,fl.h,hw,L) };
+  function bpWalkable(room,x,z,h,hw,L,bed){ const k=bpFloorAt(room,h); if(!k)return false; const fl=BP[room].floors[k], [c0,r]=bpRC(fl,x-hw,z), [c1]=bpRC(fl,x+hw-0.001,z);
+    for(let c=c0;c<=c1;c++)if(!bpGo(fl,k,c,r,L||[],bed))return false; return true }
+  const bpCellOK=(room,k,c,r,hw,L,bed)=>{ const fl=BP[room].floors[k]; return bpWalkable(room,(fl.x0+(c+0.5)*BP_CW)/4,(fl.y0+(r+0.5)*BP_CD)/4,fl.h,hw,L,bed) };
   // 道さがし（マスの A*）。行き先までのマスの中心の点を返す（[x,z,h] の並び）。見つからなければ null
   function bpPath(room,a,b,hw,L){ const B=BP[room], id=(k,c,r)=>k+','+c+','+r, nodeOf=p=>{const k=bpFloorAt(room,p[2]);if(!k)return null;const [c,r]=bpRC(B.floors[k],p[0],p[1]);return [k,c,r]};
-    const s=nodeOf(a), t=nodeOf(b); if(!s||!t)return null; const sI=id(...s), tI=id(...t);
-    if(!bpWalkable(room,a[0],a[1],a[2],hw,L)||!bpWalkable(room,b[0],b[1],b[2],hw,L))return null;
-    const ok=(k,c,r)=>{const n=id(k,c,r); return n===sI||n===tI||bpCellOK(room,k,c,r,hw,L)};   // 出発と行き先は、その点そのもので確かめた
-    const g={[id(...s)]:0}, from={}, open=[s], done=new Set(), H=(k,c,r)=>Math.hypot((c-t[1])*2,r-t[2])+(k===t[0]?0:4);
+    const s=nodeOf(a), t=nodeOf(b); if(!s||!t)return null; const sI=id(...s), tI=id(...t), bed=bpCell(room,b[0],b[1],b[2]).k==='B';   // 行き先がベッドの時だけベッドに入る
+    if(!bpWalkable(room,a[0],a[1],a[2],hw,L,bpCell(room,a[0],a[1],a[2]).k==='B')||!bpWalkable(room,b[0],b[1],b[2],hw,L,bed))return null;
+    const ok=(k,c,r)=>{const n=id(k,c,r); return n===sI||n===tI||bpCellOK(room,k,c,r,hw,L,bed)};   // 出発と行き先は、その点そのもので確かめた
+    const g={[id(...s)]:0}, from={}, open=[s], done=new Set(), H=(k,c,r)=>Math.hypot((B.floors[k].x0-B.floors[t[0]].x0)/4+(c-t[1])*2,r-t[2])+(k===t[0]?0:4);
     while(open.length){ let bi=0; for(let i=1;i<open.length;i++)if(g[id(...open[i])]+H(...open[i])<g[id(...open[bi])]+H(...open[bi]))bi=i;
       const cur=open.splice(bi,1)[0], ci=id(...cur); if(done.has(ci))continue; done.add(ci); if(ci===tI)break;
       const [k,c,r]=cur, nb=[]; for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){ if(!dc&&!dr)continue; if(dc&&dr&&!(ok(k,c+dc,r)&&ok(k,c,r+dr)))continue; nb.push([k,c+dc,r+dr,Math.hypot(dc*2,dr)]) }
@@ -1649,6 +1653,7 @@ const K=(()=>{
     const pts=[]; for(let n=from[tI];n&&n!==sI;n=from[n]){ const [k,c,r]=n.split(','), fl=B.floors[k]; pts.unshift([(fl.x0+(+c+0.5)*BP_CW)/4,(fl.y0+(+r+0.5)*BP_CD)/4,fl.h]) }
     pts.push([b[0],b[1],b[2]||0]); return pts }
   // 2匹の道が残るか：扉から、歩けるマス（家具のマスを除く）すべてと、ベッドへ行ける
+  const BP_BODY=1;   // 道を確かめる体の半分の幅（マスの半分）。階段の上の入口が1マスなので。2匹の本当の体の幅は #264 A2 で
   function bpRoadsOK(room,L,hw){ const B=BP[room], d=B.spots.door; if(B.spots.bed&&!bpPath(room,d,B.spots.bed,hw,L))return false;
     const k0=bpFloorAt(room,0), fl=B.floors[k0], seen=new Set(), [sc,sr]=bpRC(fl,d[0],d[1]), st=[[sc,sr]];
     while(st.length){ const [c,r]=st.pop(), n=c+','+r; if(seen.has(n)||!bpGo(fl,k0,c,r,L))continue; seen.add(n); st.push([c+1,r],[c-1,r],[c,r+1],[c,r-1]) }
@@ -1657,17 +1662,19 @@ const K=(()=>{
   // 置ける判定：it={floor,c,r,w,d,on}（on:'water' は水の上に置く物）。L：今置いてある物
   function bpCanPlace(room,it,L){ const fl=BP[room].floors[it.floor]; if(!fl||fl.place===false)return false; const need=it.on==='water'?'W':'F';
     for(let r=it.r;r<it.r+it.d;r++)for(let c=it.c;c<it.c+it.w;c++){ if((fl.rows[r]||'')[c]!==need||bpTaken(L,it.floor,c,r))return false }
-    return need==='W'||bpRoadsOK(room,[...L,it],2) }
+    return need==='W'||bpRoadsOK(room,[...L,it],BP_BODY) }
   // 設計図の形の検査（テスト・資料用）。問題の一覧を返す（空なら正しい）
   function bpCheck(){ const out=[];
     for(const room in BP){ const B=BP[room];
-      for(const k in B.floors){ const fl=B.floors[k], w=fl.rows[0].length; fl.rows.forEach((row,i)=>{ if(row.length!==w)out.push(`${room}.${k} の${i}行の長さ`); if(!/^[FRXW]+$/.test(row))out.push(`${room}.${k} の${i}行の文字`) }) }
-      for(const wl of B.walls){ if(!(wl.x0<wl.x1))out.push(`${room} かべ ${wl.id} の範囲`); for(const ho of wl.holes||[])if(ho.x0<wl.x0||ho.x1>wl.x1||ho.y1>wl.y)out.push(`${room} かべ ${wl.id} の穴 ${ho.kind}`) }
-      for(const f of B.fixtures){ if(f.wall){ if(!B.walls.some(w=>w.id===f.wall))out.push(`${room} 作り付け ${f.id} のかべ`); continue }
-        const fl=B.floors[f.floor]; if(!fl){out.push(`${room} 作り付け ${f.id} の床`);continue}
-        for(let r=f.r;r<f.r+f.d;r++)for(let c=f.c;c<f.c+f.w;c++){const ch=(fl.rows[r]||'')[c]; if(ch!=='X'&&ch!=='R')out.push(`${room} 作り付け ${f.id} のマス ${c},${r}（${ch}）`)} }
-      for(const l of B.links)for(const [k,c,r] of [l.a,l.b])if((B.floors[k].rows[r]||'')[c]!=='R')out.push(`${room} ${l.kind} のつなぎ目 ${k},${c},${r}`);
-      for(const s in B.spots){ const p=B.spots[s]; if(!bpWalkable(room,p[0],p[1],p[2],0.01,[]))out.push(`${room} 場所 ${s}`) } }
+      for(const k in B.floors){ const fl=B.floors[k], w=fl.rows[0].length; fl.rows.forEach((row,i)=>{ if(row.length!==w)out.push(`${room}.${k} の${i}行の長さ`); if(!/^[FRSBXW.]+$/.test(row))out.push(`${room}.${k} の${i}行の文字`) }) }
+      for(const wl of B.walls)if(!(wl.x0<wl.x1))out.push(`${room} かべ ${wl.id} の範囲`);
+      for(const ho of B.holes){ const wl=B.walls.find(w=>w.id===ho.wall); if(!wl||ho.x0<wl.x0||ho.x1>wl.x1||!(ho.top<ho.bot)||ho.bot>wl.bot)out.push(`${room} 穴 ${ho.id}`) }
+      for(const wid in B.hang){ const wl=B.walls.find(w=>w.id===wid); for(const [x] of B.hang[wid])if(!wl||!wl.hang||x<wl.x0||x+8>wl.x1)out.push(`${room} 掛ける所 ${wid} ${x}`) }
+      for(const f of B.fixtures){ if(!f.block)continue; const fl=B.floors[f.floor]; if(!fl){out.push(`${room} 作り付け ${f.id} の床`);continue}
+        const [x0,x1,y0,y1]=f.block;   // マスのまん中が入るマスは、置ける床（F）でも水（W）でもない
+        fl.rows.forEach((row,r)=>{ const cy=fl.y0+(r+0.5)*BP_CD; if(cy<y0||cy>=y1)return; for(let c=0;c<row.length;c++){ const cx=fl.x0+(c+0.5)*BP_CW; if(cx>=x0&&cx<x1&&(row[c]==='F'||row[c]==='W'))out.push(`${room} 作り付け ${f.id} のマス ${c},${r}（${row[c]}）`) } }) }
+      for(const l of B.links)for(const [k,c,r] of [l.a,l.b])if(!/[RS]/.test((B.floors[k].rows[r]||'')[c]||'X'))out.push(`${room} ${l.kind} のつなぎ目 ${k},${c},${r}`);
+      for(const s in B.spots){ const p=B.spots[s]; if(!bpWalkable(room,p[0],p[1],p[2],0.01,[],true))out.push(`${room} 場所 ${s}`) } }
     return out }
   function scene(){
     const p=per(); if(!bgReady(p)){sceneOld();return}
@@ -3756,7 +3763,7 @@ const K=(()=>{
   let V27_HOME=false;   // 部屋の画面をつなぐ（#264 A1 後半）まで、今のデータに furn・lay を書き込まない
   const FURN_IDS=['dc_sofa','dc_sofa_f1','dc_sofa_f2','dc_sofa_c1','dc_shelf','dc_rug','dc_hplant','dc_bplant','dc_clock','dc_photo_sky'];   // 家具の ID（② 承認済み・ids/ledger.json）
   const FURNKEEP=KEY+'_furnkeep';   // 「最初から」から「育てる！」までだけ使う一時的な保管場所（コインと同じ形・依頼者 12/13 承認）
-  const DECOR_SPOT={hana:[3,5],hane:[13,4],ishi:[9,6],kutsu:[6,7],takara:[11,4],kai:[22,9]};   // 今の飾りを移すときの庭のマス（※仮：#272 の設計図で入れかえる）
+  const DECOR_SPOT={hana:[2,2],hane:[8,3],ishi:[9,1],kutsu:[8,4],takara:[11,1],kai:[23,13]};   // 今の飾りを移すときの庭のマス（設計図 #272 の庭のマス目で、今の絵の場所にいちばん近い置ける床）
   const isDecor=k=>hasIT(k)&&!!IT[k].d;
   function furnClean(v){
     if(!isO(v)||Object.keys(v).length>100)throw new Error('家具の数がおかしい'); const o={};
