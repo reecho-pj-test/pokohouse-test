@@ -2817,7 +2817,7 @@ const K=(()=>{
   function bondScan(){
     if(LOCK||!S)return; const set=bondEv(S,new Set()); if(!DEXS)DEXS=dexRead()||dexNew(); if(!isO(DEXS.achv))DEXS.achv={};
     if(typeof DEXS.achv.bondscan!=='number'){
-      try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(!k||!k.startsWith(KEY+'_')||k.startsWith(DEXK)||k===WORDSK||k===COINKEEP||k===SECKEEP||k===FINDQ)continue;
+      try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(!k||!k.startsWith(KEY+'_')||k.startsWith(DEXK)||k===WORDSK||k===COINKEEP||k===SECKEEP||k===FURNKEEP||k===FINDQ)continue;
         const raw=localStorage.getItem(k); if(!raw||raw.length>MAX_IMPORT)continue; let o=null; try{o=JSON.parse(raw)}catch(e){continue}
         if(isO(o))bondEv(isO(o.data)?o.data:o,set)}}catch(e){}
       DEXS.achv.bondscan=Date.now(); dexDirty=true;
@@ -3750,9 +3750,46 @@ const K=(()=>{
   }
   // 整合性チェック：何度実行しても同じ結果になる。ぽこ・種・持ち物は消さない
   let INTEG_WARN=[];
+  // ===== v2.7 家具と置いた場所の保存（#266・docs/house_save.md。保存の形は 12/13 承認①）=====
+  // furn：家具の数（飾り decor とは分けて持つ）。lay：置いてある物＝品の ID →{at:'h'家・'y'庭・'w'かべ, x, z（かべは y）, dir 向き0〜3, on 乗っている台の ID}
+  // lay に無い物＝持ち物。古い版のために hideDecor も lay に合わせて書く（置いていない飾りは hideDecor:true）。lay が無いデータには何もしない
+  let V27_HOME=false;   // 部屋の画面をつなぐ（#264 A1 後半）まで、今のデータに furn・lay を書き込まない
+  const FURN_IDS=['dc_sofa','dc_sofa_f1','dc_sofa_f2','dc_sofa_c1','dc_shelf','dc_rug','dc_hplant','dc_bplant','dc_clock','dc_photo_sky'];   // 家具の ID（② 承認済み・ids/ledger.json）
+  const FURNKEEP=KEY+'_furnkeep';   // 「最初から」から「育てる！」までだけ使う一時的な保管場所（コインと同じ形・依頼者 12/13 承認）
+  const DECOR_SPOT={hana:[3,5],hane:[13,4],ishi:[9,6],kutsu:[6,7],takara:[11,4],kai:[22,9]};   // 今の飾りを移すときの庭のマス（※仮：#272 の設計図で入れかえる）
+  const isDecor=k=>hasIT(k)&&!!IT[k].d;
+  function furnClean(v){
+    if(!isO(v)||Object.keys(v).length>100)throw new Error('家具の数がおかしい'); const o={};
+    for(const [k,n] of Object.entries(v)){ if(!KEY_RE.test(k)||!Number.isInteger(n)||n<0||n>99)throw new Error('家具の数がおかしい'); if(n)o[k]=n }
+    return o }
+  function layClean(v){
+    if(!isO(v)||Object.keys(v).length>100)throw new Error('置いた場所がおかしい'); const o={}, I=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b, bad=()=>{throw new Error('置いた場所がおかしい')};
+    for(const [k,e] of Object.entries(v)){
+      if(!KEY_RE.test(k)||!isO(e)||!['h','y','w'].includes(e.at)||!I(e.x,0,99)||!(e.at==='w'?I(e.y,0,99):I(e.z,0,99))||!I(e.dir??0,0,3))bad();
+      if(e.on!==undefined&&(typeof e.on!=='string'||!KEY_RE.test(e.on)||e.on===k))bad();
+      o[k]=keepExtra(e,{at:e.at,x:e.x,...(e.at==='w'?{y:e.y}:{z:e.z}),dir:e.dir??0,...(e.on!==undefined?{on:e.on}:{})}) }   // これからの項目は残す
+    return o }
+  // 数と置いた場所を合わせる：持っていない物は置かない・乗っている台が無い物は持ち物へ（台は1段だけ）・飾りの hideDecor を lay に合わせる
+  function furnFix(d){
+    if(!d||!isO(d.lay))return d;
+    if(!isO(d.furn))d.furn={}; const dec=isO(d.decor)?d.decor:{};
+    for(const k of Object.keys(d.lay))if(!((d.furn[k]||0)+(dec[k]||0)>0))delete d.lay[k];
+    for(const k of Object.keys(d.lay)){ const on=d.lay[k].on; if(on!==undefined&&(!d.lay[on]||d.lay[on].on!==undefined))delete d.lay[k] }
+    d.hideDecor=isO(d.hideDecor)?d.hideDecor:{};
+    for(const k of Object.keys(dec)){ if(d.lay[k])delete d.hideDecor[k]; else d.hideDecor[k]=true }
+    return d }
+  // 初めて v2.7 の形にする：飾ってある飾りは庭のその場所へ、しまってある飾りは持ち物（数は変えない）。家具を配るのは #268
+  function furnMigrate(d){
+    if(!V27_HOME||!d||isO(d.lay))return d;
+    d.furn=isO(d.furn)?d.furn:{}; d.lay={}; const hide=isO(d.hideDecor)?d.hideDecor:{};
+    for(const [k,n] of Object.entries(isO(d.decor)?d.decor:{}))if(n>0&&!hide[k]&&DECOR_SPOT[k])d.lay[k]={at:'y',x:DECOR_SPOT[k][0],z:DECOR_SPOT[k][1],dir:0};
+    return d }
+  // 「最初から」で残すもの：家具の数と、家具の置いた場所（飾りは消えるので入れない）
+  const furnKeepOf=d=>(isO(d.furn)||isO(d.lay))?{furn:furnClean(d.furn||{}),lay:Object.fromEntries(Object.entries(layClean(d.lay||{})).filter(([k])=>!isDecor(k)))}:null;
   function ensureIntegrity(d){
     INTEG_WARN=[];
     if(!d)return d;
+    furnMigrate(d); furnFix(d);
     if(!Array.isArray(d.album))d.album=[];
     if(!Array.isArray(d.unlocked))d.unlocked=[];
     if(typeof d.seeds!=='number'||!isFinite(d.seeds))d.seeds=0;
@@ -3937,6 +3974,7 @@ const K=(()=>{
     if(d.ver!==undefined&&(typeof d.ver!=='number'||d.ver>SAVE_FORMAT))bad('新しいバージョンのデータです。ゲームを最新にしてから試してね');
     const c=checkSave(d,true);      // 今までの項目は今までどおり検査（知らないIDは形を確かめて残す）
     if(d.careDaily!==undefined){const daily=careClean(d.careDaily);if(!daily)bad('今日のお世話の記録がおかしい');c.careDaily=daily}
+    if(d.furn!==undefined)c.furn=furnClean(d.furn); if(d.lay!==undefined)c.lay=layClean(d.lay);   // v2.7 #266：家具の数・置いた場所
     checkPetExtra(d,c,bad);
     c.ver=SAVE_FORMAT;
     c.seeds=d.seeds===undefined?0:(Number.isInteger(d.seeds)&&d.seeds>=0&&d.seeds<=999?d.seeds:bad('種の数がおかしい'));
@@ -4819,9 +4857,10 @@ const K=(()=>{
        explore:null,sleep:false,lucky:false,justBack:false,last:t,skew:0,ver:SAVE_FORMAT,album:[],unlocked:[],seeds:0,fav:null,seen:{},book:{}};
     try{const kp=JSON.parse(localStorage.getItem(COINKEEP)||'null');if(isO(kp)){S.coin=kp;S.coin.n=0}}catch(e){}
     try{const sk=JSON.parse(localStorage.getItem(SECKEEP)||'null');if(isO(sk))S.secret=sk}catch(e){}
+    try{const fk=JSON.parse(localStorage.getItem(FURNKEEP)||'null');if(isO(fk)){S.furn=furnClean(fk.furn||{});S.lay=layClean(fk.lay||{})}}catch(e){}   // v2.7 #266
     ensureIntegrity(S);
     careInit(S);
-    $('ksetup').classList.remove('on');if(save())try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP)}catch(e){}coinWait=Date.now()+2500;ui();draw();say('種をタップして、芽を出させよう')};
+    $('ksetup').classList.remove('on');if(save())try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP);localStorage.removeItem(FURNKEEP)}catch(e){}coinWait=Date.now()+2500;ui();draw();say('種をタップして、芽を出させよう')};
   $('kcareb').onclick=()=>{CARE_SHOW=!CARE_SHOW;$('kcareb').setAttribute('aria-pressed',String(CARE_SHOW));ui()};   // テスト版だけ（メモリだけ・保存しない）
   $('kcoin').onclick=()=>{if(!S)return; const c=$('kcoin'); let t=$('kcointip'); if(!t){t=document.createElement('div');t.id='kcointip';t.setAttribute('role','status');c.appendChild(t)} t.textContent=coinFmt(coinFix(S).n)+'枚'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on')};   // コインの四角の下に、正確な枚数を小さな吹き出しで（約2秒）
   $('kff').onclick=()=>{if(LOCK)return;if(!S||S.stage==='seed'){ktoast('先に種を育ててね');return}const st=S.explore?3:30;S.skew+=st*MIN;tick();save();ui();draw();ktoast(st+'分たった！')};
@@ -4840,8 +4879,8 @@ const K=(()=>{
     // #138：引き継ぎの一時キー（コインの記録・ひみつの種）を書けない・読み戻せないときは、全部消すのをやめる（元のデータを残し、ボーナスを二重にもらえないように）
     // 引き継ぐもの：v2.2 コインは残高0で、シール帳の進み・受け取った日・発見報酬の記録（同じ日・同じ発見で二重にもらわない）。v2.4 ひみつの種は未使用の種・かけら・受け取り記録・探検の週の記録（育てている途中のひみつっこは消える）
     const keep=(k,v)=>{const t=JSON.stringify(v);localStorage.setItem(k,t);if(localStorage.getItem(k)!==t)throw 0};
-    try{if(S){keep(COINKEEP,Object.assign(clone(coinFix(S)),{n:0}));const c=clone(secFix(S));c.ka={};c.kb={};keep(SECKEEP,c)}}
-    catch(e){try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP)}catch(e2){}$('kconfirm').classList.remove('on');ktoast('保存できなかったので、やめました');setSaveFail(true);return}
+    try{if(S){keep(COINKEEP,Object.assign(clone(coinFix(S)),{n:0}));const c=clone(secFix(S));c.ka={};c.kb={};keep(SECKEEP,c);const fk=furnKeepOf(S);if(fk)keep(FURNKEEP,fk)}}   // v2.7 #266：家具と置いた場所も
+    catch(e){try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP);localStorage.removeItem(FURNKEEP)}catch(e2){}$('kconfirm').classList.remove('on');ktoast('保存できなかったので、やめました');setSaveFail(true);return}
     const wr=writeMain('null'); if(!wr.ok){$('kconfirm').classList.remove('on');if(wr.why!=='conflict'){ktoast('保存できなかったので、やめました');setSaveFail(true)}return}
     S=null;setSaveFail(false);$('kconfirm').classList.remove('on');$('ksetup').classList.add('on');draw()};
   function open(){show('kid');
