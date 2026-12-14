@@ -2336,6 +2336,24 @@ const K=(()=>{
       <button class="pbtn" id="khok">OK</button><button class="pbtn gray" id="khmove">おひっこしを開く</button>`);
     $('khok').onclick=()=>K.close(); $('khmove').onclick=()=>moveUI();
   }
+  // ===== v2.7 #269：版ごとの更新のお知らせ（使い回せる表。docs/news.md）=====
+  // まだ見ていない版のうち、いちばん新しい1枚だけを出す。見た版は、セーブとは別の小さな保存キーに1つだけ（④ 承認済み。消えてもカードがもう1回出るだけ）
+  // 「OK」で閉じたときに書く（出していない・閉じていないカードは既読にしない）。文は承認済みの文だけ。after：閉じたあとの処理（v2.7 はソファの付せん・#268 のあと）
+  const NEWSK=KEY+'_news';
+  const NEWS=[
+    {ver:'2.7', on:()=>V27_HOME, lines:['おうちが新しくなったよ！','家の中と庭を、自分で模様替えできるようになりました。','下の『模様替え』から始められます。'], after:null}   // 部屋の画面をつなぐまで出さない
+  ];
+  const verGt=(a,b)=>{ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d)return d>0 } return false };
+  function newsSeen(){ try{const v=JSON.parse(localStorage.getItem(NEWSK)||'null'); return v&&typeof v.seen==='string'&&/^\d+(\.\d+)*$/.test(v.seen)?v.seen:null}catch(e){return null} }
+  function newsNext(){ const s=newsSeen(); let best=null; for(const n of NEWS)if(n.on()&&(!s||verGt(n.ver,s))&&(!best||verGt(n.ver,best.ver)))best=n; return best }
+  function newsTick(){
+    if(LOCK||!S||S.stage==='seed'||S.tut||performance.now()<5000||Date.now()<coinWait)return;   // 出す時の決まりは #191 のお知らせと同じ
+    if(modalOpen()||celebBusy()||celebPend()||$('kfind').classList.contains('on')||$('klock').classList.contains('on')||$('klb').classList.contains('on')||$('kword').classList.contains('on'))return;
+    {const c=coinFix(S); if(lbCan()&&c.lb.shown!==dayNo())return}   // 今日のログインボーナスの画面が先
+    const n=newsNext(); if(!n)return;
+    modal(`<p class="tleft">${n.lines.map(esc).join('<br>')}</p><button class="pbtn" id="knewsok">OK</button>`);
+    $('knewsok').onclick=()=>{ try{localStorage.setItem(NEWSK,JSON.stringify({v:1,seen:n.ver,at:Date.now()}))}catch(e){} K.close(); try{n.after&&n.after()}catch(e){} };
+  }
   function tick(){
     if(LOCK||!S)return;
     if(!S.explore&&!modalOpen()&&!busy&&sgKeepNext())0;   // 保留していた進化の演出（ただいまの画面を閉じたあと・再読み込みや旧版のあとも1回だけ）
@@ -4924,7 +4942,7 @@ const K=(()=>{
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{hintTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{newsTick()}catch(e){} try{hintTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
