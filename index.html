@@ -1748,7 +1748,7 @@ const K=(()=>{
     for(const f of B.fixtures)if(!f.front&&ROOM_ART.fx[f.id])ROOM_ART.fx[f.id](f,p);
     ROOM_ART.paper.white(B.walls.find(w=>w.id==='underLoft'));   // ロフトの下の白いかべは、ロフトの床の手前
   }
-  function roomFront(p=per()){ for(const f of BP.house.fixtures)if(f.front)ROOM_ART.fx[f.id](f,p); ROOM_ART.light(p) }
+  function roomFront(p=per()){ ROOM_ART.light(p) }   // 柱・柵は roomFurn で足もとの線の順に描く（2匹より奥なら2匹の前に出ない）
   // 設計図にあって絵が無い物（テスト用）。扉・窓は穴として描く
   function roomArtMissing(){ const B=BP.house, out=[];
     for(const w of B.walls)if(!ROOM_ART.paper[w.paper])out.push('壁紙 '+w.paper);
@@ -1764,8 +1764,126 @@ const K=(()=>{
     if(gx>=1&&gx<=27&&gy>=3&&gy<=33){roomGo('house');return true}   // 庭のおうち（今の背景の家）
     return false }
   function roomFade(){ if(!ROOMFADE)return; const t=Date.now()-ROOMFADE, a=Math.max(0,1-Math.abs(t-280)/280); gBase(); g.fillStyle=`rgba(255,248,236,${a.toFixed(3)})`; g.fillRect(0,0,LW(),LH()) }
+  // ===== v2.7 #264 A1b-2：家の中に置いた家具を描く（3D の家具の絵・12/10 依頼者決定。docs/house_blueprint.md「家具を描く」）=====
+  // 絵は資料 PR #231 の描き方（furniture3d_v27.js・plant_v27.js。git ca23263・47370b0 の1つ前）をそのまま写した。細かさは ChatGPT のアート基準のあとで合わせる
+  // 1立方体＝横2・縦2（細かい画素 F）、奥へ1つで右へ1・上へ1。1マス＝4立方体。作った絵は品と向きごとに1回だけ作って使い回す
+  const V3C={body:['#cbd8e2','#8fa3b4','#71869a'],cush:['#e3ecf2','#c3d1dc','#a9bac8'],pbody:['#f6d8d6','#d9a2a6','#c2848b'],pcush:['#fbe8e6','#efc4c4','#d9a2a6'],
+    leg:['#c9a679','#8a6c50','#6e5440'],wood:['#ecd6b2','#d9b98e','#b8946a'],woodd:['#d9b98e','#b8946a','#9a7a58'],pg:['#cfe4d4','#a8c4b0','#86a691'],pp:['#f6dcd4','#e4b8ac','#c99a8e'],pw:['#ffffff','#f4f0e9','#d9d2c6'],
+    bk1:['#a8c4e0','#7aa0c8','#5f86b0'],bk2:['#f2d0c8','#e8b4a8','#cf968a'],bk3:['#c4dcc0','#9cc4a0','#7ea886'],bk4:['#f8e8bc','#f2dca0','#d8c080'],bk5:['#dca8ae','#c2848b','#a86c74'],
+    pot:['#e4ae8c','#c98a66','#a8704e'],leaf:['#86c98a','#6cb06a','#4f8a4a'],white:['#ffffff','#fbf8f2','#e4ded4'],rug:['#f2ede4','#e3dacb','#d6ccba'],rugp:['#f2c8c0','#e8b4a8','#d49e92'],rugb:['#e3dacb','#d6ccba','#c9bea9'],
+    sky:['#b4def6','#b4def6','#9cc8e4'],cloud:['#ffffff','#ffffff','#e8eef2'],grass:['#9fd28a','#9fd28a','#86b874'],hand:['#4a3c34','#4a3c34','#3a2e28'],
+    tpot:['#e8b896','#c98a66','#a8704e'],trim:['#f4ccb0','#e0a682','#c08a66'],soil:['#8a6c50','#6b5440','#5a4636'],leaf2:['#9cd89c','#7cc48a','#5a9a58'],leafd:['#6cb06a','#4f8a4a','#3f7040'],rope:['#c9b49a','#a8927a','#8a7a6a']};
+  const V3OL={body:'#4f5e6d',pbody:'#8c5862',wood:'#7a5c42'};
+  function V3M(){const m=new Map();return{m,put(x,y,z,t){m.set(x+','+y+','+z,[x,y,z,t])},del(x,y,z){m.delete(x+','+y+','+z)},
+    box(x0,x1,y0,y1,z0,z1,t){for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)this.put(x,y,z,t)},list(){return [...m.values()]}}}
+  const V3MODEL={};
+// ---- ソファ（7×3マス＝28×12、高さ14）----
+V3MODEL.sofa=function(kind){const M=V3M(), pink=kind==='pink', B=pink?'pbody':'body', K=pink?'pcush':'cush', wood=kind==='wood', round=kind==='round';
+ if(wood){
+  [[1,1],[26,1],[1,10],[26,10]].forEach(([x,z])=>M.box(x,x,0,2,z,z,'leg'));
+  M.box(1,26,3,4,1,11,'wood');                                  // 木の座わく
+  M.box(0,27,3,13,0,1,'woodd'); for(let x=2;x<=25;x+=3)M.del(x,12,1);   // 背もたれの木の板
+  [[0,2],[25,27]].forEach(([a,b])=>{M.box(a,b,9,9,1,11,'wood'); M.box(a+1,a+1,3,8,11,11,'wood'); M.box(a+1,a+1,3,8,2,2,'wood')});   // 木のひじかけ（上の板と柱）
+  M.box(3,13,5,6,3,11,K); M.box(14,24,5,6,3,11,K); M.box(3,13,7,12,2,3,K); M.box(14,24,7,12,2,3,K);
+  M.box(5,8,7,10,4,4,'pw');
+ } else {
+  if(round){[[3,2],[24,2],[3,10],[24,10]].forEach(([x,z])=>M.box(x,x+1,0,0,z,z,'leg'))} else [[1,1],[26,1],[1,10],[26,10]].forEach(([x,z])=>M.box(x,x,0,1,z,z,'leg'));
+  const y0=round?1:2;
+  M.box(1,26,y0,4,1,11,B);                                       // 台
+  M.box(0,27,y0,13,0,2,B);                                       // 背もたれ
+  M.box(0,3,y0,9,1,11,B); M.box(24,27,y0,9,1,11,B);              // ひじかけ（左右同じ高さ）
+  M.box(4,12,5,6,3,11,K); M.box(15,23,5,6,3,11,K);              // 座面のクッション
+  M.box(4,12,7,12,3,4,K); M.box(15,23,7,12,3,4,K);              // 背のクッション
+  M.box(6,9,7,10,5,5,round?'pw':'pg'); M.box(18,21,7,10,5,5,'pp');
+  for(let z=0;z<=2;z++){M.del(0,13,z);M.del(27,13,z); if(round){M.del(1,13,z);M.del(26,13,z);M.del(0,12,z);M.del(27,12,z)}}
+  for(let z=1;z<=11;z++){M.del(0,9,z);M.del(27,9,z); if(round){M.del(3,9,z);M.del(24,9,z)}}
+  [0,1,2,3,24,25,26,27].forEach(x=>M.del(x,9,11)); if(round)[0,27].forEach(x=>{for(let y=y0;y<=8;y++)M.del(x,y,11)});
+  [4,12,15,23].forEach(x=>{M.del(x,6,11);M.del(x,12,3);M.del(x,12,4)});
+ }
+ [6,9,18,21,5,8].forEach(x=>{M.del(x,10,5);M.del(x,7,5);M.del(x,10,4);M.del(x,7,4)});
+ return {W:28,D:12,list:M.list(),ol:pink?V3OL.pbody:wood?V3OL.wood:V3OL.body}};
+// ---- 本棚（3×2マス＝12×8、高さ20）----
+V3MODEL.shelf=function(){const M=V3M();
+ M.box(0,0,0,19,0,7,'wood'); M.box(11,11,0,19,0,7,'wood'); M.box(0,11,19,19,0,7,'wood'); M.box(0,11,0,1,0,7,'woodd'); M.box(1,10,2,18,0,0,'woodd');
+ M.box(1,10,8,8,0,7,'wood'); M.box(1,10,14,14,0,7,'wood');
+ const bk=['bk1','bk2','bk3','bk4','bk5'];let i=0;
+ [[2,7],[9,13]].forEach(([ya,yb])=>{for(let x=1;x<=10;x++){if((x+ya)%6===0)continue;const h=yb-ya-(x*7+ya)%3;M.box(x,x,ya,ya+h,1,5,bk[(i++)%5])}});
+ M.box(2,4,15,16,2,5,'white'); M.box(7,9,15,16,2,4,'pot'); M.box(6,10,17,18,2,4,'leaf'); M.del(6,18,2);M.del(10,18,4);
+ M.box(3,5,20,21,3,5,'pot'); M.box(2,6,22,23,3,5,'leaf'); M.del(2,23,3); M.del(6,23,5); M.box(4,4,24,24,4,4,'leaf');
+ return {W:12,D:8,list:M.list(),ol:V3OL.wood}};
+// ---- ラグ（11×4マス＝44×16、平ら）----
+V3MODEL.rug=function(){const M=V3M();M.box(0,43,0,0,0,15,'rug');for(let x=0;x<44;x++){M.put(x,0,0,'rugb');M.put(x,0,15,'rugb')}for(let z=0;z<16;z++){M.put(0,0,z,'rugb');M.put(43,0,z,'rugb')}
+ for(let x=4;x<40;x+=6)for(let z=4;z<13;z+=4)M.put(x,0,z,'rugp'); for(let x=3;x<41;x++){M.put(x,0,2,'rugp');M.put(x,0,13,'rugp')}
+ return {W:44,D:16,list:M.list(),ol:'#c9bea9'}};
+// ---- かべの物（うすい板）----
+V3MODEL.clock=function(){const M=V3M();for(let x=0;x<12;x++)for(let y=0;y<12;y++){const r=Math.hypot(x-5.5,y-5.5);if(r<=6)M.put(x,y,0,r>4.6?'wood':'white')}
+ M.box(5,6,5,9,1,1,'hand'); M.box(5,8,5,6,1,1,'hand'); [[5,10],[5,1],[1,5],[10,5]].forEach(([x,y])=>M.put(x,y,1,'leg'));
+ return {W:12,D:2,list:M.list(),ol:V3OL.wood,wall:true}};
+V3MODEL.photo=function(){const M=V3M();M.box(0,15,0,11,0,0,'wood');M.box(1,14,1,10,1,1,'sky');M.box(1,14,1,3,1,1,'grass');M.box(3,6,7,8,1,1,'cloud');M.box(4,5,9,9,1,1,'cloud');M.box(9,12,5,5,1,1,'cloud');
+ return {W:16,D:2,list:M.list(),ol:V3OL.wood,wall:true}};
+  function v3turn(md,dir){const {W,D}=md;let L=md.list.map(v=>v.slice());   // 向き 0 正面・1 右・2 うしろ・3 左（デザイナーの確認待ち）
+    if(dir===1)L=L.map(([x,y,z,t])=>[z,y,W-1-x,t]); else if(dir===2)L=L.map(([x,y,z,t])=>[W-1-x,y,D-1-z,t]); else if(dir===3)L=L.map(([x,y,z,t])=>[D-1-z,y,x,t]);
+    const w=dir%2?D:W, d=dir%2?W:D; return {W:w,D:d,list:L,ol:md.ol,wall:md.wall}}
+function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2])),has=(x,y,z)=>H.has(x+','+y+','+z);
+ const D=md.D, P=[];
+ md.list.slice().sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]).forEach(([x,y,z,t])=>{const c=V3C[t],k=D-1-z,sx=ox+2*x+k,sy=oy-2*y-k-2;
+  if(!has(x,y,z+1))P.push([sx,sy,2,2,c[1]]); if(!has(x,y+1,z))P.push([sx+1,sy-1,2,1,c[0]]); if(!has(x+1,y,z))P.push([sx+2,sy-1,1,2,c[2]])});
+ // 一度別の板に描いてふちを付ける
+ const W=md.W*2+md.D+4, Hh=60*2, cv=document.createElement('canvas'); cv.width=W+4; cv.height=Hh; const q=cv.getContext('2d'), bx=ox-2, by=oy-Hh+4;
+ P.forEach(([a,b,w,h,col])=>{q.fillStyle=col;q.fillRect(a-bx,b-by,w,h)});
+ const im=q.getImageData(0,0,cv.width,cv.height),d=im.data,A=(x,y)=>x<0||y<0||x>=cv.width||y>=cv.height?0:d[(y*cv.width+x)*4+3],o=[];
+ for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(!A(x,y)&&(A(x-1,y)||A(x+1,y)||A(x,y-1)||A(x,y+1)))o.push([x,y]);
+ if(md.ol){q.fillStyle=md.ol;o.forEach(([x,y])=>q.fillRect(x,y,1,1))};
+ // 床の影（かべの物は無し）
+ const SH=md.water?'rgba(30,80,140,':'rgba(60,40,28,'; if(!md.wall){g.fillStyle=SH+'.16)'; for(let z=0;z<md.D;z++){const k=md.D-1-z; g.fillRect(ox+k-1,oy-k-2,md.W*2+2,1)} g.fillStyle=SH+'.22)'; g.fillRect(ox-1,oy-2,md.W*2+2,3)}
+ g.drawImage(cv,bx,by)}
+  // 大きな植物（葉は今の平らな絵・茎は2ドット・鉢だけ3D＝案A）とつり下げの植物（plant_v27.js の newBig・newHang）
+  const PLANT_LEAVES=[[26,50,'#5a9a58'],[34,58,'#6cb06a'],[40,52,'#4f8a4a'],[29,40,'#7cc48a'],[42,40,'#5a9a58'],[33,46,'#86c98a'],[37,64,'#6cb06a'],[24,32,'#4f8a4a'],[44,30,'#6cb06a']];
+  const shadeHex=(hex,k)=>{const n=parseInt(hex.slice(1,7),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+  function plantBig(){ const c=document.createElement('canvas'); c.width=44; c.height=80; const q=c.getContext('2d'), F=(a,b,w,h,col)=>{q.fillStyle=col;q.fillRect(a-14,b-70,w,h)}, P=(x,y,col)=>{q.fillStyle=col;q.fillRect(x,y,1,1)};
+    const n=4, dd=1, M=V3M(); M.box(1,5,0,6,1,n,'tpot'); M.box(0,6,7,7,0,n+1,'trim'); M.box(1,5,7,7,1,n,'soil'); v3draw(q,{W:7,D:n+2,list:M.list(),ol:null},13-dd,75+dd);
+    const stem=pts=>{for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];for(let y=y0;y>=y1;y--){const x=Math.round(x0+(x1-x0)*(y0-y)/Math.max(1,y0-y1));P(x,y,'#6a9a4a');P(x+1,y,'#3f6630')}}};
+    const twig=(x0,y0,x1,y1)=>{const k=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=k;i++)P(Math.round(x0+(x1-x0)*i/k),Math.round(y0+(y1-y0)*i/k),'#4f7a3a')};
+    stem([[21,56],[21,40],[22,26],[23,12]]); stem([[23,56],[25,42],[26,34]]);
+    [[21,40,15,24],[21,34,16,22],[22,24,24,15],[26,38,31,33],[26,34,29,21],[21,46,14,40],[25,46,33,43]].forEach(a=>twig(...a));
+    PLANT_LEAVES.forEach(([a,h,col])=>{const yy=96+43-h;F(a,yy,8,6,col);F(a+1,yy-1,6,1,col);F(a+1,yy+6,6,1,col);F(a+3,yy+1,1,4,shadeHex(col,.82));F(a+1,yy+1,1,1,shadeHex(col,1.18))});
+    return {cv:c,ax:12,ay:76,w:14,rows:2} }
+  function plantHang(){ const c=document.createElement('canvas'); c.width=24; c.height=40; const q=c.getContext('2d'), M=V3M();
+    M.box(3,3,13,15,1,1,'rope'); M.box(1,5,9,11,0,2,'pot'); M.box(0,6,12,12,0,2,'pot'); M.box(1,5,12,12,1,1,'soil');
+    [[-1,9,1,'leaf2'],[6,10,1,'leaf'],[1,7,2,'leafd'],[5,6,1,'leaf2'],[0,4,1,'leaf'],[4,2,1,'leafd'],[2,0,1,'leaf2']].forEach(([x,y,zz,t])=>M.put(x,y,zz,t));
+    v3draw(q,{W:7,D:3,list:M.list().map(([x,y,z,t])=>[x+1,y,z,t]),ol:'#4f7a3a',wall:true},3,39); return {cv:c,ax:0,ay:0,wall:true,cv0:1} }   // つり下げ：絵の左上（ひもの上の余白ごと）を掛ける所の左上に
+  const FURN_ART={dc_sofa:()=>V3MODEL.sofa('base'),dc_sofa_f1:()=>V3MODEL.sofa('round'),dc_sofa_f2:()=>V3MODEL.sofa('wood'),dc_sofa_c1:()=>V3MODEL.sofa('pink'),
+    dc_shelf:()=>V3MODEL.shelf(),dc_rug:()=>V3MODEL.rug(),dc_clock:()=>V3MODEL.clock(),dc_photo_sky:()=>V3MODEL.photo(),dc_bplant:plantBig,dc_hplant:plantHang};
+  const FURN_FLAT=new Set(['dc_rug']), FURN_FLIP=new Set(['dc_bplant','dc_hplant','dc_photo_sky']), FURN_ONE=new Set(['dc_clock']);   // 平ら（家具の下）／横は裏返しの絵／向きなし
+  const FURN_SP={};
+  function furnSprite(id,dir){
+    dir=FURN_ONE.has(id)?0:(dir||0)&3; const key=id+':'+dir; if(FURN_SP[key])return FURN_SP[key]; const mk=FURN_ART[id]; if(!mk)return null;
+    let sp;
+    if(FURN_FLIP.has(id)&&dir){ const b=furnSprite(id,0); sp=b;   // 2・4つの向きで絵が同じ：横（1・3）は裏返し
+      if(dir%2){ const c=document.createElement('canvas'); c.width=b.cv.width; c.height=b.cv.height; const q=c.getContext('2d'); q.translate(c.width,0); q.scale(-1,1); q.drawImage(b.cv,0,0);
+        sp=Object.assign({},b,{cv:c,ax:b.wall?0:c.width-b.ax-(b.w||0),bb:null}) } }
+    else{ const r=mk(); if(r.cv)sp=r; else{ const md=v3turn(r,dir), c=document.createElement('canvas'); c.width=md.W*2+md.D+8; c.height=124; v3draw(c.getContext('2d'),md,4,120);
+        sp={cv:c,ax:4,ay:120,w:md.W*2,rows:Math.ceil(md.D/4),wall:!!md.wall} } }
+    if(!sp.bb){ const d=sp.cv.getContext('2d').getImageData(0,0,sp.cv.width,sp.cv.height).data, W=sp.cv.width; let x0=1e9,y0=1e9,x1=-1,y1=-1;   // 絵の中身の範囲（1回だけ）
+      for(let i=3;i<d.length;i+=4)if(d[i]){const x=(i>>2)%W, y=(i>>2)/W|0; if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y}
+      sp.bb=[x0,y0,x1+1,y1+1]; if(sp.wall&&!sp.cv0){sp.ax=x0;sp.ay=y0} }   // かべの物：絵の中身の左上を、掛ける所の左上に合わせる
+    return FURN_SP[key]=sp }
+  // どこに描くか：置いた場所（lay）。家具を配っていない人には、テストサイトだけ保存しない見本（最初の家具＋今のソファ・依頼者 12/14）
+  let ROOM_PREV=null, ROOM_DRAWN=[];
+  const roomLay=()=>isO(S&&S.lay)?S.lay:(ROOM_ON()?(ROOM_PREV||(ROOM_PREV=furnStartPlan(true).lay)):{});
+  const PET_FOOT=188;   // 2匹の足もとの線（今の 47 ドット）
+  function roomFurn(front){   // 0：2匹より奥（ラグ→かべの物→床の家具を足もとの奥から）・1：2匹より手前の床の家具
+    if(!front)ROOM_DRAWN=[];
+    const L=[];
+    for(const [id,e] of Object.entries(roomLay())){ if(!FURN_ART[id]||(e.at!=='h'&&e.at!=='w'))continue; const sp=furnSprite(id,e.dir); if(!sp)continue;
+      if(e.at==='w')L.push({id,k:-1e6+e.y,x:e.x-sp.ax,y:e.y-sp.ay,sp,oy:0});   // かべの物：掛ける所の左上
+      else{ const ox=4+8*e.x, oy=98+4*(e.z+sp.rows); L.push({id,k:FURN_FLAT.has(id)?-2e6:oy,x:ox-sp.ax,y:oy-sp.ay,sp,oy:FURN_FLAT.has(id)?0:oy}) } }   // 床：外枠の左奥のマス→足もとの左手前（#277）
+    for(const f of BP.house.fixtures)if(f.front)L.push({id:f.id,k:f.block[3],oy:f.block[3],fx:f});   // 柱・柵も足もとの線（四角の手前のはし）で並べる
+    L.sort((a,b)=>a.k-b.k);
+    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
+    if(!front)ROOM_DRAWN.push({id:'pets'}) }
   function scene(){
-    if(roomView()){roomScene();return}   // v2.7 #264：家の中（テストサイトだけ）
+    if(roomView()){roomScene();roomFurn(0);return}   // v2.7 #264：家の中（テストサイトだけ）
     const p=per(); if(!bgReady(p)){sceneOld();return}
     const A=BG_ART[p];
     bgDraw(bgImg(p,'sky'),0,0);
@@ -2065,7 +2183,7 @@ const K=(()=>{
     let ex='normal';
     if(busy)ex=busy; else if(S.sleep)ex='sleep'; else if(S.genki<1)ex='sad'; else if(frame%10===0)ex='happy';
     pet(ex); favDraw();
-    if(roomView())roomFront();   // v2.7 #264：家の中の手前の物・光（2匹のあと）
+    if(roomView()){roomFurn(1);roomFront()}   // v2.7 #264：2匹より手前の家具・家の中の手前の物・光（2匹のあと）
   }
   // ===== AL6：お気に入りと2匹暮らし（お世話なし・なかよしは変えない・セーブは書かない）=====
   let favBusy=0, favN=0;
