@@ -1746,6 +1746,8 @@ const K=(()=>{
     light(p){   // 窓の光・夕方・夜
       if(p==='morning'||p==='day'){g.fillStyle='rgba(255,252,228,.18)'; for(let d=0;d<44;d++)g.fillRect((123+d*0.9)/4,(96+d)/4,34/4,0.25)}
       else if(p==='evening')RF(0,-800,256,1200,'rgba(255,140,80,.10)');
+      else if(p==='night'&&!(S&&S.sleep)){ RF(0,-800,256,1200,'rgba(70,45,30,.10)');   // 夜でも起きている間は電気がついた明るさ（暖かい色）。寝る時だけ電気を消す（依頼者 12/14 20:05）
+        [[100,4,40],[212,40,30]].forEach(([a,b,r])=>{for(let k=r;k>0;k-=4){g.fillStyle=`rgba(255,222,160,${(0.05*(1-k/(r+4))+0.01).toFixed(3)})`;g.beginPath();g.arc(a/4,b/4,k/4*2,0,Math.PI*2);g.fill()}}); RF(98,9,8,2,'#fff6d0') }
       else if(p==='night'){ RF(0,-800,256,1200,'rgba(22,18,52,.42)');
         [[100,4,16],[212,40,14]].forEach(([a,b,r])=>{for(let k=r;k>0;k-=2){g.fillStyle=`rgba(255,214,150,${(0.04*(1-k/(r+2))+0.012).toFixed(3)})`;g.beginPath();g.arc(a/4,b/4,k/4*2,0,Math.PI*2);g.fill()}}); RF(98,9,8,2,'#fff2c0') } },
     top:'#efdec2'   // 画面が縦に長いときの、部屋の上（天井の上）の色
