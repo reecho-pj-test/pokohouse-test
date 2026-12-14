@@ -1763,6 +1763,12 @@ const K=(()=>{
     if(VIEW==='house'){ const d=BP.house.holes.find(h=>h.id==='door'); if(gx>=d.x0/4&&gx<=d.x1/4&&gy>=d.top/4&&gy<=d.bot/4){roomGo('yard');return true} return false }
     if(gx>=1&&gx<=27&&gy>=3&&gy<=33){roomGo('house');return true}   // 庭のおうち（今の背景の家）
     return false }
+  // 下の「ホーム」で家⇄庭（テストサイトだけ）。ホームにいる時だけ、庭「おうちへ」・家の中「にわへ」（依頼者 12/14 承認の文）。ほかの画面が開いている時は「ホーム」
+  let NAVLBL='';
+  const navRoomOn=()=>ROOM_ON()&&!!S&&S.stage!=='seed'&&!S.explore&&!LOCK&&!modalOpen();
+  function navHomeLabel(){ const b=document.querySelector('#knav [data-nav=home]'); if(!b)return;
+    const at=navRoomOn(), lb=at?(VIEW==='house'?'にわへ':'おうちへ'):'ホーム', ic=at&&VIEW==='house'?'tree':'house';
+    if(lb===NAVLBL)return; NAVLBL=lb; b.innerHTML=`<em data-ic="${ic}"><img class="pix bi" src="${ICON(ic)}"></em>${lb}` }
   function roomFade(){ if(!ROOMFADE)return; const t=Date.now()-ROOMFADE, a=Math.max(0,1-Math.abs(t-280)/280); gBase(); g.fillStyle=`rgba(255,248,236,${a.toFixed(3)})`; g.fillRect(0,0,LW(),LH()) }
   // ===== v2.7 #264 A1b-2：家の中に置いた家具を描く（3D の家具の絵・12/10 依頼者決定。docs/house_blueprint.md「家具を描く」）=====
   // 絵は資料 PR #231 の描き方（furniture3d_v27.js・plant_v27.js。git ca23263・47370b0 の1つ前）をそのまま写した。細かさは ChatGPT のアート基準のあとで合わせる
@@ -2174,7 +2180,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()&&!roomView()?Math.max(0,Math.min(64-VW,x-VW/2)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
     camX+=(want-camX)*0.08; camX=Math.max(0,Math.min(Math.max(0,64-VW),camX)); const cx=Math.round(camX);   // v2.2b：画面の幅が変わった直後でも、背景（64ドット）の外を見せない（右に空いた帯が出ない）
     skyTop(); g.setTransform(RES,0,0,RES,-cx*RES,(LH()-48)*RES);
-    drawMain(); gBase(); drawFlash(); roomFade();
+    drawMain(); gBase(); drawFlash(); roomFade(); try{navHomeLabel()}catch(e){}   // v2.7 #264：下のボタンの文字（変わった時だけ書きかえる）
   }
   function drawMain(){
     scene(); if(!S)return;
@@ -5084,6 +5090,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   document.querySelectorAll('#kbtns button[data-k]').forEach(b=>b.onclick=()=>{SND.sfx.btn();act(b.dataset.k)});
   $('ksugo').onclick=()=>{SND.sfx.btn();act('sugoroku')};   // #74
   document.querySelector('#knav [data-nav=home]').onclick=()=>{SND.sfx.btn();if(!LOCK)close()};   // #21：下部ナビの「ホーム」（#29 で「おうち」から変更）：開いている画面を閉じてホームに戻る
+  {const nb=document.querySelector('#knav [data-nav=home]'), base=nb.onclick; nb.onclick=e=>{ if(navRoomOn()){roomGo(VIEW==='house'?'yard':'house');return} base(e) }}   // v2.7 #264：ホームにいる時は家⇄庭（テストサイトだけ）
   $('kset').onclick=()=>{if(LOCK)return;if(!S){ktoast('先にぽこを育て始めてね');return}SND.sfx.btn();settingsUI()};
   $('kword').onclick=e=>{e.stopPropagation();kwOpen()};   // #110 ①：付せんを押すと、そのことばの図鑑のページへ
   $('kmovein').onclick=()=>{if(!LOCK)moveUI()};
