@@ -1676,7 +1676,96 @@ const K=(()=>{
       for(const l of B.links)for(const [k,c,r] of [l.a,l.b])if(!/[RS]/.test((B.floors[k].rows[r]||'')[c]||'X'))out.push(`${room} ${l.kind} のつなぎ目 ${k},${c},${r}`);
       for(const s in B.spots){ const p=B.spots[s]; if(!bpWalkable(room,p[0],p[1],p[2],0.01,[],true))out.push(`${room} 場所 ${s}`) } }
     return out }
+  // ===== v2.7 #264 A1b-1：家の中の画面と、家⇄庭の行き来（docs/house_blueprint.md「描き方」）=====
+  // テストサイトだけ（TEST_BUILD）で出す。遊んでいる人には出さない。家具を配る・置いた場所・お知らせ（V27_HOME）はここでは有効にしない
+  // どこに何を描くかは設計図 BP。絵は仮（お試し版 claude/trial-house-street-1204 の描き方）で、新しい絵は ROOM_ART の中だけ差し替える
+  const ROOM_ON=()=>TEST_BUILD;
+  let VIEW='yard', ROOMFADE=0;   // 'yard' 庭（今のホーム）／'house' 家の中。セーブには入れない
+  const roomView=()=>ROOM_ON()&&VIEW==='house'&&!!S&&S.stage!=='seed'&&!S.explore;
+  const RF=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a/4,b/4,w/4,h/4)};   // 細かい画素（部屋の 256×192）で塗る
+  const LOFT_F=BP.house.floors.loft.h*4, LOFT_FD=34;   // ロフトの高さ・奥行き（細かい画素）
+  const ROOM_ART={
+    floor(p){ let y=96,row=0; while(y<192){const h=4+Math.min(4,row>>2); RF(0,y,256,h,row%2?'#e6cb9f':'#ead1a7'); RF(0,y,256,1,'#f1dcb6'); RF(0,y+h-1,256,1,'#d8ba8c'); for(let a=(row*37)%53;a<256;a+=53)RF(a,y+1,1,h-2,'#dcc095'); y+=h;row++} },
+    paper:{   // かべの面ごとの壁紙（w：BP.house.walls の1つ）
+      wood(w){
+        if(w.y===null){ const L=w.id==='left'; for(let yy=w.top;yy<w.bot;yy++){const ww=yy<96?28:28-(yy-96); if(ww>0)RF(L?0:256-ww,yy,ww,1,'#e6d0ab')}
+          for(let a=0;a<28;a+=6)RF(L?a:255-a,0,1,96+(28-a),'#dcc49c'); RF(L?27:228,0,1,96,'#d4b98e'); return }
+        RF(w.x0,w.top,w.x1-w.x0,w.bot-w.top,'#efdec2'); for(let a=w.x0+2;a<w.x1;a+=8){RF(a,w.top,1,w.bot-w.top,'#e4cfae');RF(a+1,w.top,1,w.bot-w.top,'#f5e8d0')}
+        if(w.skirt){RF(w.x0,w.skirt[0],w.x1-w.x0,w.skirt[1]-w.skirt[0],'#d6b98e');RF(w.x0,w.skirt[0],w.x1-w.x0,1,'#e8d3b0');RF(w.x0,w.y,w.x1-w.x0,3,'rgba(90,60,40,.12)')} },
+      white(w){ if(w.top===null)return;   // 階段の下の白いかべは階段といっしょに描く
+        RF(w.x0,w.top,w.x1-w.x0,w.bot-w.top,'#f4f0e9'); RF(w.x0,w.top,w.x1-w.x0,1,'#e0d7c9'); RF(w.x1-1,w.top,1,w.bot-w.top,'#e6dfd3');
+        if(w.skirt){RF(w.x0,w.skirt[0],w.x1-w.x0,w.skirt[1]-w.skirt[0],'#d6b98e');RF(w.x0,w.skirt[0],w.x1-w.x0,1,'#e8d3b0')} }
+    },
+    wallDeco:{   // かべに描いてある物（作り付けのたな・タイル・額）
+      back(p){ RF(190,44,44,24,'#f4f1ec'); for(let a=190;a<234;a+=6)RF(a,44,1,24,'#e6e1d8'); for(let yy=48;yy<68;yy+=4)RF(190,yy,44,1,'#e6e1d8');
+        RF(192,40,40,2,'#d9b98e'); RF(192,42,40,1,'#b8946a'); RF(194,33,6,7,'#ffffff'); RF(195,31,4,2,'#ffffff'); RF(203,34,5,6,'#c9a679'); RF(210,32,4,8,'#9cc4a0'); RF(217,35,7,5,'#e8e4dc'); RF(226,33,4,7,'#e8b4a8');
+        RF(196,54,30,1,'#a8a29a'); [[199,'#c9a679'],[206,'#a8a29a'],[213,'#c9a679'],[220,'#a8a29a']].forEach(([a,c])=>{RF(a,55,1,4,'#8a847c');RF(a-1,59,3,4,c)}) },
+      loftBack(p){ RF(40,6,12,14,'#b8946a'); RF(41,7,10,12,'#cfe4ec'); RF(41,13,10,6,'#a8cfa0'); RF(58,8,9,11,'#b8946a'); RF(59,9,7,9,'#f3e4dc'); RF(62,12,1,1,'#e8b4a8'); RF(61,14,1,1,'#9cc4a0');
+        RF(100,10,4,6,'#f3ecdc'); RF(101,16,2,3,'#c9a679'); RF(98,9,8,2,'#fbf6ea') }
+    },
+    hole:{   // かべの穴（h：BP.house.holes の1つ）
+      window(h,p){ const sky={morning:'#cde8f8',day:'#b4def6',evening:'#ffc0a0',night:'#2d2a5a'}[p], a=h.x0+2;
+        RF(a,h.top,38,36,'#b8946a'); RF(a+2,h.top+2,34,32,sky);
+        if(p==='night'){RF(a+28,h.top+6,4,4,'#ffe9a0');RF(a+28,h.top+6,1,1,sky);[[7,8],[16,15],[33,22],[6,27],[21,5]].forEach(([u,v])=>RF(a+u,h.top+v,1,1,'#ffffff'))}
+        else{ const cx=a+3+((frame>>3)%26); RF(cx,h.top+8,9,3,'#ffffff');RF(cx+2,h.top+6,5,2,'#ffffff'); RF(a+2,h.top+24,34,10,p==='evening'?'#86a872':'#9fd28a'); RF(a+7,h.top+18,8,10,'#6cb06a');RF(a+6,h.top+20,10,6,'#5a9a58');RF(a+22,h.top+16,8,13,'#5a9a58');RF(a+24,h.top+14,4,4,'#6cb06a');RF(a+30,h.top+22,6,8,'#7cc48a') }
+        RF(a+18,h.top+2,2,32,'#d9b98e'); RF(a+2,h.top+17,34,2,'#d9b98e'); RF(a,h.top,38,2,'#d9b98e'); RF(h.x0,h.bot-4,42,3,'#efe6d6'); RF(h.x0,h.bot-1,42,1,'#d6c9b4');
+        RF(a+2,h.top+2,34,7,'#f6f2ea'); RF(a+2,h.top+9,34,1,'#e2dacd'); RF(a+17,h.top+10,4,1,'#cfc6b8') },
+      door(h,p){ RF(h.x0+1,h.top,24,57,'#b8946a'); RF(h.x0+3,h.top+2,20,55,'#dcbc90'); RF(h.x0+3,h.top+2,20,1,'#ecd6b2'); for(let a=h.x0+7;a<h.x0+23;a+=4)RF(a,h.top+4,1,52,'#d2b183'); RF(h.x0+19,h.top+29,2,4,'#8a7a6a');
+        RF(h.x0,96,26,6,'#c9c2b4'); RF(h.x0+1,97,24,4,'#d9d3c6') }
+    },
+    fx:{   // 作り付け（f：BP.house.fixtures の1つ）
+      stairs(f,p){ for(let i=0;i<8;i++){const a=158-5*(i+1), h=(i+1)*7; RF(a,96-h,5,14,i%2?'#e6cb9f':'#ead2a8'); RF(a,96-h,5,1,'#f2dfbc'); RF(a,110-h,5,h,'#f4f0e9'); RF(a,110-h,5,1,'#e0d7c9')}
+        for(let a=118;a<=158;a+=10){const h=(158-a)/5*7;RF(a,110-h-16,1,16,'#f6f3ee')} for(let a=118;a<=158;a++){const h=(158-a)/5*7;RF(a,Math.round(110-h-16),1,1,'#ffffff')} },
+      loftFloor(f,p){ const [x0,x1]=f.block, y=96-LOFT_F, w=x1-x0; RF(x0,y,w,LOFT_FD,'#e6cb9f'); for(let d=0;d<LOFT_FD;d+=4)RF(x0,y+d,w,1,'#d8ba8c'); RF(x0,y,w,1,'#f1dcb6');
+        RF(x0,y+LOFT_FD,w,6,'#d9b98e'); RF(x0,y+LOFT_FD,w,1,'#ecd6b2'); RF(x0,y+LOFT_FD+6,w,2,'#b8946a') },
+      bed(f,p){ const bh=LOFT_F+12, BX=f.block[0]+8, BW=f.block[1]-f.block[0]-12;
+        RF(BX,96+2-bh,BW,24,'#fbfaf7'); RF(BX,96+2-bh,BW,1,'#ffffff'); RF(BX,96+26-bh,BW,12,'#d9b98e'); RF(BX,96+26-bh,BW,1,'#ecd6b2');
+        RF(BX+2,96+3-bh,12,8,'#ffffff'); RF(BX+2,96+11-bh,12,1,'#e4ded4'); RF(BX+2,96+13-bh,12,8,'#ffffff'); RF(BX+2,96+21-bh,12,1,'#e4ded4');
+        RF(BX+18,96+2-bh,BW-18,24,'#eeeae4'); RF(BX+18,96+2-bh,2,24,'#f8f6f2'); for(let d=6;d<26;d+=6)RF(BX+20,96+d-bh,BW-20,1,'#e2ddd5');
+        RF(BX-4,96+2-bh-14,4,40,'#d9b98e'); RF(BX-4,96+2-bh-14,4,1,'#ecd6b2') },
+      kitchen(f,p){ const box=(a,w,d0,d1,h0,h1,top,front)=>{RF(a,96+d0-h1,w,d1-d0,top);RF(a,96+d1-h1,w,h1-h0,front);RF(a,96+d1-h1,w,1,'rgba(255,255,255,.35)')};
+        box(192,40,0,16,0,28,'#cfa77a','#f4f0e9'); RF(192,96+16-28,40,2,'#b88c5e'); for(let a=200;a<232;a+=13)RF(a,96+16-26,1,25,'#e2dbcf'); RF(197,96+16-12,6,1,'#c9bfae'); RF(210,96+16-12,6,1,'#c9bfae'); RF(223,96+16-12,6,1,'#c9bfae');
+        RF(196,96+4-28,12,8,'#c8ccd2'); RF(197,96+5-28,10,6,'#b4b9c0'); RF(212,96+3-28,14,9,'#3a3640'); RF(214,96+5-28,4,3,'#55505c'); RF(220,96+8-28,4,3,'#55505c');
+        RF(214,96+3-28-7,8,7,'#e9e6e0'); RF(214,96+3-28-7,8,1,'#ffffff'); RF(222,96+3-28-5,2,1,'#e9e6e0'); RF(216,96+3-28-9,4,2,'#3a3640') },
+      pillar(f,p){ const y=96+LOFT_FD-LOFT_F; RF(112,y,5,LOFT_F,'#d9b98e'); RF(116,y,1,LOFT_F,'#b8946a'); RF(112,96+LOFT_FD,6,2,'rgba(90,60,40,.15)') },
+      rail(f,p){ const ry=96+LOFT_FD-LOFT_F, [x0,x1]=f.block; RF(x0,ry-16,x1-x0,2,'#fbfaf7'); RF(x0,ry-14,x1-x0,1,'#e4ded4'); for(let a=x0;a<x1;a+=6)RF(a,ry-14,1,14,'#f6f3ee') }
+    },
+    light(p){   // 窓の光・夕方・夜
+      if(p==='morning'||p==='day'){g.fillStyle='rgba(255,252,228,.18)'; for(let d=0;d<44;d++)g.fillRect((123+d*0.9)/4,(96+d)/4,34/4,0.25)}
+      else if(p==='evening')RF(0,-800,256,1200,'rgba(255,140,80,.10)');
+      else if(p==='night'){ RF(0,-800,256,1200,'rgba(22,18,52,.42)');
+        [[100,4,16],[212,40,14]].forEach(([a,b,r])=>{for(let k=r;k>0;k-=2){g.fillStyle=`rgba(255,214,150,${(0.04*(1-k/(r+2))+0.012).toFixed(3)})`;g.beginPath();g.arc(a/4,b/4,k/4*2,0,Math.PI*2);g.fill()}}); RF(98,9,8,2,'#fff2c0') } },
+    top:'#efdec2'   // 画面が縦に長いときの、部屋の上（天井の上）の色
+  };
+  // 描く順（設計図から）：床 → かべ（奥から）→ かべの物・穴 → 奥の作り付け → 〔2匹〕→ 手前の作り付け（柱・柵）→ 光・夜
+  const ROOM_WALL_ORDER=['left','right','back','loftBack','underStair','underLoft'];
+  function roomScene(p=per()){
+    const B=BP.house; RF(0,-800,256,800,ROOM_ART.top);
+    ROOM_ART.floor(p);
+    const walls=[...B.walls].sort((a,b)=>ROOM_WALL_ORDER.indexOf(a.id)-ROOM_WALL_ORDER.indexOf(b.id));
+    for(const w of walls){ if(w.id==='underLoft')continue; ROOM_ART.paper[w.paper](w); if(ROOM_ART.wallDeco[w.id])ROOM_ART.wallDeco[w.id](p) }
+    for(const h of B.holes)ROOM_ART.hole[h.id](h,p);
+    for(const f of B.fixtures)if(!f.front&&ROOM_ART.fx[f.id])ROOM_ART.fx[f.id](f,p);
+    ROOM_ART.paper.white(B.walls.find(w=>w.id==='underLoft'));   // ロフトの下の白いかべは、ロフトの床の手前
+  }
+  function roomFront(p=per()){ for(const f of BP.house.fixtures)if(f.front)ROOM_ART.fx[f.id](f,p); ROOM_ART.light(p) }
+  // 設計図にあって絵が無い物（テスト用）。扉・窓は穴として描く
+  function roomArtMissing(){ const B=BP.house, out=[];
+    for(const w of B.walls)if(!ROOM_ART.paper[w.paper])out.push('壁紙 '+w.paper);
+    for(const h of B.holes)if(!ROOM_ART.hole[h.id])out.push('穴 '+h.id);
+    for(const f of B.fixtures)if(!ROOM_ART.fx[f.id]&&!B.holes.some(h=>h.id===f.id))out.push('作り付け '+f.id);
+    return out }
+  // 家⇄庭：扉をタップ（庭ではおうち、家の中では扉）。少し白くなって切りかわる
+  function roomGo(to){ if(!ROOM_ON()||VIEW===to||ROOMFADE)return; ROOMFADE=Date.now(); SND.sfx.btn(); setTimeout(()=>{VIEW=to; if(to==='house')camX=Math.max(0,(64-LW())/2)},260); setTimeout(()=>{ROOMFADE=0},560) }
+  function roomDoorTap(e){
+    if(!ROOM_ON()||!S||S.stage==='seed'||S.explore)return false;
+    const gx=Math.round(camX)+e.offsetX/cv.clientWidth*LW(), gy=e.offsetY/cv.clientHeight*LH()-(LH()-48);
+    if(VIEW==='house'){ const d=BP.house.holes.find(h=>h.id==='door'); if(gx>=d.x0/4&&gx<=d.x1/4&&gy>=d.top/4&&gy<=d.bot/4){roomGo('yard');return true} return false }
+    if(gx>=1&&gx<=27&&gy>=3&&gy<=33){roomGo('house');return true}   // 庭のおうち（今の背景の家）
+    return false }
+  function roomFade(){ if(!ROOMFADE)return; const t=Date.now()-ROOMFADE, a=Math.max(0,1-Math.abs(t-280)/280); gBase(); g.fillStyle=`rgba(255,248,236,${a.toFixed(3)})`; g.fillRect(0,0,LW(),LH()) }
   function scene(){
+    if(roomView()){roomScene();return}   // v2.7 #264：家の中（テストサイトだけ）
     const p=per(); if(!bgReady(p)){sceneOld();return}
     const A=BG_ART[p];
     bgDraw(bgImg(p,'sky'),0,0);
@@ -1948,6 +2037,7 @@ const K=(()=>{
   let camX=0;
   function skyTop(){
     const off=LH()-48; if(off<=0)return;
+    if(roomView()){gBase(); g.fillStyle=ROOM_ART.top; g.fillRect(0,0,LW(),off+1); return}   // v2.7 #264：家の中の上は天井の色
     const pr=per(), sky={morning:'#bfe3ff',day:'#9fd8ff',evening:'#ffb38a',night:'#2d2a5a'}[pr];
     if(bgReady(pr)){   // v2.4：新しい背景の空のいちばん上の色。星は1画素、雲は新しい雲の絵
       gBase(); g.fillStyle=BG_ART[pr].top; g.fillRect(0,0,LW(),off+1);
@@ -1963,10 +2053,10 @@ const K=(()=>{
   }
   function draw(){
     fit(); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); gBase();
-    const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()?Math.max(0,Math.min(64-VW,x-VW/2)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
+    const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()&&!roomView()?Math.max(0,Math.min(64-VW,x-VW/2)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
     camX+=(want-camX)*0.08; camX=Math.max(0,Math.min(Math.max(0,64-VW),camX)); const cx=Math.round(camX);   // v2.2b：画面の幅が変わった直後でも、背景（64ドット）の外を見せない（右に空いた帯が出ない）
     skyTop(); g.setTransform(RES,0,0,RES,-cx*RES,(LH()-48)*RES);
-    drawMain(); gBase(); drawFlash();
+    drawMain(); gBase(); drawFlash(); roomFade();
   }
   function drawMain(){
     scene(); if(!S)return;
@@ -1975,6 +2065,7 @@ const K=(()=>{
     let ex='normal';
     if(busy)ex=busy; else if(S.sleep)ex='sleep'; else if(S.genki<1)ex='sad'; else if(frame%10===0)ex='happy';
     pet(ex); favDraw();
+    if(roomView())roomFront();   // v2.7 #264：家の中の手前の物・光（2匹のあと）
   }
   // ===== AL6：お気に入りと2匹暮らし（お世話なし・なかよしは変えない・セーブは書かない）=====
   let favBusy=0, favN=0;
@@ -4890,6 +4981,7 @@ const K=(()=>{
         say('種から{n}が生まれた！');coinWait=Math.max(coinWait,Date.now()+5000);if(fresh)setTut(1)}})}
       else {SND.sfx.pop();} if(S.taps<5) say(['ぴくっ…','動いた！','芽が出た！','もう少し…！'][S.taps-1]);save();draw();return}
     if(!present())return;
+    if(roomDoorTap(e))return;   // v2.7 #264：家⇄庭（テストサイトだけ）
     if(S.sleep){sleepTap();return}   // v2.4：寝ているときは寝返りと Zz（起こさない）
     if(favTap(e))return;
     petTap();                        // v2.4：ジャンプ・ハート・セリフの出しすぎ防止
