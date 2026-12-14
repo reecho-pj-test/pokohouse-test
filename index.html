@@ -4044,6 +4044,49 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     if(!DEXS)DEXS=dexRead()||dexNew(); if(!isO(DEXS.achv))DEXS.achv={}; DEXS.achv.v27_home=Date.now(); dexDirty=true; dexFlush() }
   // 「最初から」で残すもの：家具の数と、家具の置いた場所（飾りは消えるので入れない）
   const furnKeepOf=d=>(isO(d.furn)||isO(d.lay))?{furn:furnClean(d.furn||{}),lay:Object.fromEntries(Object.entries(layClean(d.lay||{})).filter(([k])=>!isDecor(k)))}:null;
+  // ===== v2.7 #267 D の土台（画面なし）：模様替えの判定（docs/house_layout.md）。寸法は #277 furniture_size.json（判定 B＝足もとの外枠） =====
+  // box：向き 0=front・1=right・2=back・3=left の足もとの外枠 [横のマス, 奥のマス]（null＝その向きの絵が無い）。ok：寸法が確定（仮の物は動かせない）
+  const FB=(a,b)=>[a,b,a,b], FURN_SIZE={dc_sofa:{kind:'floor',ok:true,box:[[8,3],[6,7],[8,3],[6,7]]},dc_shelf:{kind:'floor',ok:true,box:[[4,2],[3,3],[4,2],[3,3]]},
+    dc_bplant:{kind:'floor',ok:false,box:FB([2,2],[2,2])},dc_rug:{kind:'rug',ok:true,box:[[13,4],[9,11],null,null]},
+    dc_clock:{kind:'wall',ok:true,hang:[3,3],img:[27,27]},dc_photo_sky:{kind:'wall',ok:true,hang:[4,3],img:[35,27]},dc_hplant:{kind:'wall',ok:false,hang:[2,4],img:[20,35]}};
+  for(const k of FURN_GIFT3)FURN_SIZE[k]=FURN_SIZE.dc_sofa;   // ソファ4つは同じ大きさ
+  const FURN_TURN=[0,3,2,1];   // ↻ 上から見て時計回り（デザイナー 12/14）。絵の無い向きは飛ばす
+  const layBox=(id,dir)=>{ const z=FURN_SIZE[id]; return z&&z.box&&z.box[dir||0]?{w:z.box[dir||0][0],d:z.box[dir||0][1]}:null };
+  const layFoot=(id,e)=>{ const b=layBox(id,e.dir); return b&&{floor:'f1',c:e.x,r:e.z,w:b.w,d:b.d} };
+  const layHangAt=(x,y)=>{ const H=BP.house.hang; for(const wl in H)if(H[wl].some(q=>q[0]===x&&q[1]===y))return wl; return null };
+  const layWallRect=(id,e)=>{ const z=FURN_SIZE[id]; return [e.x,e.y,e.x+z.img[0],e.y+z.img[1]] };   // 絵の中身の左上＝掛ける所の左上（#280）
+  const rectHit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  // id を e に置けるか：true か、だめな理由（unknown 寸法が無い・kari 仮の寸法・kind 置く場所の種類が違う・dir 向き・cell 置けないマス／はみ出す・over 重なる・road 道をふさぐ・hang 掛けられない・hole 窓や扉）
+  function layCan(lay,id,e){ const z=FURN_SIZE[id]; if(!z)return 'unknown'; if(!z.ok)return 'kari';
+    const others=Object.entries(lay).filter(([k])=>k!==id);
+    if(z.kind==='wall'){ if(e.at!=='w')return 'kind'; const wl=layHangAt(e.x,e.y); if(!wl)return 'hang';
+      for(let i=0;i<z.hang[0];i++)for(let j=0;j<z.hang[1];j++)if(layHangAt(e.x+8*i,e.y+8*j)!==wl)return 'hang';
+      const rc=layWallRect(id,e);
+      for(const h of BP.house.holes)if(h.wall===wl&&rectHit(rc,[h.x0,h.top,h.x1,h.bot]))return 'hole';
+      for(const [k,o] of others)if(o.at==='w'&&FURN_SIZE[k]&&FURN_SIZE[k].kind==='wall'&&layHangAt(o.x,o.y)===wl&&rectHit(rc,layWallRect(k,o)))return 'over';
+      return true }
+    if(e.at!=='h'||e.on!==undefined)return 'kind'; const f=layFoot(id,e); if(!f)return 'dir';
+    const fl=BP.house.floors.f1, okCh=z.kind==='rug'?'FR':'F';
+    for(let r=f.r;r<f.r+f.d;r++)for(let c=f.c;c<f.c+f.w;c++)if(!okCh.includes((fl.rows[r]||'')[c]||'X'))return 'cell';
+    const L=[], rugs=[]; for(const [k,o] of others){ if(o.at!=='h'||o.on!==undefined)continue; const of=layFoot(k,o); if(!of)continue; (FURN_SIZE[k].kind==='rug'?rugs:L).push(of) }
+    if(z.kind==='rug')return rugs.some(o=>rectHit([f.c,f.r,f.c+f.w,f.r+f.d],[o.c,o.r,o.c+o.w,o.r+o.d]))?'over':true;   // ラグは家具の下に入り、道をふさがない。ラグどうしは重ねない（重ねてよいかは未承認）
+    for(let r=f.r;r<f.r+f.d;r++)for(let c=f.c;c<f.c+f.w;c++)if(bpTaken(L,'f1',c,r))return 'over';
+    return bpCanPlace('house',f,L)?true:'road' }
+  // 置いてある物ぜんぶが正しいか（寸法の無い物・仮の物はそのまま扱う＝仮の物も場所はふさぐ）
+  function layAllOK(lay){ for(const [k,e] of Object.entries(lay)){ const z=FURN_SIZE[k]; if(!z||!z.ok)continue; if(layCan(lay,k,e)!==true)return false } return true }
+  // 模様替えの1回分：lay・furn の写しを変える（保存はしない）。だめな操作は何も変えず false
+  function layEdit(lay,furn){ return {orig:clone(lay||{}),lay:clone(lay||{}),furn:clone(furn||{}),hist:[]} }
+  const layDo=(E,id,ne)=>{ E.hist.push(clone(E.lay)); if(ne)E.lay[id]=ne; else delete E.lay[id]; return true };
+  function layMove(E,id,pos){ const o=E.lay[id]; if(!o)return false; const ne={...o,...pos,dir:o.dir??0}; if(ne.at==='w'){delete ne.z}else{delete ne.y}
+    return layCan(E.lay,id,ne)===true&&layDo(E,id,ne) }
+  function layTurn(E,id){ const o=E.lay[id], z=FURN_SIZE[id]; if(!o||!z||!z.ok||z.kind==='wall')return false; const i=FURN_TURN.indexOf(o.dir??0);
+    for(let n=1;n<4;n++){ const d=FURN_TURN[(i+n)%4]; if(!layBox(id,d))continue; const ne={...o,dir:d}; return layCan(E.lay,id,ne)===true&&layDo(E,id,ne)?d:false }
+    return false }
+  function layStore(E,id){ const z=FURN_SIZE[id]; return !!E.lay[id]&&!!z&&z.ok&&layDo(E,id,null) }
+  function layPut(E,id,pos){ if(E.lay[id]||!((E.furn[id]||0)>0))return false; const ne={...pos,dir:pos.dir??0}; return layCan(E.lay,id,ne)===true&&layDo(E,id,ne) }
+  function layUndo(E){ const h=E.hist.pop(); if(!h)return false; E.lay=h; return true }   // 1つ前の形にそのまま戻す（並びも同じ）
+  const layCancel=E=>clone(E.orig);
+  function layDone(E){ try{ const o=layClean(E.lay); return layAllOK(o)?o:null }catch(e){ return null } }
   function ensureIntegrity(d){
     INTEG_WARN=[];
     if(!d)return d;
