@@ -3777,6 +3777,7 @@ const K=(()=>{
   let INTEG_WARN=[];
   // ===== v2.7 家具と置いた場所の保存（#266・docs/house_save.md。保存の形は 12/13 承認①）=====
   // furn：家具の数（飾り decor とは分けて持つ）。lay：置いてある物＝品の ID →{at:'h'家・'y'庭・'w'かべ, x, z（かべは y）, dir 向き0〜3, on 乗っている台の ID}
+  // 床・庭の x・z はマス（設計図の列・行）、かべの x・y は掛ける所（8×8）の左上の細かい画素
   // lay に無い物＝持ち物。古い版のために hideDecor も lay に合わせて書く（置いていない飾りは hideDecor:true）。lay が無いデータには何もしない
   let V27_HOME=false;   // 部屋の画面をつなぐ（#264 A1 後半）まで、今のデータに furn・lay を書き込まない
   const FURN_IDS=['dc_sofa','dc_sofa_f1','dc_sofa_f2','dc_sofa_c1','dc_shelf','dc_rug','dc_hplant','dc_bplant','dc_clock','dc_photo_sky'];   // 家具の ID（② 承認済み・ids/ledger.json）
@@ -3790,7 +3791,7 @@ const K=(()=>{
   function layClean(v){
     if(!isO(v)||Object.keys(v).length>100)throw new Error('置いた場所がおかしい'); const o={}, I=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b, bad=()=>{throw new Error('置いた場所がおかしい')};
     for(const [k,e] of Object.entries(v)){
-      if(!KEY_RE.test(k)||!isO(e)||!['h','y','w'].includes(e.at)||!I(e.x,0,99)||!(e.at==='w'?I(e.y,0,99):I(e.z,0,99))||!I(e.dir??0,0,3))bad();
+      if(!KEY_RE.test(k)||!isO(e)||!['h','y','w'].includes(e.at)||!(e.at==='w'?I(e.x,0,255)&&I(e.y,0,255):I(e.x,0,99)&&I(e.z,0,99))||!I(e.dir??0,0,3))bad();   // 床・庭はマス、かべは掛ける所の左上（細かい画素）
       if(e.on!==undefined&&(typeof e.on!=='string'||!KEY_RE.test(e.on)||e.on===k))bad();
       o[k]=keepExtra(e,{at:e.at,x:e.x,...(e.at==='w'?{y:e.y}:{z:e.z}),dir:e.dir??0,...(e.on!==undefined?{on:e.on}:{})}) }   // これからの項目は残す
     return o }
@@ -3808,7 +3809,24 @@ const K=(()=>{
     if(!V27_HOME||!d||isO(d.lay))return d;
     d.furn=isO(d.furn)?d.furn:{}; d.lay={}; const hide=isO(d.hideDecor)?d.hideDecor:{};
     for(const [k,n] of Object.entries(isO(d.decor)?d.decor:{}))if(n>0&&!hide[k]&&DECOR_SPOT[k])d.lay[k]={at:'y',x:DECOR_SPOT[k][0],z:DECOR_SPOT[k][1],dir:0};
+    furnGive(d,furnStartPlan(true));   // ここに来るのは v2.7 の形になる前のデータ＝前から遊んでいる人（初めての人は「育てる！」で furnStartPlan(false)）
+    if(!v27Got()&&!FURN_GIFT3.some(k=>d.furn[k]>0))for(const k of FURN_GIFT3)d.furn[k]=1;   // まるい・木・さくら色のソファを1回だけ持ち物へ。印は保存できてから（furnSync）
     return d }
+  // ===== v2.7 #268：家具を配る準備（docs/house_save.md「配る」）。場所は #272 の startItems =====
+  // 全員：本棚・ラグ・左の大きな植物・つり下げの植物・時計（扉の上）を置いた形、写真（空）は持ち物。前から遊んでいる人：今のソファも置いたまま
+  const FURN_START={dc_shelf:{at:'h',x:14,z:3,dir:0},dc_rug:{at:'h',x:8,z:11,dir:0},dc_bplant:{at:'h',x:3,z:8,dir:0},dc_hplant:{at:'w',x:92,y:82,dir:0},dc_clock:{at:'w',x:164,y:8,dir:0}};
+  const FURN_SOFA={at:'h',x:5,z:8,dir:0}, FURN_GIFT3=['dc_sofa_f1','dc_sofa_f2','dc_sofa_c1'];
+  function furnStartPlan(old){ const furn={dc_photo_sky:1}, lay=clone(FURN_START); for(const k in FURN_START)furn[k]=1; if(old){furn.dc_sofa=1;lay.dc_sofa=clone(FURN_SOFA)} return {furn,lay} }
+  function furnGive(d,plan){ for(const [k,n] of Object.entries(plan.furn))d.furn[k]=Math.max(d.furn[k]||0,n); for(const [k,e] of Object.entries(plan.lay))if(!d.lay[k])d.lay[k]=e }   // 1種類1個（#105）：持っている物は増やさない
+  const v27Got=()=>{ const D=DEXS||dexRead(); return !!(D&&isO(D.achv)&&typeof D.achv.v27_home==='number') };   // ③ 図鑑の印（「最初から」でも消えない＝二度と配らない）
+  // 初めて遊ぶ人に今のソファを贈る（持ち物へ・置くのは自分。いつ贈るかは画面につなぐ時に）。持っていれば何もしない
+  function furnGiftSofa(d){ if(!d||!isO(d.furn)||d.furn.dc_sofa>0)return false; d.furn.dc_sofa=1; return true }
+  // セーブ本体にソファ3つが保存できてから図鑑に印を書く（書く途中で閉じた・図鑑に書けなかった → 次に書き直す。二重に配らない）
+  function furnSync(){
+    if(LOCK||!V27_HOME||!S||!isO(S.furn)||!FURN_GIFT3.every(k=>S.furn[k]>0)||v27Got())return;
+    let st=null; try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return}
+    if(!isO(st)||!isO(st.furn)||!FURN_GIFT3.every(k=>st.furn[k]>0))return;
+    if(!DEXS)DEXS=dexRead()||dexNew(); if(!isO(DEXS.achv))DEXS.achv={}; DEXS.achv.v27_home=Date.now(); dexDirty=true; dexFlush() }
   // 「最初から」で残すもの：家具の数と、家具の置いた場所（飾りは消えるので入れない）
   const furnKeepOf=d=>(isO(d.furn)||isO(d.lay))?{furn:furnClean(d.furn||{}),lay:Object.fromEntries(Object.entries(layClean(d.lay||{})).filter(([k])=>!isDecor(k)))}:null;
   function ensureIntegrity(d){
@@ -4883,6 +4901,7 @@ const K=(()=>{
     try{const kp=JSON.parse(localStorage.getItem(COINKEEP)||'null');if(isO(kp)){S.coin=kp;S.coin.n=0}}catch(e){}
     try{const sk=JSON.parse(localStorage.getItem(SECKEEP)||'null');if(isO(sk))S.secret=sk}catch(e){}
     try{const fk=JSON.parse(localStorage.getItem(FURNKEEP)||'null');if(isO(fk)){S.furn=furnClean(fk.furn||{});S.lay=layClean(fk.lay||{})}}catch(e){}   // v2.7 #266
+    if(V27_HOME&&!isO(S.lay))Object.assign(S,furnStartPlan(false));   // v2.7 #268：初めて遊ぶ人はソファ無しの最初の家具
     ensureIntegrity(S);
     careInit(S);
     $('ksetup').classList.remove('on');if(save())try{localStorage.removeItem(COINKEEP);localStorage.removeItem(SECKEEP);localStorage.removeItem(FURNKEEP)}catch(e){}coinWait=Date.now()+2500;ui();draw();say('種をタップして、芽を出させよう')};
@@ -4942,7 +4961,7 @@ const K=(()=>{
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{newsTick()}catch(e){} try{hintTick()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{newsTick()}catch(e){} try{hintTick()}catch(e){} try{furnSync()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
