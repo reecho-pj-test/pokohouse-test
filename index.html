@@ -817,6 +817,9 @@ img.pcd{image-rendering:pixelated}
 #kedundo img,#kedic img{width:24px;height:24px;display:block;margin:auto}
 #kid #kedsel.on{display:flex;position:absolute;z-index:6;gap:6px}#kedsel button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:2px 8px;border:2px solid #79634F;border-radius:12px;background:#fff8e8;color:#3a2f45;font-weight:900;font-size:13px}
 #keddot{display:flex;gap:3px;margin-top:2px}#keddot i{width:6px;height:6px;border-radius:50%;border:1px solid #3a2f45;background:#fff}#keddot i.on{background:#3a2f45}#keddot i.no{background:#bbb;border-color:#999}
+#kid.kedit #kcv{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kedring{display:none;position:absolute;z-index:8;width:44px;height:44px;border-radius:50%;pointer-events:none}#kedring.on{display:block;animation:kedring .35s linear forwards}
+@keyframes kedring{from{box-shadow:0 0 0 2px rgba(255,243,160,.4) inset;transform:scale(.6)}to{box-shadow:0 0 0 6px #fff3a0 inset,0 0 0 2px #79634F;transform:scale(1)}}
 #kid.kedit button:not(.ked){pointer-events:none}#kid.kedit #kbub,#kid.kedit #kword{display:none}#kid.kedit #knav,#kid.kedit #kset{opacity:.45}
 </style>
 </head>
@@ -1758,7 +1761,7 @@ const K=(()=>{
     for(const f of B.fixtures)if(!f.front&&ROOM_ART.fx[f.id])ROOM_ART.fx[f.id](f,p);
     ROOM_ART.paper.white(B.walls.find(w=>w.id==='underLoft'));   // ロフトの下の白いかべは、ロフトの床の手前
   }
-  function roomFront(p=per()){ ROOM_ART.light(p) }   // 柱・柵は roomFurn で足もとの線の順に描く（2匹より奥なら2匹の前に出ない）
+  function roomFront(p=per()){ ROOM_ART.light(p); if(ED)edMark() }   // 柱・柵は roomFurn で足もとの線の順に描く（2匹より奥なら2匹の前に出ない）
   // 設計図にあって絵が無い物（テスト用）。扉・窓は穴として描く
   function roomArtMissing(){ const B=BP.house, out=[];
     for(const w of B.walls)if(!ROOM_ART.paper[w.paper])out.push('壁紙 '+w.paper);
@@ -1891,12 +1894,12 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   function roomFurn(front){   // 0：2匹より奥（ラグ→かべの物→床の家具を足もとの奥から）・1：2匹より手前の床の家具
     if(!front)ROOM_DRAWN=[];
     const L=[];
-    for(const [id,e] of Object.entries(roomLay())){ if(!FURN_ART[id]||(e.at!=='h'&&e.at!=='w'))continue; const sp=furnSprite(id,e.dir); if(!sp)continue;
+    for(const [id,e0] of Object.entries(roomLay())){ const e=ED&&ED.drag&&ED.drag.id===id?{...e0,...ED.drag.pos}:e0; if(!FURN_ART[id]||(e.at!=='h'&&e.at!=='w'))continue; const sp=furnSprite(id,e.dir); if(!sp)continue;
       if(e.at==='w')L.push({id,k:-1e6+e.y,x:e.x-sp.ax,y:e.y-sp.ay,sp,oy:0});   // かべの物：掛ける所の左上
       else{ const ox=4+8*e.x, oy=98+4*(e.z+sp.rows); L.push({id,k:FURN_FLAT.has(id)?-2e6:oy,x:ox-sp.ax,y:oy-sp.ay,sp,oy:FURN_FLAT.has(id)?0:oy}) } }   // 床：外枠の左奥のマス→足もとの左手前（#277）
     for(const f of BP.house.fixtures)if(f.front)L.push({id:f.id,k:f.block[3],oy:f.block[3],fx:f});   // 柱・柵も足もとの線（四角の手前のはし）で並べる
     L.sort((a,b)=>a.k-b.k);
-    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} if(ED){o.x+=edShake(o.id);edGlow(o)} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
+    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} if(ED){o.x+=edShake(o.id);o.y-=edLift(o.id);edGlow(o)} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
     if(!front)ROOM_DRAWN.push({id:'pets'}) }
   // ===== v2.7 #267 D-1：模様替え（テストサイトだけ）。入る・出る・タップで回す／しまう・↶・やめる・決定（docs/house_layout.md「画面」）=====
   // 判定は layEdit の写しだけを変える。決定はテストサイトでは保存しない（依頼者・PM 12/14：読み直すと最初の置き方）。LAY_SAVE は将来セーブにつなぐ所
@@ -1920,7 +1923,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     return EDUI }
   function edEnter(){ if(ED||!edOK())return; const furn=isO(S.furn)&&isO(S.lay)?S.furn:(ROOM_PREV_FURN||furnStartPlan(true).furn);
     ED=layEdit(roomLay(),furn); ED.sel=null; ED.shake=null; EDKEY=''; $('kid').classList.add('kedit'); SND.sfx.btn() }
-  function edEnd(){ ED=null; EDKEY=''; $('kid').classList.remove('kedit') }
+  function edEnd(){ if(ED&&ED.drag)clearTimeout(ED.drag.timer); ED=null; EDKEY=''; $('kid').classList.remove('kedit'); try{edRing(false)}catch(e){} }
   function edCancel(){ if(!ED)return; SND.sfx.btn(); edEnd() }   // やめる：模様替えの前の形のまま（写しを捨てる）
   function edDone(){ if(!ED)return; const d=layDone(ED); if(!d)return;   // 決定：全部正しい時だけ
     if(LAY_SAVE){ S.lay=d; S.furn=ED.furn; save() } else { ROOM_PREV=d; ROOM_PREV_FURN=ED.furn }
@@ -1937,14 +1940,54 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
         p=d===0?[(x0+x1)/2,y1+2,0]:d===2?[(x0+x1)/2,y0-2,2]:d===1?[x1+2,(y0+y1)/2,1]:[x0-2,(y0+y1)/2,3]; g.fillStyle='#e0405a';
         for(let i=0;i<4;i++){ const w=7-i*2; if(p[2]===0)RF(p[0]-w/2,p[1]+i,w,1,'#e0405a'); else if(p[2]===2)RF(p[0]-w/2,p[1]-i,w,1,'#e0405a'); else if(p[2]===1)RF(p[0]+i,p[1]-w/2,1,w,'#e0405a'); else RF(p[0]-i,p[1]-w/2,1,w,'#e0405a') } } } }
   // タップ：いちばん手前の動かせる物を選ぶ（何も無い所で選ぶのをやめる）。ふだんの なでる・話す は呼ばない
-  function edTap(e){ const fx=(Math.round(camX)+e.offsetX/cv.clientWidth*LW())*4, fy=(e.offsetY/cv.clientHeight*LH()-(LH()-48))*4;
-    let hit=null; for(let i=ROOM_DRAWN.length-1;i>=0;i--){ const d=ROOM_DRAWN[i]; if(d.bb&&edMov(d.id)&&ED.lay[d.id]&&fx>=d.bb[0]&&fx<d.bb[2]&&fy>=d.bb[1]&&fy<d.bb[3]){hit=d.id;break} }
+  const edF=e=>[(Math.round(camX)+e.offsetX/cv.clientWidth*LW())*4,(e.offsetY/cv.clientHeight*LH()-(LH()-48))*4];   // 画面の点 → 細かい画素 F
+  function edHit(fx,fy){ for(let i=ROOM_DRAWN.length-1;i>=0;i--){ const d=ROOM_DRAWN[i]; if(d.bb&&edMov(d.id)&&ED.lay[d.id]&&fx>=d.bb[0]&&fx<d.bb[2]&&fy>=d.bb[1]&&fy<d.bb[3])return d.id } return null }
+  function edTap(e){ if(Date.now()-(ED.upAt||0)<450)return; const [fx,fy]=edF(e), hit=edHit(fx,fy);
     if(hit!==ED.sel){ ED.sel=hit; EDKEY=''; if(hit)SND.sfx.pop() } }
+  // ===== v2.7 #267 D-2：長押しで動かす（約0.35秒・既承認。0.26秒案は不採用）=====
+  // 押す→指のまわりに輪→0.35秒で持ち上げ（指の少し上に浮く）→ 置ける所は緑のマス・置けない所は赤のマス＋✗ → 離すと置く（ポンと弾む）／置けなければ元の場所へ「そこには置けません」
+  const ED_HOLD=350, ED_MOVE=8, ED_LIFT=24;   // 長押しの時間・それより前に動いたらやめる指の距離（画面の px）・指から上へ浮かせる距離（F）
+  const ED_HANG=Object.values(BP.house.hang).flat();
+  let ED_MARK=null;   // 最後に描いた印（テスト用）：{cells, ok, x}
+  const edLift=id=>{ if(!ED)return 0; if(ED.drag&&ED.drag.id===id&&ED.drag.on)return 6; const p=ED.pop; if(p&&p.id===id){ const t=Date.now()-p.t; if(t<260)return Math.round(Math.sin(t/260*Math.PI)*4); ED.pop=null } return 0 };
+  function edRing(on,cx,cy){ const U=edUI(); if(!U.ring){U.ring=document.createElement('div');U.ring.id='kedring';cv.parentElement.appendChild(U.ring)}
+    U.ring.classList.toggle('on',!!on); if(on){U.ring.style.left=(cx-22)+'px';U.ring.style.top=(cy-22)+'px'} }
+  // 指の点（F）→ 置く場所の候補（床：外枠の左奥のマス／かべ：いちばん近い掛ける所の左上）
+  function edCand(id,fx,fy){ const o=ED.lay[id], z=FURN_SIZE[id], cy=fy-ED_LIFT;
+    if(z.kind==='wall'){ const tx=fx-z.img[0]/2, ty=cy-z.img[1]/2; let best=null,bd=1e9; for(const [x,y] of ED_HANG){const d=(x-tx)**2+(y-ty)**2; if(d<bd){bd=d;best=[x,y]}}
+      return {at:'w',x:best[0],y:best[1],dir:o.dir??0} }
+    const b=layBox(id,o.dir); return {at:'h',x:Math.round((fx-4)/8-b.w/2),z:Math.round((cy-98)/4-b.d/2),dir:o.dir??0} }
+  function edDown(e){ if(!ED||ED.drag||e.button>0)return; const [fx,fy]=edF(e), id=edHit(fx,fy); if(!id)return;
+    const r=cv.getBoundingClientRect(), q=cv.parentElement.getBoundingClientRect(), D={id,on:false,x0:e.clientX,y0:e.clientY,pid:e.pointerId,pos:null,ok:true};
+    ED.drag=D; edRing(true,e.clientX-q.left,e.clientY-q.top);
+    D.timer=setTimeout(()=>{ if(ED&&ED.drag===D){ D.on=true; ED.sel=id; EDKEY=''; edRing(false); SND.sfx.pop(); try{cv.setPointerCapture(D.pid)}catch(err){} edMoveTo(fx,fy) } },ED_HOLD) }
+  function edMoveTo(fx,fy){ const D=ED.drag; const c=edCand(D.id,fx,fy); D.pos=c; D.ok=layCan(ED.lay,D.id,c)===true; D.x=c.x; D.z=c.z; D.y=c.y }
+  function edMove(e){ const D=ED&&ED.drag; if(!D)return;
+    if(!D.on){ if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)>ED_MOVE){clearTimeout(D.timer); ED.drag=null; edRing(false)} return }
+    e.preventDefault(); D.cx=e.offsetX; const [fx,fy]=edF(e); edMoveTo(fx,fy) }
+  function edUp(e){ const D=ED&&ED.drag; if(!D)return; clearTimeout(D.timer); edRing(false); ED.drag=null; if(!D.on)return;
+    ED.upAt=Date.now(); const o=ED.lay[D.id], same=D.pos&&D.pos.x===o.x&&(D.pos.at==='w'?D.pos.y===o.y:D.pos.z===o.z);
+    if(D.pos&&D.ok&&!same){ layMove(ED,D.id,D.pos.at==='w'?{at:'w',x:D.pos.x,y:D.pos.y}:{at:'h',x:D.pos.x,z:D.pos.z}); SND.sfx.pop(); EDKEY='' }
+    else if(!same){ ktoast('そこには置けません') }
+    ED.pop={id:D.id,t:Date.now()} }
+  cv.addEventListener('pointerdown',edDown); cv.addEventListener('pointermove',edMove,{passive:false});
+  cv.addEventListener('pointerup',edUp); cv.addEventListener('pointercancel',e=>{ const D=ED&&ED.drag; if(D){clearTimeout(D.timer);edRing(false);ED.drag=null} });
+  // 持ち上げたまま画面のはし（左右 28px）に来ると、部屋を少しずつ動かす（部屋の外は見せない）
+  function edEdge(){ const D=ED&&ED.drag; if(!D||!D.on||D.cx==null)return; const W=cv.clientWidth, mx=Math.max(0,64-LW()); if(ED.cam==null)ED.cam=camX;
+    const v=D.cx<28?-0.4:D.cx>W-28?0.4:0; if(v){ED.cam=Math.max(0,Math.min(mx,ED.cam+v)); camX=ED.cam} }
+  // 床のマス（緑／赤）と ✗、かべは掛ける所の枠
+  function edMark(){ const D=ED&&ED.drag; ED_MARK=null; if(!D||!D.on||!D.pos)return; const c=D.ok?'rgba(80,200,110,.45)':'rgba(230,60,70,.5)', L=D.ok?'#2f8f4a':'#b8283a';
+    let r; if(D.pos.at==='w'){ const z=FURN_SIZE[D.id]; r=[D.pos.x,D.pos.y,z.img[0],z.img[1]]; RF(r[0],r[1],r[2],r[3],c); ED_MARK={cells:0,ok:D.ok,x:!D.ok} }
+    else{ const b=layBox(D.id,D.pos.dir); let n=0; for(let i=0;i<b.w;i++)for(let j=0;j<b.d;j++){ RF(4+8*(D.pos.x+i),98+4*(D.pos.z+j),8,4,c); RF(4+8*(D.pos.x+i),98+4*(D.pos.z+j),8,1,L); n++ }
+      r=[4+8*D.pos.x,98+4*D.pos.z,8*b.w,4*b.d]; ED_MARK={cells:n,ok:D.ok,x:!D.ok} }
+    RF(r[0],r[1],r[2],1,L); RF(r[0],r[1]+r[3]-1,r[2],1,L); RF(r[0],r[1],1,r[3],L); RF(r[0]+r[2]-1,r[1],1,r[3],L);
+    if(!D.ok){ const k=Math.min(r[2],r[3]*2)-4, x0=r[0]+r[2]/2-k/2, y0=r[1]+r[3]/2-k/4; for(let i=0;i<k;i+=1){RF(x0+i,y0+i/2,2,2,'#fff');RF(x0+k-i,y0+i/2,2,2,'#fff')} } }
   // 毎フレーム：ボタン・帯・↻ としまう の出し入れと場所（変わった時だけ書きかえる）
-  function edTick(){ if(!ROOM_ON())return; const U=edUI();
+  function edTick(){ if(!ROOM_ON())return; const U=edUI(); edEdge();
     if(ED&&!edOK()){edEnd()}   // 庭に出た・ほかの画面・読み込みの問題：何も保存せず終わる
     U.btn.classList.toggle('on',!ED&&edOK()); U.band.classList.toggle('on',!!ED); $('kedundo').disabled=!(ED&&ED.hist.length);
-    const sel=ED&&ED.sel&&ED.lay[ED.sel]?ED.sel:null; U.sel.classList.toggle('on',!!sel); if(!sel)return;
+    const sel=ED&&ED.sel&&ED.lay[ED.sel]&&!(ED.drag&&ED.drag.on)?ED.sel:null;   // 持ち上げている間は ↻・しまう を出さない
+    U.sel.classList.toggle('on',!!sel); if(!sel)return;
     const e=ED.lay[sel], z=FURN_SIZE[sel], tb=$('kedturn'), key=sel+'|'+JSON.stringify(e)+'|'+Object.keys(ED.lay).length;
     if(key!==EDKEY){ EDKEY=key; const turn=z.kind!=='wall'||z.flip; tb.style.display=turn?'':'none';
       if(turn){ $('kedic').innerHTML=U.im(z.kind==='wall'?'flip':'turn'); const ds=z.kind==='wall'?[]:FURN_TURN.filter(d=>layBox(sel,d));
@@ -2242,7 +2285,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   }
   function draw(){
     fit(); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); gBase();
-    const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()&&!roomView()?Math.max(0,Math.min(64-VW,x-VW/2)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
+    const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()&&!roomView()?Math.max(0,Math.min(64-VW,x-VW/2)):ED&&ED.cam!=null?Math.max(0,Math.min(Math.max(0,64-VW),ED.cam)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
     camX+=(want-camX)*0.08; camX=Math.max(0,Math.min(Math.max(0,64-VW),camX)); const cx=Math.round(camX);   // v2.2b：画面の幅が変わった直後でも、背景（64ドット）の外を見せない（右に空いた帯が出ない）
     skyTop(); g.setTransform(RES,0,0,RES,-cx*RES,(LH()-48)*RES);
     drawMain(); gBase(); drawFlash(); roomFade(); try{navHomeLabel()}catch(e){} try{edTick()}catch(e){}   // v2.7 #264：下のボタンの文字（変わった時だけ書きかえる）・#267 模様替えのボタン
