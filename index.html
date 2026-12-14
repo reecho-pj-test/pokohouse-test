@@ -808,6 +808,16 @@ img.pcd{image-rendering:pixelated}
 @media (max-height:520px){.ios-br #kid .kprof{margin-top:9px}}
 /* #109：部屋を広くするため上部を少し詰める（段の間も詰めて、部屋の高さを変更前より小さくしない。名前・ゲージを少し細く、コインとログインボーナスの四角を46px） */
 #kname2{line-height:18px!important;font-size:17px}#kid .kpmain{gap:1px!important}#kid .kpr3{margin-top:2px!important}.kpr3r .kcoin,#kid .kpr3r #klbbtn{width:46px!important;height:46px!important}.knext{height:46px!important}.kpra .kbar{height:14px}.kpra .kbar em{width:18px;height:16px;margin:-8px 0 0 -9px}.kpra .kbar em img.pcd{width:18px;height:16px}#kaffn img.pxn{width:auto!important;height:21px!important}#kid .kpr3{margin-top:4px}#kid .kpfc{gap:1px}#kid .kpfc #kstage{line-height:12px}@media (max-height:700px){.kpr3r .kcoin,#kid .kpr3r #klbbtn{width:44px!important;height:44px!important}.knext{height:44px!important}#kaffg{flex-direction:row!important;align-items:baseline;gap:2px;line-height:1!important}#kname2{line-height:16px!important;font-size:16px}#kaffn img.pxn{height:16px!important}#kid .kpface{width:34px;height:34px}#kid .kpface img{width:24px;height:24px}#kid .kpr3{margin-top:1px!important}}
+#kid .kscene>.ked{display:none}#kid #kedbtn.on{display:block;position:absolute;left:4px;top:4px;z-index:6;height:32px;padding:0 10px;border:2px solid #79634F;border-radius:99px;background:#fff8e8;color:#3a2f45;font-weight:900;font-size:12px;line-height:1;box-shadow:0 2px 0 #79634F}
+#kid:has(#kword.on) #kedbtn.on{top:44px}   /* ことばの付せんが出ている時はその下 */
+#kid #kedband.on{display:block;position:absolute;left:4px;right:4px;top:4px;z-index:7;padding:4px 6px;border:2px solid #79634F;border-radius:10px;background:#fff8e8;color:#3a2f45;text-align:center}
+#kedband .r1{display:flex;align-items:center;gap:4px}#kedband .r1 b{flex:1;font-size:13px;white-space:nowrap}#kedband .r2{font-size:10px;line-height:13px;margin-top:2px}
+#kedband button{display:block;min-height:36px;padding:0 8px;border:2px solid #79634F;border-radius:9px;background:#fff;font-weight:900;font-size:12px;color:#3a2f45}
+#kedband #kedok{min-width:64px;background:#ffd84d;font-size:14px}#kedband #kedundo{min-width:40px;padding:0 6px}#kedband #kedundo:disabled{opacity:.35}
+#kedundo img,#kedic img{width:24px;height:24px;display:block;margin:auto}
+#kid #kedsel.on{display:flex;position:absolute;z-index:6;gap:6px}#kedsel button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:2px 8px;border:2px solid #79634F;border-radius:12px;background:#fff8e8;color:#3a2f45;font-weight:900;font-size:13px}
+#keddot{display:flex;gap:3px;margin-top:2px}#keddot i{width:6px;height:6px;border-radius:50%;border:1px solid #3a2f45;background:#fff}#keddot i.on{background:#3a2f45}#keddot i.no{background:#bbb;border-color:#999}
+#kid.kedit button:not(.ked){pointer-events:none}#kid.kedit #kbub,#kid.kedit #kword{display:none}#kid.kedit #knav,#kid.kedit #kset{opacity:.45}
 </style>
 </head>
 <body>
@@ -1765,7 +1775,7 @@ const K=(()=>{
     return false }
   // 下の「ホーム」で家⇄庭（テストサイトだけ）。ホームにいる時だけ、庭「おうちへ」・家の中「にわへ」（依頼者 12/14 承認の文）。ほかの画面が開いている時は「ホーム」
   let NAVLBL='';
-  const navRoomOn=()=>ROOM_ON()&&!!S&&S.stage!=='seed'&&!S.explore&&!LOCK&&!modalOpen();
+  const navRoomOn=()=>ROOM_ON()&&!!S&&S.stage!=='seed'&&!S.explore&&!LOCK&&!modalOpen()&&!ED;
   function navHomeLabel(){ const b=document.querySelector('#knav [data-nav=home]'); if(!b)return;
     const at=navRoomOn(), lb=at?(VIEW==='house'?'にわへ':'おうちへ'):'ホーム', ic=at&&VIEW==='house'?'tree':'house';
     if(lb===NAVLBL)return; NAVLBL=lb; b.innerHTML=`<em data-ic="${ic}"><img class="pix bi" src="${ICON(ic)}"></em>${lb}` }
@@ -1876,7 +1886,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     return FURN_SP[key]=sp }
   // どこに描くか：置いた場所（lay）。家具を配っていない人には、テストサイトだけ保存しない見本（最初の家具＋今のソファ・依頼者 12/14）
   let ROOM_PREV=null, ROOM_DRAWN=[];
-  const roomLay=()=>isO(S&&S.lay)?S.lay:(ROOM_ON()?(ROOM_PREV||(ROOM_PREV=furnStartPlan(true).lay)):{});
+  const roomLay=()=>ED?ED.lay:isO(S&&S.lay)?S.lay:(ROOM_ON()?(ROOM_PREV||(ROOM_PREV=furnStartPlan(true).lay)):{});   // 模様替え中（#267）はその写し
   const PET_FOOT=188;   // 2匹の足もとの線（今の 47 ドット）
   function roomFurn(front){   // 0：2匹より奥（ラグ→かべの物→床の家具を足もとの奥から）・1：2匹より手前の床の家具
     if(!front)ROOM_DRAWN=[];
@@ -1886,8 +1896,63 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
       else{ const ox=4+8*e.x, oy=98+4*(e.z+sp.rows); L.push({id,k:FURN_FLAT.has(id)?-2e6:oy,x:ox-sp.ax,y:oy-sp.ay,sp,oy:FURN_FLAT.has(id)?0:oy}) } }   // 床：外枠の左奥のマス→足もとの左手前（#277）
     for(const f of BP.house.fixtures)if(f.front)L.push({id:f.id,k:f.block[3],oy:f.block[3],fx:f});   // 柱・柵も足もとの線（四角の手前のはし）で並べる
     L.sort((a,b)=>a.k-b.k);
-    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
+    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} if(ED){o.x+=edShake(o.id);edGlow(o)} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
     if(!front)ROOM_DRAWN.push({id:'pets'}) }
+  // ===== v2.7 #267 D-1：模様替え（テストサイトだけ）。入る・出る・タップで回す／しまう・↶・やめる・決定（docs/house_layout.md「画面」）=====
+  // 判定は layEdit の写しだけを変える。決定はテストサイトでは保存しない（依頼者・PM 12/14：読み直すと最初の置き方）。LAY_SAVE は将来セーブにつなぐ所
+  const LAY_SAVE=false;
+  let ED=null, ROOM_PREV_FURN=null, EDUI=null, EDKEY='';
+  const edMov=id=>!!(FURN_SIZE[id]&&FURN_SIZE[id].ok);
+  const edOK=()=>roomView()&&!LOCK&&!modalOpen()&&(LAY_SAVE||!isO(S.lay));
+  const edPix=(rows,col)=>{ const c=document.createElement('canvas'); c.width=rows[0].length; c.height=rows.length; const x=c.getContext('2d'); x.fillStyle=col;
+    rows.forEach((r,y)=>[...r].forEach((ch,i)=>{ if(ch==='#')x.fillRect(i,y,1,1) })); return c.toDataURL() };
+  const ED_IC={turn:['..####...','.#....#.#','#......##','#.....###','#........','#.......#','.#.....#.','..#####..','.........'],
+    undo:['..#......','.##......','#######..','.##....#.','..#.....#','........#','.......#.','..#####..','.........'],
+    flip:['.........','..#...#..','.##...##.','#########','.##...##.','..#...#..','.........','.........','.........']};
+  function edUI(){ if(EDUI)return EDUI; const sc=document.querySelector('#kid .kscene'), el=(t,id,h)=>{const e=document.createElement(t); e.id=id; e.className='ked'; if(h)e.innerHTML=h; sc.appendChild(e); return e};
+    const im=k=>`<img class="pix" alt="" src="${edPix(ED_IC[k],'#3a2f45')}">`;
+    EDUI={btn:el('button','kedbtn','模様替え'),
+      band:el('div','kedband','<div class="r1"><button class="ked" id="kedno">やめる</button><b>模様替え中</b><button class="ked" id="kedundo">'+im('undo')+'</button><button class="ked" id="kedok">決定</button></div><div class="r2">物を長押しすると動かせます<br>タップで向きを変えられます</div>'),
+      sel:el('div','kedsel','<button class="ked" id="kedturn"><span id="kedic"></span><span id="keddot"></span></button><button class="ked" id="kedstore">しまう</button>'), im};
+    EDUI.btn.onclick=e=>{e.stopPropagation(); edEnter()}; $('kedno').onclick=e=>{e.stopPropagation(); edCancel()}; $('kedok').onclick=e=>{e.stopPropagation(); edDone()};
+    $('kedundo').onclick=e=>{e.stopPropagation(); if(ED&&layUndo(ED)){SND.sfx.btn(); if(ED.sel&&!ED.lay[ED.sel])ED.sel=null; EDKEY=''}};
+    $('kedturn').onclick=e=>{e.stopPropagation(); edTurn()}; $('kedstore').onclick=e=>{e.stopPropagation(); if(ED&&ED.sel&&layStore(ED,ED.sel)){SND.sfx.btn(); ED.sel=null; EDKEY=''}};
+    return EDUI }
+  function edEnter(){ if(ED||!edOK())return; const furn=isO(S.furn)&&isO(S.lay)?S.furn:(ROOM_PREV_FURN||furnStartPlan(true).furn);
+    ED=layEdit(roomLay(),furn); ED.sel=null; ED.shake=null; EDKEY=''; $('kid').classList.add('kedit'); SND.sfx.btn() }
+  function edEnd(){ ED=null; EDKEY=''; $('kid').classList.remove('kedit') }
+  function edCancel(){ if(!ED)return; SND.sfx.btn(); edEnd() }   // やめる：模様替えの前の形のまま（写しを捨てる）
+  function edDone(){ if(!ED)return; const d=layDone(ED); if(!d)return;   // 決定：全部正しい時だけ
+    if(LAY_SAVE){ S.lay=d; S.furn=ED.furn; save() } else { ROOM_PREV=d; ROOM_PREV_FURN=ED.furn }
+    edEnd(); SND.sfx.btn(); ktoast('模様替えしました') }
+  function edTurn(){ if(!ED||!ED.sel)return; const r=layTurn(ED,ED.sel); if(r===false){ED.shake={id:ED.sel,t:Date.now()}; return} SND.sfx.btn(); EDKEY='' }   // 0（正面）も成功
+  const edShake=id=>{ const k=ED&&ED.shake; if(!k||k.id!==id)return 0; const t=Date.now()-k.t; if(t>360){ED.shake=null;return 0} return Math.round(Math.sin(t/30)*3*(1-t/360)) };
+  // 光る：動かせる物の形にそって（絵の形の影を上下左右に1F）。選んでいる物は強く
+  function edGlow(o){ if(!edMov(o.id))return; const sp=o.sp; if(!sp.sil){ const c=document.createElement('canvas'); c.width=sp.cv.width; c.height=sp.cv.height; const x=c.getContext('2d');
+      x.drawImage(sp.cv,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#fff3a0'; x.fillRect(0,0,c.width,c.height); sp.sil=c }
+    const on=ED.sel===o.id, a=on?0.95:0.45+0.3*Math.sin(Date.now()/260); g.globalAlpha=a;
+    for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]].concat(on?[[-2,0],[2,0],[0,-2],[0,2]]:[]))g.drawImage(sp.sil,(o.x+dx)/4,(o.y+dy)/4,sp.cv.width/4,sp.cv.height/4);
+    g.globalAlpha=1;
+    if(on){ const e=ED.lay[o.id], b=e.at==='h'&&layBox(o.id,e.dir); if(b){ const x0=4+8*e.x, y0=98+4*e.z, x1=x0+8*b.w, y1=y0+4*b.d, d=e.dir||0,   // 床に小さな ▼：前の向き
+        p=d===0?[(x0+x1)/2,y1+2,0]:d===2?[(x0+x1)/2,y0-2,2]:d===1?[x1+2,(y0+y1)/2,1]:[x0-2,(y0+y1)/2,3]; g.fillStyle='#e0405a';
+        for(let i=0;i<4;i++){ const w=7-i*2; if(p[2]===0)RF(p[0]-w/2,p[1]+i,w,1,'#e0405a'); else if(p[2]===2)RF(p[0]-w/2,p[1]-i,w,1,'#e0405a'); else if(p[2]===1)RF(p[0]+i,p[1]-w/2,1,w,'#e0405a'); else RF(p[0]-i,p[1]-w/2,1,w,'#e0405a') } } } }
+  // タップ：いちばん手前の動かせる物を選ぶ（何も無い所で選ぶのをやめる）。ふだんの なでる・話す は呼ばない
+  function edTap(e){ const fx=(Math.round(camX)+e.offsetX/cv.clientWidth*LW())*4, fy=(e.offsetY/cv.clientHeight*LH()-(LH()-48))*4;
+    let hit=null; for(let i=ROOM_DRAWN.length-1;i>=0;i--){ const d=ROOM_DRAWN[i]; if(d.bb&&edMov(d.id)&&ED.lay[d.id]&&fx>=d.bb[0]&&fx<d.bb[2]&&fy>=d.bb[1]&&fy<d.bb[3]){hit=d.id;break} }
+    if(hit!==ED.sel){ ED.sel=hit; EDKEY=''; if(hit)SND.sfx.pop() } }
+  // 毎フレーム：ボタン・帯・↻ としまう の出し入れと場所（変わった時だけ書きかえる）
+  function edTick(){ if(!ROOM_ON())return; const U=edUI();
+    if(ED&&!edOK()){edEnd()}   // 庭に出た・ほかの画面・読み込みの問題：何も保存せず終わる
+    U.btn.classList.toggle('on',!ED&&edOK()); U.band.classList.toggle('on',!!ED); $('kedundo').disabled=!(ED&&ED.hist.length);
+    const sel=ED&&ED.sel&&ED.lay[ED.sel]?ED.sel:null; U.sel.classList.toggle('on',!!sel); if(!sel)return;
+    const e=ED.lay[sel], z=FURN_SIZE[sel], tb=$('kedturn'), key=sel+'|'+JSON.stringify(e)+'|'+Object.keys(ED.lay).length;
+    if(key!==EDKEY){ EDKEY=key; const turn=z.kind!=='wall'||z.flip; tb.style.display=turn?'':'none';
+      if(turn){ $('kedic').innerHTML=U.im(z.kind==='wall'?'flip':'turn'); const ds=z.kind==='wall'?[]:FURN_TURN.filter(d=>layBox(sel,d));
+        $('keddot').innerHTML=ds.map(d=>`<i class="${d===(e.dir||0)?'on':layCan(ED.lay,sel,{...e,dir:d})===true?'':'no'}"></i>`).join('') } }
+    const d=ROOM_DRAWN.find(q=>q.id===sel); if(!d||!d.bb)return; const sc=cv.parentElement, W=cv.clientWidth, H=cv.clientHeight, cx=Math.round(camX),
+      px=v=>cv.offsetLeft+(v/4-cx)/LW()*W, py=v=>cv.offsetTop+(v/4+(LH()-48))/LH()*H, w=U.sel.offsetWidth, h=U.sel.offsetHeight, top0=U.band.offsetTop+U.band.offsetHeight+2;
+    let L=(px(d.bb[0])+px(d.bb[2]))/2-w/2, T=py(d.bb[1])-h-4; if(T<top0)T=Math.min(sc.clientHeight-h-2,py(d.bb[3])+4);
+    U.sel.style.left=Math.max(2,Math.min(sc.clientWidth-w-2,L))+'px'; U.sel.style.top=Math.max(top0,T)+'px' }
   function scene(){
     if(roomView()){roomScene();roomFurn(0);return}   // v2.7 #264：家の中（テストサイトだけ）
     const p=per(); if(!bgReady(p)){sceneOld();return}
@@ -2180,7 +2245,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     const VW=LW(), want=VW<64&&S&&S.stage!=='seed'&&!favHere()&&!roomView()?Math.max(0,Math.min(64-VW,x-VW/2)):(64-VW)/2;   // お気に入りがいるときは真ん中に固定（2匹とも入る範囲だけを歩く）
     camX+=(want-camX)*0.08; camX=Math.max(0,Math.min(Math.max(0,64-VW),camX)); const cx=Math.round(camX);   // v2.2b：画面の幅が変わった直後でも、背景（64ドット）の外を見せない（右に空いた帯が出ない）
     skyTop(); g.setTransform(RES,0,0,RES,-cx*RES,(LH()-48)*RES);
-    drawMain(); gBase(); drawFlash(); roomFade(); try{navHomeLabel()}catch(e){}   // v2.7 #264：下のボタンの文字（変わった時だけ書きかえる）
+    drawMain(); gBase(); drawFlash(); roomFade(); try{navHomeLabel()}catch(e){} try{edTick()}catch(e){}   // v2.7 #264：下のボタンの文字（変わった時だけ書きかえる）・#267 模様替えのボタン
   }
   function drawMain(){
     scene(); if(!S)return;
@@ -4048,7 +4113,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   // box：向き 0=front・1=right・2=back・3=left の足もとの外枠 [横のマス, 奥のマス]（null＝その向きの絵が無い）。ok：寸法が確定（仮の物は動かせない）
   const FB=(a,b)=>[a,b,a,b], FURN_SIZE={dc_sofa:{kind:'floor',ok:true,box:[[8,3],[6,7],[8,3],[6,7]]},dc_shelf:{kind:'floor',ok:true,box:[[4,2],[3,3],[4,2],[3,3]]},
     dc_bplant:{kind:'floor',ok:false,box:FB([2,2],[2,2])},dc_rug:{kind:'rug',ok:true,box:[[13,4],[9,11],null,null]},
-    dc_clock:{kind:'wall',ok:true,hang:[3,3],img:[27,27]},dc_photo_sky:{kind:'wall',ok:true,hang:[4,3],img:[35,27]},dc_hplant:{kind:'wall',ok:false,hang:[2,4],img:[20,35]}};
+    dc_clock:{kind:'wall',ok:true,hang:[3,3],img:[27,27]},dc_photo_sky:{kind:'wall',ok:true,hang:[4,3],img:[35,27],flip:true},dc_hplant:{kind:'wall',ok:false,hang:[2,4],img:[20,35]}};
   for(const k of FURN_GIFT3)FURN_SIZE[k]=FURN_SIZE.dc_sofa;   // ソファ4つは同じ大きさ
   const FURN_TURN=[0,3,2,1];   // ↻ 上から見て時計回り（デザイナー 12/14）。絵の無い向きは飛ばす
   const layBox=(id,dir)=>{ const z=FURN_SIZE[id]; return z&&z.box&&z.box[dir||0]?{w:z.box[dir||0][0],d:z.box[dir||0][1]}:null };
@@ -4079,7 +4144,9 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   const layDo=(E,id,ne)=>{ E.hist.push(clone(E.lay)); if(ne)E.lay[id]=ne; else delete E.lay[id]; return true };
   function layMove(E,id,pos){ const o=E.lay[id]; if(!o)return false; const ne={...o,...pos,dir:o.dir??0}; if(ne.at==='w'){delete ne.z}else{delete ne.y}
     return layCan(E.lay,id,ne)===true&&layDo(E,id,ne) }
-  function layTurn(E,id){ const o=E.lay[id], z=FURN_SIZE[id]; if(!o||!z||!z.ok||z.kind==='wall')return false; const i=FURN_TURN.indexOf(o.dir??0);
+  function layTurn(E,id){ const o=E.lay[id], z=FURN_SIZE[id]; if(!o||!z||!z.ok)return false;
+    if(z.kind==='wall'){ if(!z.flip)return false; const d=(o.dir??0)?0:1; return layDo(E,id,{...o,dir:d})&&d }   // かべの写真は左右の裏返しだけ（↔・絵の大きさは同じ）
+    const i=FURN_TURN.indexOf(o.dir??0);
     for(let n=1;n<4;n++){ const d=FURN_TURN[(i+n)%4]; if(!layBox(id,d))continue; const ne={...o,dir:d}; return layCan(E.lay,id,ne)===true&&layDo(E,id,ne)?d:false }
     return false }
   function layStore(E,id){ const z=FURN_SIZE[id]; return !!E.lay[id]&&!!z&&z.ok&&layDo(E,id,null) }
@@ -5140,6 +5207,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   $('kbag').onclick=()=>{SND.sfx.btn();bagUI()};   // #58：下部ナビの3つは「ホーム」と同じボタン音
   cv.onclick=(e)=>{
     if(!S||LOCK)return;
+    if(ED){edTap(e);return}   // v2.7 #267：模様替え中は家具を選ぶだけ（なでる・話す・家⇄庭は動かない）
     if(S.explore){exTap(e);return}
     if(S.stage==='seed'){if(RX.hatch)return; S.taps++;   // v2.4：孵化の演出中のタップは数えない（二重に生まれない）
       if(S.taps>=5){RX.hatch=true;flashThen(()=>{{RX.hatch=false;   // v2.4：速い点滅をやめ、1回だけ明るくなって戻る
@@ -5218,10 +5286,12 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     draw()}
   setInterval(()=>{if(!$('kid').classList.contains('on'))return;frame++;
     if(S&&favHere()){const [lo,hi]=walkRange();if(x>hi)x=hi;if(x<lo)x=lo}
+    const xEd=x;   // v2.7 #267：模様替え中は2匹がその場で待つ
     if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
+    if(ED)x=xEd;
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
-    if(S&&frame%5===0){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{newsTick()}catch(e){} try{hintTick()}catch(e){} try{furnSync()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
+    if(S&&frame%5===0&&!ED){try{celebTick()}catch(e){} try{findTick()}catch(e){} try{newsTick()}catch(e){} try{hintTick()}catch(e){} try{furnSync()}catch(e){} if(frame%30===0)try{wordDots()}catch(e){} try{bondTick()}catch(e){} try{secTick()}catch(e){} try{sevTick()}catch(e){} try{coinTick()}catch(e){} try{hungryTick()}catch(e){}}
     SND.bgm(!S||S.stage==='seed'?'home':S.explore?(PLACES[S.explore.p]?S.explore.p:'mori'):(S.sleep||per()==='night')?'night':'home');
     if(S&&frame%25===0){tick();save()}
     if(frame%2===0)ui();draw()},200);
