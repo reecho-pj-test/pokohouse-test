@@ -2204,7 +2204,18 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   // 相棒：今は正面（d0）。表情は同じ決まり
   const p3dFav=(key,expr)=>{ const n=expr==='normal'?key+'_d0':['blink','happy','sleep'].includes(expr)?key+'_d0_'+expr:null; return n&&p3dReady(n)?n:null };
   // 描く：足もとの点（cx, foot）に、絵の1画素＝画面の1画素（RES=2 なので 0.5 ドット）で
-  function p3dDraw(gg,n,cx,foot){ const px=pxlOn(n), fr=px?PXL_DATA[n]:P3D_DATA[n], im=px?PXL_IMG[n]:P3D_IMG[n]; gg.imageSmoothingEnabled=false; gg.drawImage(im,cx-fr.ax/2,foot-fr.h/2,im.naturalWidth/2,im.naturalHeight/2) }
+  // #264 A2-1（大きさ）：前の平らな絵と同じ大きさで描く（依頼者 12/18 7:42「少しデカすぎる」→「前の平らな絵と同じ」）。P3D_FIT=false で今までの大きさ
+  // 姿ごとに、止まった正面 d0 の高さ＝平らな絵の高さになる倍率を、PixelLab 版（x:）と立体（p:）それぞれに1つ。縮めるだけ。最近傍で縮めた絵を1回だけ作って使い回す（色を混ぜない）
+  let P3D_FIT=true;
+  const P3D_SC={}, P3D_CV={};
+  function p3dVisH(im,fr){ let top=0; try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const y=c.getContext('2d'); y.drawImage(im,0,0); const D=y.getImageData(0,0,c.width,c.height).data;
+    top=c.height; for(let i=3;i<D.length;i+=4)if(D[i]){top=Math.floor((i-3)/4/c.width);break} }catch(e){} return Math.max(1,fr.h-top) }   // 足もとから絵のいちばん上までの高さ（上の透明な行は数えない）
+  function p3dScale(px,n){ if(!P3D_FIT)return 1; const f=n.split('_d')[0], k=(px?'x:':'p:')+f; if(k in P3D_SC)return P3D_SC[k]; const b0=f+'_d0', b=(px?PXL_DATA:P3D_DATA)[b0], im=(px?PXL_IMG:P3D_IMG)[b0], sp=SPR[f];
+    if(!b||!sp||!im||!im.complete||!im.naturalWidth)return 1; return P3D_SC[k]=Math.min(1,sp.h*2/p3dVisH(im,b)) }
+  function p3dDraw(gg,n,cx,foot){ const px=pxlOn(n), fr=px?PXL_DATA[n]:P3D_DATA[n], im=px?PXL_IMG[n]:P3D_IMG[n], s=p3dScale(px,n); gg.imageSmoothingEnabled=false;
+    if(s>=1){gg.drawImage(im,cx-fr.ax/2,foot-fr.h/2,im.naturalWidth/2,im.naturalHeight/2);return}
+    const k=(px?'x:':'p:')+n; let c=P3D_CV[k]; if(!c){ c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*s)); c.height=Math.max(1,Math.round(im.naturalHeight*s)); const y=c.getContext('2d'); y.imageSmoothingEnabled=false; y.drawImage(im,0,0,c.width,c.height); P3D_CV[k]=c }
+    gg.drawImage(c,cx-Math.round(fr.ax*s)/2,foot-Math.round(fr.h*s)/2,c.width/2,c.height/2) }
   function pet(expr){
     if(drawGfx(performance.now()))return;   // #170：成長の動きのあいだ（動きの時間は performance.now。時計を変えても同じ長さ）
     const key=ckey(), sp=SPR[key]||SPR_Q, t=Date.now(), jh=jumpH(t)||hopH(t), bob=jh?0:(frame%4<2?0:1), ox=Math.round(x-sp.w/2)+rollDx(t);
