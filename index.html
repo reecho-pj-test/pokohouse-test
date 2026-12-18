@@ -1893,15 +1893,17 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   let ROOM_PREV=null, ROOM_DRAWN=[];
   const roomLay=()=>ED?ED.lay:isO(S&&S.lay)?S.lay:(ROOM_ON()?(ROOM_PREV||(ROOM_PREV=furnStartPlan(true).lay)):{});   // 模様替え中（#267）はその写し
   const PET_FOOT=188;   // 2匹の足もとの線（今の 47 ドット）
-  function roomFurn(front){   // 0：2匹より奥（ラグ→かべの物→床の家具を足もとの奥から）・1：2匹より手前の床の家具
+  const hwCut=()=>{ const a=hwMe(), b=hwFav(); return a?Math.min(a.z*4,b?b.z*4:Infinity):PET_FOOT };   // #264 A2-2：いちばん奥の子の足もと（細かい画素）
+  function roomFurn(front,lo=PET_FOOT,hi=Infinity){   // 2：足もとが lo より手前・hi まで（2匹の間の家具）   // 0：2匹より奥（ラグ→かべの物→床の家具を足もとの奥から）・1：2匹より手前の床の家具
     if(!front)ROOM_DRAWN=[];
+    const A=front===2?lo:front?(lo===PET_FOOT?PET_FOOT:lo):-Infinity, Bv=front===2?hi:front?Infinity:lo;
     const L=[];
     for(const [id,e0] of Object.entries(roomLay())){ const e=ED&&ED.drag&&ED.drag.id===id?{...e0,...ED.drag.pos}:e0; if(!FURN_ART[id]||(e.at!=='h'&&e.at!=='w'))continue; const sp=furnSprite(id,e.dir); if(!sp)continue;
       if(e.at==='w')L.push({id,k:-1e6+e.y,x:e.x-sp.ax,y:e.y-sp.ay,sp,oy:0});   // かべの物：掛ける所の左上
       else{ const ox=4+8*e.x, oy=98+4*(e.z+sp.rows); L.push({id,k:FURN_FLAT.has(id)?-2e6:oy,x:ox-sp.ax,y:oy-sp.ay,sp,oy:FURN_FLAT.has(id)?0:oy}) } }   // 床：外枠の左奥のマス→足もとの左手前（#277）
     for(const f of BP.house.fixtures)if(f.front)L.push({id:f.id,k:f.block[3],oy:f.block[3],fx:f});   // 柱・柵も足もとの線（四角の手前のはし）で並べる
     L.sort((a,b)=>a.k-b.k);
-    for(const o of L){ if(!!front!==(o.oy>PET_FOOT))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} if(ED){o.x+=edShake(o.id);o.y-=edLift(o.id);edGlow(o)} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
+    for(const o of L){ if(!(o.oy>A&&o.oy<=Bv))continue; if(o.fx){ROOM_ART.fx[o.id](o.fx,per());ROOM_DRAWN.push({id:o.id});continue} if(ED){o.x+=edShake(o.id);o.y-=edLift(o.id);edGlow(o)} g.drawImage(o.sp.cv,o.x/4,o.y/4,o.sp.cv.width/4,o.sp.cv.height/4); const b=o.sp.bb; ROOM_DRAWN.push({id:o.id,bb:[o.x+b[0],o.y+b[1],o.x+b[2],o.y+b[3]]}) }
     if(!front)ROOM_DRAWN.push({id:'pets'}) }
   // ===== v2.7 #267 D-1：模様替え（テストサイトだけ）。入る・出る・タップで回す／しまう・↶・やめる・決定（docs/house_layout.md「画面」）=====
   // 判定は layEdit の写しだけを変える。決定はテストサイトでは保存しない（依頼者・PM 12/14：読み直すと最初の置き方）。LAY_SAVE は将来セーブにつなぐ所
@@ -2019,7 +2021,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     let L=(px(d.bb[0])+px(d.bb[2]))/2-w/2, T=py(d.bb[1])-h-4; if(T<top0)T=Math.min(sc.clientHeight-h-2,py(d.bb[3])+4);
     U.sel.style.left=Math.max(2,Math.min(sc.clientWidth-w-2,L))+'px'; U.sel.style.top=Math.max(top0,T)+'px' }
   function scene(){
-    if(roomView()){roomScene();roomFurn(0);return}   // v2.7 #264：家の中（テストサイトだけ）
+    if(roomView()){roomScene();roomFurn(0,hwCut());return}   // v2.7 #264：家の中（テストサイトだけ）
     const p=per(); if(!bgReady(p)){sceneOld();return}
     const A=BG_ART[p];
     bgDraw(bgImg(p,'sky'),0,0);
@@ -2102,7 +2104,7 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   }
   function addHeart(t){
     if(RX.hearts.length>=3)return;
-    const sp=SPR[ckey()]||SPR_Q, i=RX.hn++%3, side=HEART_SIDE[i], half=Math.ceil(sp.w/2), cx=Math.round(x);
+    const sp=kSp(SPR[ckey()]||SPR_Q), i=RX.hn++%3, side=HEART_SIDE[i], half=Math.ceil(sp.w/2), cx=Math.round(hwMe()?hwMe().x:x);
     const hx=side>0?cx+half-1:cx-half-5, hy=47-sp.h+(i===2?-1:2);   // 顔の横（3つ目は少し上）
     const rm=RM(); RX.hearts.push({t,d:rm?600:800,rm,x:hx,y:Math.max(-(LH()-48),hy)});
   }
@@ -2198,8 +2200,8 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   // 絵の名前：向きは #287 の決まり（hana8Dir：3歩で横・約2秒でななめ前・最低表示2秒/4秒）。動いてから0.45秒は歩く絵（0.15秒ごとに4コマ）
   // まばたき・にっこり・寝る は今の向きの立体の表情。しょんぼり・食べる など立体の絵が無い表情は null（今の絵で描く。承認済みの戻り方）
   const WALK3={lx:null,at:0};
-  function p3dName(key,expr,t){ if(WALK3.lx!==x){WALK3.lx=x;WALK3.at=t} const d=hana8Dir(t), b=key+'_d'+d;
-    let n=expr==='normal'?(t-WALK3.at<450&&P3D_DATA[b+'_walk0']?b+'_walk'+(Math.floor(t/150)%4):b):['blink','happy','sleep'].includes(expr)?(P3D_DATA[b+'_'+expr]?b+'_'+expr:b):null;
+  function p3dName(key,expr,t,hw){ if(WALK3.lx!==x){WALK3.lx=x;WALK3.at=t} const d=hw?hw.dir:hana8Dir(t), b=key+'_d'+d, mv=hw?t-hw.mv<450:t-WALK3.at<450;   // #264 A2-2：家の中を歩いている時は歩く向き
+    let n=expr==='normal'?(mv&&P3D_DATA[b+'_walk0']?b+'_walk'+(Math.floor(t/150)%4):b):['blink','happy','sleep'].includes(expr)?(P3D_DATA[b+'_'+expr]?b+'_'+expr:b):null;
     return n&&p3dReady(n)?n:null }
   // 相棒：今は正面（d0）。表情は同じ決まり
   const p3dFav=(key,expr)=>{ const n=expr==='normal'?key+'_d0':['blink','happy','sleep'].includes(expr)?key+'_d0_'+expr:null; return n&&p3dReady(n)?n:null };
@@ -2207,30 +2209,73 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   // #264 A2-1（大きさ）：前の平らな絵と同じ大きさで描く（依頼者 12/18 7:42「少しデカすぎる」→「前の平らな絵と同じ」）。P3D_FIT=false で今までの大きさ
   // 姿ごとに、止まった正面 d0 の高さ＝平らな絵の高さになる倍率を、PixelLab 版（x:）と立体（p:）それぞれに1つ。縮めるだけ。最近傍で縮めた絵を1回だけ作って使い回す（色を混ぜない）
   let P3D_FIT=true;
+  // #264 A2-2：ぽこの大きさを、前の平らな絵の6割にする（依頼者 12/18 21:11「丸系は6割」・庭も同じだけ）。影・吹き出し・ハート・さわる判定・2匹の間も同じ大きさで決める
+  // 立体の絵が無い表情（しょんぼり・食べる）の平らな絵も同じ大きさに縮めて描く。PET_K=1 で前の平らな絵と同じ大きさ（#294）
+  let PET_K=0.6;
+  const petK=()=>TEST_BUILD&&P3D&&P3D_FIT?PET_K:1;
+  const SPK=new WeakMap();
+  function kSp(sp){ const k=petK(); if(k>=1||!sp)return sp; let o=SPK.get(sp); if(!o||o.k!==k){o={...sp,w:Math.max(1,Math.round(sp.w*k)),h:Math.max(1,Math.round(sp.h*k)),rows:null,k,base:sp};SPK.set(sp,o)} return o }   // 見た目の大きさ（幅・高さ）
+  function drawSpriteK(gg,sp0,cx,foot,...a){ const k=petK(); if(k>=1)return drawSprite(gg,sp0,Math.round(cx-sp0.w/2),foot-sp0.h,...a); gg.save(); gg.translate(cx,foot); gg.scale(k,k); try{drawSprite(gg,sp0,-sp0.w/2,-sp0.h,...a)}finally{gg.restore()} }
   const P3D_SC={}, P3D_CV={};
   function p3dVisH(im,fr){ let top=0; try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const y=c.getContext('2d'); y.drawImage(im,0,0); const D=y.getImageData(0,0,c.width,c.height).data;
     top=c.height; for(let i=3;i<D.length;i+=4)if(D[i]){top=Math.floor((i-3)/4/c.width);break} }catch(e){} return Math.max(1,fr.h-top) }   // 足もとから絵のいちばん上までの高さ（上の透明な行は数えない）
   function p3dScale(px,n){ if(!P3D_FIT)return 1; const f=n.split('_d')[0], k=(px?'x:':'p:')+f; if(k in P3D_SC)return P3D_SC[k]; const b0=f+'_d0', b=(px?PXL_DATA:P3D_DATA)[b0], im=(px?PXL_IMG:P3D_IMG)[b0], sp=SPR[f];
-    if(!b||!sp||!im||!im.complete||!im.naturalWidth)return 1; return P3D_SC[k]=Math.min(1,sp.h*2/p3dVisH(im,b)) }
+    if(!b||!sp||!im||!im.complete||!im.naturalWidth)return 1; return P3D_SC[k]=Math.min(1,sp.h*2/p3dVisH(im,b))*petK() }
   function p3dDraw(gg,n,cx,foot){ const px=pxlOn(n), fr=px?PXL_DATA[n]:P3D_DATA[n], im=px?PXL_IMG[n]:P3D_IMG[n], s=p3dScale(px,n); gg.imageSmoothingEnabled=false;
     if(s>=1){gg.drawImage(im,cx-fr.ax/2,foot-fr.h/2,im.naturalWidth/2,im.naturalHeight/2);return}
     const k=(px?'x:':'p:')+n; let c=P3D_CV[k]; if(!c){ c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*s)); c.height=Math.max(1,Math.round(im.naturalHeight*s)); const y=c.getContext('2d'); y.imageSmoothingEnabled=false; y.drawImage(im,0,0,c.width,c.height); P3D_CV[k]=c }
     gg.drawImage(c,cx-Math.round(fr.ax*s)/2,foot-Math.round(fr.h*s)/2,c.width/2,c.height/2) }
+  // ===== #264 A2-2：家の中で2匹が8方向に歩く（テストサイトだけ・1階だけ。ロフト・階段・庭・扉は A2-3）=====
+  // 承認済みの A2（#264 issuecomment-7718607505）・依頼者 12/18 7:42「自由に動いてて欲しい」。HWALK=false で今まで（足もとは 47 の線・左右だけ）
+  // すり抜けない：行き先と道は bpPath（家具の足もと hwL・作り付け・壁は設計図のマス）。2匹は相手のいるマスも通れない所にして道を決め、近づきすぎたら止まって待つ
+  // 位置・向きはセーブに入れない。歩く速さ HW_SPD・止まる時間 HW_WAIT・2匹の間 HW_GAP は調整値（依頼者が iPhone で見て決める）
+  let HWALK=true;
+  const HW_SPD=0.3, HW_WAIT=[2500,7000], HW_GAP=3;   // 0.2秒に0.3点（1秒に1.5点）・止まる2.5〜7秒・奥行きが3点より近い時は、横に体の幅の半分どうしより近づかない
+  const HW={me:null,fav:null};
+  const hwOn=()=>HWALK&&roomView();
+  let PET_DY=0;   // 家の中を歩いている子を描く間の、足もとの線（47）からのずれ
+  function hwL(){ const L=[]; for(const [k,o] of Object.entries(roomLay())){ if(o.at!=='h'||o.on!==undefined||!FURN_SIZE[k]||FURN_SIZE[k].kind==='rug')continue; const f=layFoot(k,o); if(f)L.push(f) } return L }
+  const hwCells=()=>{ const fl=BP.house.floors.f1, o=[]; fl.rows.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='F'||row[c]==='R')o.push([c,r,(fl.x0+(c+0.5)*BP_CW)/4,(fl.y0+(r+0.5)*BP_CD)/4])}); return o };
+  const hwOK=(w,L)=>bpWalkable('house',w.x,w.z,0,BP_BODY,L);
+  const hwNear=(a,b)=>!!a&&!!b&&Math.abs(a.x-b.x)<(a.hw||b.hw||0)+(b.hw||a.hw||0)&&Math.abs(a.z-b.z)<HW_GAP;   // hw：体の幅の半分（平らな絵の幅から）
+  const hwDir=(dx,dz)=>((Math.round(Math.atan2(dx,dz)*180/Math.PI/45)%8)+8)%8;   // 0 手前（z が大きい方）・1 右手前・2 右・3 右奥・4 奥・5 左奥・6 左・7 左手前
+  function hwPlace(w,L,other){ let best=null,bd=1e9; for(const [c,r,x0,z0] of hwCells()){ const q={x:x0,z:z0,hw:w.hw}; if(!hwOK(q,L)||hwNear(q,other))continue; const d=Math.hypot(x0-w.x,z0-w.z); if(d<bd){bd=d;best=q} } if(best){w.x=best.x;w.z=best.z} w.path=[] }
+  function hwNew(spot,L,other,t,hw){ const s=BP.house.spots[spot]||BP.house.spots.mid, w={x:s[0],z:s[1],h:0,hw,path:[],wait:t+800+Math.random()*1500,dir:0,mv:0}; if(!hwOK(w,L)||hwNear(w,other))hwPlace(w,L,other); return w }
+  function hwStep(w,other,L,t){
+    if(!hwOK(w,L))hwPlace(w,L,other);   // 模様替えで家具の上になった時は、近くの歩ける所へ
+    if(!w.path.length){ if(t<w.wait)return; const Lo=other?[...L,{floor:'f1',...(([c,r])=>({c,r}))(bpRC(BP.house.floors.f1,other.x,other.z)),w:1,d:1}]:L, cx=Math.round(camX), C=hwCells().filter(([c,r,x0,z0])=>x0>=cx+w.hw&&x0<=cx+LW()-w.hw&&hwOK({x:x0,z:z0},Lo));   // 行き先は画面に体ごと入る所だけ
+      const g0=C[Math.floor(Math.random()*C.length)], p=g0&&bpPath('house',[w.x,w.z,0],[g0[2],g0[3],0],BP_BODY,Lo);
+      if(p)w.path=p.map(q=>[q[0],q[1]]); w.wait=t+HW_WAIT[0]+Math.random()*(HW_WAIT[1]-HW_WAIT[0]); return }
+    const [tx,tz]=w.path[0], dx=tx-w.x, dz=tz-w.z, d=Math.hypot(dx,dz), k=Math.min(1,HW_SPD/(d||1)), nx=w.x+dx*k, nz=w.z+dz*k;
+    if(hwNear({x:nx,z:nz,hw:w.hw},other)&&!hwNear(w,other)){ w.path=[]; w.wait=t+600+Math.random()*900; return }   // ぶつかるなら止まって待ち、あとで道を選び直す
+    if(!bpWalkable('house',nx,nz,0,BP_BODY,L)){ w.path=[]; w.wait=t+400; return }
+    if(d>1e-6)w.dir=hwDir(dx,dz); w.x=nx; w.z=nz; w.mv=t; if(d<=HW_SPD)w.path.shift() }
+  function hwTick(t){   // 0.2秒ごと（ゲームの動きと同じ間隔）
+    if(!hwOn()||!S||!present()){ HW.me=null; HW.fav=null; return }
+    const L=hwL(), f=favHere();
+    if(!HW.me)HW.me=hwNew('mid',L,null,t,kSp(SPR[ckey()]||SPR_Q).w/2); if(f&&!HW.fav)HW.fav=hwNew('window',L,HW.me,t,kSp(SPR[f.form]||SPR_Q).w/2); if(!f)HW.fav=null;
+    if(ED||S.sleep||busy){ HW.me.path=[]; if(HW.fav)HW.fav.path=[]; return }   // 模様替え中・寝ている・お世話の動きの間はその場で待つ
+    hwStep(HW.me,HW.fav,L,t); if(HW.fav&&!(Date.now()<favBusy))hwStep(HW.fav,HW.me,L,t) }
+  const hwMe=()=>hwOn()&&HW.me||null, hwFav=()=>hwOn()&&favHere()&&HW.fav||null;
+  const petFoot=who=>{ const w=who==='fav'?hwFav():hwMe(); return w?Math.round(w.z-w.h):47 };   // 足もとの線（家の中を歩いている時はその子の z）
+  function petAt(w,fn){ if(!w)return fn(); PET_DY=Math.round(w.z-w.h)-47; g.save(); g.translate(0,PET_DY); try{return fn()}finally{g.restore(); PET_DY=0} }
+  let PET_IN=0;
   function pet(expr){
+    if(hwMe()&&!PET_IN)return petAt(hwMe(),()=>{PET_IN=1;try{pet(expr)}finally{PET_IN=0}});   // #264 A2-2：家の中を歩いている時は、その子の足もとの線で描く
     if(drawGfx(performance.now()))return;   // #170：成長の動きのあいだ（動きの時間は performance.now。時計を変えても同じ長さ）
-    const key=ckey(), sp=SPR[key]||SPR_Q, t=Date.now(), jh=jumpH(t)||hopH(t), bob=jh?0:(frame%4<2?0:1), ox=Math.round(x-sp.w/2)+rollDx(t);
+    const key=ckey(), sp0=SPR[key]||SPR_Q, sp=kSp(sp0), t=Date.now(), jh=jumpH(t)||hopH(t), bob=jh?0:(frame%4<2?0:1), hw=hwMe(), ox=Math.round((hw?hw.x:x)-sp.w/2)+rollDx(t);
     footShadow(sp,ox,bob,jh);
     const ie=idleEyes(key,expr,t);
-    if(p3dUse(key)){const n=p3dName(key,ie.expr,t); if(n){p3dDraw(g,n,ox+sp.w/2,47-bob-jh);drawHearts(t);return}}   // #264 A2-0 立体のぽこ（テストサイトだけ）
+    if(p3dUse(key)){const n=p3dName(key,ie.expr,t,hw); if(n){p3dDraw(g,n,ox+sp.w/2,47-bob-jh);drawHearts(t);return}}   // #264 A2-0 立体のぽこ（テストサイトだけ）
     if(hana8Use(key)){hana8Draw(g,hana8Dir(t),ox,47-sp.h-bob-jh);drawHearts(t);return}   // #286 花の子の8方向（テストサイトだけ）
-    drawSprite(g,sp,ox,47-sp.h-bob-jh,ie.expr,true,ie.look);
+    drawSpriteK(g,sp0,ox+sp.w/2,47-bob-jh,ie.expr,true,ie.look);
     drawHearts(t);
   }
   // 足元の影：地面の色を1回だけ読み取って少し暗くする（跳ねると小さくなる）
   function footShadow(sp,ox,bob,jh=0){
     if(S&&!S.explore&&per()==='night'&&bgReady('night')){nightShadow(sp,ox,bob,jh);return}   // v2.4：夜B
     try{
-      const w=jh?Math.max(4,sp.w-6-2-jh*2):Math.max(6,sp.w-6-(bob?2:0)), x0=ox+Math.round((sp.w-w)/2), tx=-Math.round(camX), ty=LH()-48;
+      const w=jh?Math.max(4,sp.w-6-2-jh*2):Math.max(6,sp.w-6-(bob?2:0)), x0=ox+Math.round((sp.w-w)/2), tx=-Math.round(camX), ty=LH()-48+PET_DY;
       const d=g.getImageData((x0+tx)*RES,(46+ty)*RES,w*RES,2*RES).data;   // 画素は RES 倍（各ドットの左上の画素を読む）
       for(let r=0;r<2;r++)for(let i=r;i<w-r;i++){const k=(r*RES*w*RES+i*RES)*4; if(!d[k+3])continue;
         g.fillStyle=`rgb(${d[k]*.78|0},${d[k+1]*.78|0},${d[k+2]*.82|0})`; g.fillRect(x0+i,46+r,1,1)}
@@ -2389,31 +2434,35 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     if(S.explore){drawStage();return}
     let ex='normal';
     if(busy)ex=busy; else if(S.sleep)ex='sleep'; else if(S.genki<1)ex='sad'; else if(frame%10===0)ex='happy';
+    if(roomView()&&hwMe()){   // #264 A2-2：2匹と家具を足もとの順に（奥→手前）
+      const P=[['me',hwMe().z*4]]; if(hwFav())P.push(['fav',hwFav().z*4]); P.sort((a,b)=>a[1]-b[1]);
+      P.forEach(([w,f],i)=>{ if(i)roomFurn(2,P[i-1][1],f); w==='me'?pet(ex):favDraw() }); roomFurn(2,P[P.length-1][1],Infinity); roomFront(); return }
     pet(ex); favDraw();
     if(roomView()){roomFurn(1);roomFront()}   // v2.7 #264：2匹より手前の家具・家の中の手前の物・光（2匹のあと）
   }
   // ===== AL6：お気に入りと2匹暮らし（お世話なし・なかよしは変えない・セーブは書かない）=====
   let favBusy=0, favN=0;
   const favHere=()=>S&&S.stage!=='seed'&&!S.explore?favRec():null;
-  const favGap=()=>{const f=favHere();if(!f)return 0;const cw=(SPR[ckey()]||SPR_Q).w,fw=(SPR[f.form]||SPR_Q).w;return Math.ceil(cw/2+fw/2)+2};   // 2匹が重ならない間隔（体の大きさから）
-  const favX=()=>Math.round(x)+favGap();
+  const favGap=()=>{const f=favHere();if(!f)return 0;const cw=kSp(SPR[ckey()]||SPR_Q).w,fw=kSp(SPR[f.form]||SPR_Q).w;return Math.ceil(cw/2+fw/2)+2};   // 2匹が重ならない間隔（体の大きさから）
+  const favX=()=>{ const w=hwFav(); return w?Math.round(w.x):Math.round(x)+favGap() };   // #264 A2-2：家の中を歩いている相棒は自分の位置
   // お気に入りがいるとき、今の子が歩ける範囲（2匹とも画面の中に入るように）
   // カメラを動かさなくても2匹とも画面に入る範囲にする（画面の幅 VW は縦横・機種で 50〜64）
-  const walkRange=()=>{const f=favHere();if(!f)return [24,44];const cw=(SPR[ckey()]||SPR_Q).w,fw=(SPR[f.form]||SPR_Q).w,VW=LW(),g2=favGap();
+  const walkRange=()=>{const f=favHere();if(!f)return [24,44];const cw=kSp(SPR[ckey()]||SPR_Q).w,fw=kSp(SPR[f.form]||SPR_Q).w,VW=LW(),g2=favGap();
     const lo=Math.max(Math.ceil(cw/2)+1,Math.ceil(32-VW/2+cw/2)+1), hi=Math.min(Math.floor(63-fw/2-g2),Math.floor(32+VW/2-fw/2-g2)-1);
     return lo<=hi?[lo,hi]:[Math.round((lo+hi)/2),Math.round((lo+hi)/2)]};
-  function favDraw(){
+  function favDraw(){ return petAt(hwFav(),favDraw0) }
+  function favDraw0(){
     const f=favHere(); if(!f)return;
-    const sp=SPR[f.form]||SPR_Q, bob=(frame+2)%4<2?0:1, ox=Math.round(favX()-sp.w/2);
+    const sp0=SPR[f.form]||SPR_Q, sp=kSp(sp0), bob=(frame+2)%4<2?0:1, ox=Math.round(favX()-sp.w/2);
     const ex=Date.now()<favBusy?'happy':S.sleep?'sleep':(frame+5)%12===0?'happy':'normal';
     if(p3dUse(f.form)){const n=p3dFav(f.form,ex); if(n){footShadow(sp,ox,bob); p3dDraw(g,n,ox+sp.w/2,47-bob); return}}   // #264 A2-0 相棒も立体（テストサイトだけ）
-    footShadow(sp,ox,bob); drawSprite(g,sp,ox,47-sp.h-bob,ex,true);
+    footShadow(sp,ox,bob); drawSpriteK(g,sp0,ox+sp.w/2,47-bob,ex,true);
   }
   const FAV_LINES=['いっしょにいられて、うれしいな','{n}、大きくなったね！','なでなで、ありがと〜','今日はなにして遊ぶ？','おうちって、いいね','{n}のこと、見てるよ'];
   function favTap(e){   // お気に入りの子をさわったら true（なでる・話す。なかよしは変えない）
     const f=favHere(); if(!f||S.sleep)return false;
-    const sp=SPR[f.form]||SPR_Q, gx=Math.round(camX)+e.offsetX/cv.clientWidth*LW(), gy=e.offsetY/cv.clientHeight*LH()-(LH()-48);
-    if(Math.abs(gx-favX())>sp.w/2+1||gy<47-sp.h-2)return false;
+    const sp=kSp(SPR[f.form]||SPR_Q), gx=Math.round(camX)+e.offsetX/cv.clientWidth*LW(), gy=e.offsetY/cv.clientHeight*LH()-(LH()-48);
+    const ft=petFoot('fav'); if(Math.abs(gx-favX())>sp.w/2+1||gy<ft-sp.h-2||gy>ft+2)return false;
     favBusy=Date.now()+1200; favN++;
     kfx($('kov'),'💗',1); SND.cry(f.form);
     const t=FAV_LINES[favN%FAV_LINES.length].replaceAll('{n}',S.name);
@@ -3056,11 +3105,11 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     if(cur.length)out.push(cur); return out;
   }
   // 話す子・場所に合わせて、文字の大きさと1つの吹き出しの行数を決め、吹き出しに分ける（13px より小さくしない）
-  function bubSpeaker(who){ const f=who==='fav'?favHere():null; return {f,sp:f?(SPR[f.form]||SPR_Q):(SPR[ckey()]||SPR.baby),px:f?favX():x} }
+  function bubSpeaker(who){ const f=who==='fav'?favHere():null; return {f,sp:kSp(f?(SPR[f.form]||SPR_Q):(SPR[ckey()]||SPR.baby)),px:f?favX():hwMe()?Math.round(hwMe().x):x} }
   function bubRoom(who){   // 頭の上に使える高さ（px）と、吹き出しの最大の幅
     const cw=cv.clientWidth,ch=cv.clientHeight; if(!cw)return {h:999,w:240,cw:240};
-    const scy=ch/LH(), {sp}=bubSpeaker(who), other=favHere()?(who==='fav'?(SPR[ckey()]||SPR.baby):(SPR[favHere().form]||SPR_Q)):null;
-    const top=s2=>(47-s2.h+(LH()-48)-(s2.face&&s2.face.quirk==='hair'?3:0))*scy;
+    const scy=ch/LH(), {sp}=bubSpeaker(who), other=favHere()?kSp(who==='fav'?(SPR[ckey()]||SPR.baby):(SPR[favHere().form]||SPR_Q)):null;
+    const top=(s2,o)=>(petFoot(o?(who==='fav'?'me':'fav'):who)-s2.h+(LH()-48)-(s2.face&&s2.face.quirk==='hair'?3:0))*scy;
     const headTop=Math.min(top(sp),other?top(other):Infinity);
     return {h:headTop-12-2-4, w:Math.min(cw*0.86,cw-8)-BUB_PAD-4, cw};
   }
@@ -3533,8 +3582,8 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
     const cw=cv.clientWidth, ch=cv.clientHeight; if(!cw)return;
     const sc=cw/LW(), scy=ch/LH(), sx=(px-Math.round(camX))*sc, M=4, T=12;
     const jh=jumpH(Date.now());   // v2.4：跳んでいる間は、ぽこの頭の高さに合わせる（頭と吹き出しが重ならない）
-    const top=(s2,main)=>(47-s2.h-(main?jh:0)+(LH()-48)-(s2.face&&s2.face.quirk==='hair'?3:0))*scy;
-    const two=!!favHere(), other=two?(f?(SPR[ckey()]||SPR.baby):(SPR[favHere().form]||SPR_Q)):null;
+    const top=(s2,main)=>(petFoot(main?'me':'fav')-s2.h-(main?jh:0)+(LH()-48)-(s2.face&&s2.face.quirk==='hair'?3:0))*scy;
+    const two=!!favHere(), other=two?kSp(f?(SPR[ckey()]||SPR.baby):(SPR[favHere().form]||SPR_Q)):null;
     const headTop=Math.min(top(sp,!f),other?top(other,!!f):Infinity);
     el.style.fontSize=bubFs+'px'; el.style.maxWidth='none';
     if(bubMode==='above'){
@@ -5426,7 +5475,8 @@ function v3draw(g,md,ox,oy){const H=new Set(md.list.map(v=>v[0]+','+v[1]+','+v[2
   setInterval(()=>{if(!$('kid').classList.contains('on'))return;frame++;
     if(S&&favHere()){const [lo,hi]=walkRange();if(x>hi)x=hi;if(x<lo)x=lo}
     const xEd=x;   // v2.7 #267：模様替え中は2匹がその場で待つ
-    if(S&&present()&&!S.sleep&&!busy&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
+    try{hwTick(Date.now())}catch(e){}   // #264 A2-2：家の中を歩く（テストサイトだけ）
+    if(S&&present()&&!S.sleep&&!busy&&!hwMe()&&Math.random()<.18){const nx=x+(Math.random()<.5?-1:1),[lo,hi]=walkRange();if(nx>=lo&&nx<=hi){face=nx>x?1:-1;x=nx}}
     if(ED)x=xEd;
     if(S&&S.explore&&!$('kmodal').classList.contains('on'))exStep();
     if(S){idleTalk();bubTick();}
